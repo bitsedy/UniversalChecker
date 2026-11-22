@@ -240,7 +240,7 @@ class SecurityHeadersGuard:
     """
 
     @staticmethod
-    def apply_security_headers(headers: Dict[str, str], is_admin: bool = False):
+    def apply_security_headers(headers: Dict[str, str], is_admin: bool = False, is_static: bool = False):
         """Injects enterprise defense headers into response."""
         # Frame protection & policies
         headers["X-Frame-Options"] = "DENY"
@@ -269,6 +269,8 @@ class SecurityHeadersGuard:
         if is_admin:
             headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
             headers["Pragma"] = "no-cache"
+        elif is_static:
+            headers["Cache-Control"] = "public, max-age=31536000, immutable"
 
 
 # ============================================================================

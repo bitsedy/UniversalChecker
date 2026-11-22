@@ -2,6 +2,46 @@
 
 {% block title %}Educational Placement & Pathway Advisor | CheckerPay Ghana{% endblock %}
 
+{% block extra_head %}
+<!-- Structured Data (Schema.org) Breadcrumb & Educational Tool -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Educational Placement & Pathway Advisor",
+          "item": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}advisor"
+        }
+      ]
+    },
+    {
+      "@type": "WebApplication",
+      "name": "CheckerPay Placement & Pathway Advisor",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "All",
+      "description": "Calculates WASSCE and BECE aggregate scores and projects secondary and tertiary admission cut-offs with strict Act 843 statutory zero-retention privacy.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0.00",
+        "priceCurrency": "GHS"
+      }
+    }
+  ]
+}
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem;">
 

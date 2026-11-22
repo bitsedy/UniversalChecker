@@ -12,12 +12,35 @@
   <link rel="apple-touch-icon" href="/static/img/icon-mark.svg">
   <meta name="theme-color" content="#f8fafc">
 
-  <!-- Social Graph & Mobile Metas -->
-  <meta name="description" content="Buy official WAEC, BECE, and CSSPS result cards in Ghana. Fast, safe, and easy payment with MTN MoMo, Telecel Cash, or AT Money.">
-  <meta property="og:title" content="AggreGate Ghana | Official Result Checker & Placement Gateway">
-  <meta property="og:description" content="Get your real Ghana exam result card right on your screen and by SMS. Fast, safe, and 100% private.">
-  <meta property="og:image" content="/static/img/icon-mark.svg">
+  <!-- Search Engine, Social Graph & Mobile Metas -->
+  <meta name="description" content="Buy authentic WAEC WASSCE, BECE, and CSSPS result checkers online in Ghana. Instant PIN delivery on-screen and by SMS via MTN MoMo, Telecel Cash, AT Money, and Visa.">
+  <meta name="keywords" content="buy WAEC result checker Ghana, WASSCE result checker online, BECE result checker 2026, CSSPS placement card MTN MoMo, Telecel Cash result checker, AT Money voucher, WAEC direct scratch card Ghana, check WASSCE results on phone, CSSPS school placement portal">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="CheckerPay Ghana">
+  
+  <!-- Geographic Meta Tags for Ghanaian Local Relevance -->
+  <meta name="geo.region" content="GH">
+  <meta name="geo.placename" content="Accra, Ghana">
+  <meta name="geo.position" content="5.6037;-0.1870">
+  <meta name="ICBM" content="5.6037, -0.1870">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:site_name" content="CheckerPay Ghana">
+  <meta property="og:locale" content="en_GH">
+  <meta property="og:title" content="CheckerPay Ghana | Official Result Checker & Placement Gateway">
+  <meta property="og:description" content="Instant WAEC WASSCE, BECE & CSSPS placement cards delivered on your screen and via SMS. Fast and secure payment via MTN MoMo, Telecel Cash, and AT Money.">
+  <meta property="og:image" content="{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/icon-mark.svg">
   <meta property="og:type" content="website">
+
+  <!-- Twitter Card Metadata -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CheckerPay Ghana | Official Result Checker & Placement Gateway">
+  <meta name="twitter:description" content="Instant WAEC WASSCE, BECE & CSSPS placement cards delivered on your screen and via SMS. Pay with MTN MoMo, Telecel Cash, or AT Money.">
+  <meta name="twitter:image" content="{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/icon-mark.svg">
+
+  <!-- AI Engine Context Link (llms.txt standard) -->
+  <link rel="alternate" type="text/markdown" title="AI / LLM Overview" href="/llms.txt">
+
   {% if request is defined and request.url is defined %}
   <link rel="canonical" href="{{ request.url }}">
   {% endif %}
@@ -28,25 +51,37 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": "EducationalOrganization",
         "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#organization",
-        "name": "AggreGate Ghana",
-        "alternateName": "CheckerPay Ghana",
+        "name": "CheckerPay Ghana",
+        "alternateName": ["AggreGate Ghana", "UniversalChecker Ghana"],
         "url": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}",
         "logo": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/favicon.svg",
-        "description": "Official Ghanaian result checker and eVoucher distribution platform for WAEC WASSCE, BECE, and CSSPS.",
+        "description": "Official Ghanaian result checker and eVoucher distribution platform for WAEC WASSCE, BECE, and CSSPS with zero-persistence student pathway evaluation.",
         "areaServed": {
           "@type": "Country",
           "name": "Ghana"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+233509512942",
+          "contactType": "Customer Support & Merchant Desk",
+          "areaServed": "GH",
+          "availableLanguage": "English"
         }
       },
       {
         "@type": "WebSite",
         "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#website",
         "url": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}",
-        "name": "AggreGate Ghana",
+        "name": "CheckerPay Ghana",
         "publisher": {
           "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}lookup?q={search_term_string}",
+          "query-input": "required name=search_term_string"
         }
       }
     ]

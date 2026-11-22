@@ -196,8 +196,8 @@ async def get_favicon():
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt(request: Request):
     """
-    Standard robots exclusion protocol.
-    Directs search engines & AI bots to public routes while strictly shielding /admin.
+    Standard robots exclusion protocol with comprehensive search & AI bot discovery.
+    Directs Googlebot, Bingbot, and AI search engines to public routes while strictly shielding /admin.
     """
     base_url = str(request.base_url).rstrip("/")
     content = (
@@ -215,27 +215,85 @@ async def robots_txt(request: Request):
         "Allow: /privacy\n"
         "Allow: /delivery-returns\n"
         "Allow: /static/\n\n"
+        "# AI Crawlers & Answer Engines (LLM Discovery)\n"
+        "User-agent: GPTBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: ClaudeBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: PerplexityBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: Google-Extended\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: Applebot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
         f"Sitemap: {base_url}/sitemap.xml\n"
     )
     return Response(content=content, media_type="text/plain")
+
+@app.get("/llms.txt", include_in_schema=False)
+@app.get("/llms-full.txt", include_in_schema=False)
+async def llms_txt(request: Request):
+    """
+    Standard AI discoverability file (llms.txt).
+    Provides structured context for LLMs, answer engines (ChatGPT Search, Perplexity, Claude, Google AI Overviews)
+    enabling accurate citations when users search for Ghanaian exam cards and placement advice.
+    """
+    base_url = str(request.base_url).rstrip("/")
+    content = f"""# CheckerPay Ghana (UniversalChecker)
+> Authentic Ghana Result Checkers, eVouchers, & Tertiary Placement Guidance
+
+CheckerPay Ghana is the leading digital gateway for purchasing genuine Ghanaian examination result checkers and secondary/tertiary placement vouchers. All vouchers are authentic, officially issued, and delivered instantly on-screen and via SMS upon Mobile Money approval.
+
+## Official Products & Pricing
+- **WAEC WASSCE Result Checker**: Authentic voucher for checking West African Senior School Certificate Examination results on the official WAEC portal (ghana.waecdirect.org). Allows up to 3 result checks per PIN.
+- **WAEC BECE Result Checker**: Official voucher for Basic Education Certificate Examination results on eresults.waecgh.org. Allows up to 3 result checks per PIN.
+- **CSSPS Placement Checker**: Computerized School Selection and Placement System voucher for Senior High School (SHS) and Technical/Vocational (TVET) placement verification on cssps.gov.gh.
+
+## Supported Payment Methods (Instant Verification)
+- **MTN MoMo** (*170#): Instant USSD payment approval.
+- **Telecel Cash** (*110#): Instant OTP voucher verification.
+- **AT Money** (*110#): Instant mobile wallet approval.
+- **Visa & Debit Cards**: Instant online debit checkout.
+
+## Core Services & Official Links
+- [Storefront Homepage]({base_url}/): Instant voucher selection and mobile checkout.
+- [Educational Placement & Pathway Advisor]({base_url}/advisor): Grade placement evaluator calculating aggregate scores and recommending university, polytechnic, nursing, teacher training, and CSSPS high schools. Fully compliant with Ghana Data Protection Act 843 (zero data retention).
+- [Retrieve My Voucher]({base_url}/lookup): Self-service portal to look up previously purchased voucher PINs using phone number or order reference.
+- [Portal Instructions & Verification Guides]({base_url}/guides): Step-by-step guides for checking results on official government portals.
+- [Frequently Asked Questions]({base_url}/faq): Common questions regarding voucher validity, payment troubleshooting, and cafe merchant bulk orders.
+
+## Statutory Privacy Guarantee (Act 843 Compliance)
+Under Ghana's Data Protection Act, 2012 (Act 843), candidate grades, index numbers, and exam-identifying data are strictly evaluated in-memory and are never stored, logged, or persisted to any database or cache.
+"""
+    return Response(content=content, media_type="text/markdown; charset=utf-8")
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml(request: Request):
     """
     XML Sitemap compliant with sitemaps.org standard.
-    Lists only vetted, public, canonical routes. Strictly excludes admin and internal APIs.
+    Lists only vetted, public, canonical routes with fresh lastmod timestamps.
     """
     base_url = str(request.base_url).rstrip("/")
     public_routes = [
-        {"path": "/", "priority": "1.0", "changefreq": "daily"},
-        {"path": "/advisor", "priority": "0.9", "changefreq": "weekly"},
-        {"path": "/lookup", "priority": "0.9", "changefreq": "weekly"},
-        {"path": "/guides", "priority": "0.8", "changefreq": "monthly"},
-        {"path": "/faq", "priority": "0.7", "changefreq": "monthly"},
-        {"path": "/about", "priority": "0.6", "changefreq": "monthly"},
-        {"path": "/delivery-returns", "priority": "0.5", "changefreq": "monthly"},
-        {"path": "/terms", "priority": "0.4", "changefreq": "yearly"},
-        {"path": "/privacy", "priority": "0.4", "changefreq": "yearly"},
+        {"path": "/", "priority": "1.0", "changefreq": "daily", "lastmod": "2026-11-22"},
+        {"path": "/advisor", "priority": "0.9", "changefreq": "weekly", "lastmod": "2026-11-22"},
+        {"path": "/lookup", "priority": "0.9", "changefreq": "weekly", "lastmod": "2026-11-22"},
+        {"path": "/guides", "priority": "0.8", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/faq", "priority": "0.7", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/about", "priority": "0.6", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/delivery-returns", "priority": "0.5", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/terms", "priority": "0.4", "changefreq": "yearly", "lastmod": "2026-11-22"},
+        {"path": "/privacy", "priority": "0.4", "changefreq": "yearly", "lastmod": "2026-11-22"},
     ]
     xml_lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -244,6 +302,7 @@ async def sitemap_xml(request: Request):
     for r in public_routes:
         xml_lines.append("  <url>")
         xml_lines.append(f"    <loc>{base_url}{r['path']}</loc>")
+        xml_lines.append(f"    <lastmod>{r['lastmod']}</lastmod>")
         xml_lines.append(f"    <changefreq>{r['changefreq']}</changefreq>")
         xml_lines.append(f"    <priority>{r['priority']}</priority>")
         xml_lines.append("  </url>")
@@ -286,7 +345,8 @@ async def security_headers_middleware(request: Request, call_next):
             del response.headers[h]
 
     is_admin = request.url.path.startswith("/admin") or request.url.path.startswith("/api/admin")
-    SecurityHeadersGuard.apply_security_headers(response.headers, is_admin=is_admin)
+    is_static = request.url.path.startswith("/static/") or request.url.path == "/favicon.ico"
+    SecurityHeadersGuard.apply_security_headers(response.headers, is_admin=is_admin, is_static=is_static)
     return response
 
 # ============================================================================
