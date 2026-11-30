@@ -547,19 +547,52 @@ async function confirmCancelPayment() {
   }
 }
 
+let _paystackInlinePromise = null;
+window.ensurePaystackInlineLoaded = function ensurePaystackInlineLoaded() {
+  if (typeof window.PaystackPop !== "undefined") {
+    return Promise.resolve(true);
+  }
+  if (_paystackInlinePromise) {
+    return _paystackInlinePromise;
+  }
+  _paystackInlinePromise = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://js.paystack.co/v1/inline.js";
+    script.async = true;
+    const timer = setTimeout(() => {
+      _paystackInlinePromise = null;
+      resolve(false);
+    }, 8000);
+    script.onload = () => {
+      clearTimeout(timer);
+      resolve(typeof window.PaystackPop !== "undefined");
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      _paystackInlinePromise = null;
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return _paystackInlinePromise;
+};
+
 async function openPaystackCardCheckout() {
   if (!currentOrder || !currentOrder.order_reference) return;
   const linkBtn = document.getElementById("btn_open_card_checkout");
   if (linkBtn) linkBtn.textContent = "Opening Card Checkout...";
 
   try {
-    const res = await fetch("/api/orders/paystack-checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        order_reference: currentOrder.order_reference
+    const [, res] = await Promise.all([
+      window.ensurePaystackInlineLoaded(),
+      fetch("/api/orders/paystack-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference
+        })
       })
-    });
+    ]);
     const data = await res.json();
     if (!res.ok || !data.success) {
       alert(data.message || "Could not open Paystack card checkout. Please approve on your phone instead.");

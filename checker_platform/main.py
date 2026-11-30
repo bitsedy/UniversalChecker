@@ -39,6 +39,7 @@ from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, Request, HTTPException, BackgroundTasks, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -183,6 +184,7 @@ app.add_middleware(
     max_age=600
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
  
 @app.get("/favicon.ico", include_in_schema=False)
