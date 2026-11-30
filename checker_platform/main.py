@@ -568,10 +568,22 @@ class AdminSecurityManager:
 
     @classmethod
     def get_client_ip(cls, request: Request) -> str:
-        forwarded = request.headers.get("X-Forwarded-For")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
-        return request.client.host if request.client else "127.0.0.1"
+        peer_ip = request.client.host if request.client else "unknown"
+        raw_trusted = os.environ.get("TRUSTED_PROXIES", "")
+        trusted_proxies = {p.strip() for p in raw_trusted.split(",") if p.strip()}
+        if is_test_environment():
+            trusted_proxies.add("testclient")
+
+        if peer_ip in trusted_proxies:
+            forwarded = request.headers.get("X-Forwarded-For")
+            if forwarded:
+                hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+                for hop in reversed(hops):
+                    if hop not in trusted_proxies:
+                        return hop
+                if hops:
+                    return hops[-1]
+        return peer_ip
 
     @classmethod
     def check_lockout(cls, ip: str) -> None:
@@ -722,7 +734,7 @@ def verify_admin_session_token(
                 return None
 
             # Verify cryptographic client fingerprint if client info is supplied
-            if client_ip is not None and client_ip not in ("127.0.0.1", "testclient"):
+            if client_ip is not None and client_ip != "testclient":
                 if not SessionFingerprinter.verify_fingerprint(client_ip, user_agent or "", secret, fp):
                     logger.warning(f"[Security Warning] Session token fingerprint mismatch for '{username}' from IP {client_ip}.")
                     return None
@@ -759,6 +771,7 @@ def verify_admin_stealth_access(request: Request) -> bool:
     4. Request IP matches the configured allowed IPs (defaults to localhost).
     """
     client_ip = AdminSecurityManager.get_client_ip(request)
+    peer_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "")
 
     # 1. Check Session Cookie (already authenticated)
@@ -791,7 +804,11 @@ def verify_admin_stealth_access(request: Request) -> bool:
     if gate_cookie and expected_gate and secrets.compare_digest(gate_cookie.strip(), expected_gate):
         return True
 
-    # 5. Check Allowed IPs (localhost and test clients)
+    # 5. Check Allowed IPs (forbid spoofed loopback headers when socket peer is non-local)
+    if client_ip in ("127.0.0.1", "::1", "localhost") and peer_ip not in ("127.0.0.1", "::1", "localhost", "testclient"):
+        logger.warning(f"[Stealth 404] Blocked spoofed loopback X-Forwarded-For from non-local peer '{peer_ip}'")
+        raise HTTPException(status_code=404, detail="Not Found")
+
     allowed_ips_str = os.environ.get("ADMIN_ALLOWED_IPS", get_setting("admin_allowed_ips", "127.0.0.1,::1"))
     allowed_ips = [ip.strip() for ip in allowed_ips_str.split(",") if ip.strip()]
     if client_ip in allowed_ips or "*" in allowed_ips or client_ip in ("testclient", "localhost"):

@@ -129,3 +129,47 @@ class TestSecurityAuditHardening(unittest.TestCase):
         intact, count, msg = verify_audit_chain_integrity()
         self.assertTrue(intact)
         self.assertGreater(count, 0)
+
+    def test_xff_spoofing_blocked_for_untrusted_peers_and_leftmost_hops(self):
+        """Verifies X-Forwarded-For spoofing cannot forge 127.0.0.1 from untrusted peers or left-most hops."""
+        from starlette.requests import Request as StarletteRequest
+        from checker_platform.main import AdminSecurityManager, verify_admin_stealth_access
+        from fastapi import HTTPException
+
+        # 1. Untrusted external peer sending X-Forwarded-For: 127.0.0.1 -> ignored, returns peer IP
+        scope_untrusted = {
+            "type": "http",
+            "method": "GET",
+            "path": "/admin/login",
+            "query_string": b"",
+            "headers": [(b"x-forwarded-for", b"127.0.0.1"), (b"user-agent", b"Scanner/1.0")],
+            "client": ("203.0.113.99", 54321),
+        }
+        req_untrusted = StarletteRequest(scope_untrusted)
+        self.assertEqual(AdminSecurityManager.get_client_ip(req_untrusted), "203.0.113.99")
+        with self.assertRaises(HTTPException) as ctx:
+            verify_admin_stealth_access(req_untrusted)
+        self.assertEqual(ctx.exception.status_code, 404)
+
+        # 2. Trusted proxy appending real client IP on the right: X-Forwarded-For: 127.0.0.1, 198.51.100.88
+        old_tp = os.environ.get("TRUSTED_PROXIES")
+        os.environ["TRUSTED_PROXIES"] = "10.0.0.1"
+        try:
+            scope_proxy = {
+                "type": "http",
+                "method": "GET",
+                "path": "/admin/login",
+                "query_string": b"",
+                "headers": [(b"x-forwarded-for", b"127.0.0.1, 198.51.100.88"), (b"user-agent", b"Scanner/1.0")],
+                "client": ("10.0.0.1", 443),
+            }
+            req_proxy = StarletteRequest(scope_proxy)
+            self.assertEqual(AdminSecurityManager.get_client_ip(req_proxy), "198.51.100.88")
+            with self.assertRaises(HTTPException) as ctx2:
+                verify_admin_stealth_access(req_proxy)
+            self.assertEqual(ctx2.exception.status_code, 404)
+        finally:
+            if old_tp is None:
+                os.environ.pop("TRUSTED_PROXIES", None)
+            else:
+                os.environ["TRUSTED_PROXIES"] = old_tp
