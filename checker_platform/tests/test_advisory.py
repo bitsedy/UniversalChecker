@@ -655,6 +655,24 @@ class TestStealthAdminAndAdvisory(unittest.TestCase):
             "CANARY_ELECTIVE_WASSCE_Z802"
         ]
 
+        from checker_platform.database import get_db_connection
+        from checker_platform.services.scraper import AdmissionScraperEngine
+        AdmissionScraperEngine.seed_benchmarks_if_empty()
+        conn_pre = get_db_connection()
+        try:
+            pre_tables = [
+                r["name"]
+                for r in conn_pre.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';"
+                ).fetchall()
+            ]
+            counts_before = {
+                t: conn_pre.execute(f"SELECT COUNT(*) AS c FROM {t};").fetchone()["c"]
+                for t in pre_tables
+            }
+        finally:
+            conn_pre.close()
+
         # 1. Run BECE Advisory with Unique Canary Elective
         bece_payload = {
             "exam_type": "BECE",
@@ -699,14 +717,22 @@ class TestStealthAdminAndAdvisory(unittest.TestCase):
         wassce_data = res_wassce.json()
         self.assertTrue(wassce_data["success"])
 
-        # 3. Exhaustive SQLite Deep-Scan: Verify Zero Persistence across ALL User Tables
-        from checker_platform.database import get_db_connection
+        # 3. Exhaustive SQLite Deep-Scan: Verify Zero Persistence & Zero Row Delta across ALL User Tables
         conn = get_db_connection()
         cursor = conn.cursor()
         
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';")
         tables = [row["name"] for row in cursor.fetchall()]
         self.assertTrue(len(tables) > 0, "Database must contain active tables.")
+        counts_after = {
+            t: cursor.execute(f"SELECT COUNT(*) AS c FROM {t};").fetchone()["c"]
+            for t in tables
+        }
+        self.assertEqual(
+            counts_after,
+            counts_before,
+            f"CRITICAL ACT 843 VIOLATION: Advisory evaluation mutated SQLite row counts! Before={counts_before}, After={counts_after}"
+        )
 
         for table in tables:
             cursor.execute(f"PRAGMA table_info({table});")

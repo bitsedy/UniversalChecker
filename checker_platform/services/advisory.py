@@ -6,11 +6,19 @@ Compliant with Ghana Data Protection Act, 2012 (Act 843):
 - Grounded in official GES CSSPS guidelines and GTEC / University admissions cut-offs.
 """
 
+import hashlib
+import json
 from typing import Dict, List, Any, Optional, Tuple
 
-from ..database import get_admission_benchmarks, append_audit_block, log_advisory_telemetry
+from ..database import get_admission_benchmarks
 from .scraper import AdmissionScraperEngine
 from .security import EphemeralMemoryVault
+
+
+def _compute_ephemeral_attestation(payload_data: Dict[str, Any]) -> str:
+    """Computes a deterministic SHA-256 Act 843 zero-persistence attestation hash strictly in RAM."""
+    serialized = json.dumps(payload_data, sort_keys=True, default=str).encode("utf-8")
+    return hashlib.sha256(serialized).hexdigest()
 
 # ============================================================================
 # COMMERCIAL ADVISORY TIERS (DECOY EFFECT ARCHITECTURE)
@@ -693,18 +701,14 @@ def evaluate_bece_results(
         }
     ]
 
-    audit_hash = append_audit_block(
-        action="ACT_843_BECE_EVALUATION",
-        actor="EPHEMERAL_ADVISORY_ENGINE",
-        payload_data={
-            "exam_type": "BECE",
-            "aggregate": total_aggregate,
-            "programme": preferred_programme,
-            "verdict_type": final_verdict["verdict_type"],
-            "zero_persistence_verified": True
-        }
-    )
-    log_advisory_telemetry("BECE", total_aggregate, preferred_programme, 0)
+    audit_hash = _compute_ephemeral_attestation({
+        "action": "ACT_843_BECE_EVALUATION",
+        "exam_type": "BECE",
+        "aggregate": total_aggregate,
+        "programme": preferred_programme or "",
+        "verdict_type": final_verdict["verdict_type"],
+        "zero_persistence_verified": True
+    })
 
     top_schools_whatsapp = "\n".join([
         f"  • *{s['school_name']}* ({s['category'].split(' ')[0]} {s['category'].split(' ')[1]}): *{s['probability_percent']}% Chance* [{s['tier_label']}]"
@@ -1800,21 +1804,17 @@ def evaluate_wassce_results(
         all_grades=all_entered_grades
     )
 
-    audit_hash = append_audit_block(
-        action="ACT_843_WASSCE_EVALUATION",
-        actor="EPHEMERAL_ADVISORY_ENGINE",
-        payload_data={
-            "exam_type": "WASSCE",
-            "aggregate": total_aggregate,
-            "status": eligibility_status,
-            "interest": interest_area,
-            "verdict_type": final_verdict["verdict_type"],
-            "scholarships_matched": len(matched_scholarships),
-            "suggested_institutions_count": len(suggested_institutions),
-            "zero_persistence_verified": True
-        }
-    )
-    log_advisory_telemetry("WASSCE", total_aggregate, interest_area, len(matched_scholarships))
+    audit_hash = _compute_ephemeral_attestation({
+        "action": "ACT_843_WASSCE_EVALUATION",
+        "exam_type": "WASSCE",
+        "aggregate": total_aggregate,
+        "status": eligibility_status,
+        "interest": interest_area or "",
+        "verdict_type": final_verdict["verdict_type"],
+        "scholarships_matched": len(matched_scholarships),
+        "suggested_institutions_count": len(suggested_institutions),
+        "zero_persistence_verified": True
+    })
 
     is_unlocked = tier.upper() in ["HERO", "PAID", "BASIC", "DECOY", "TIER_HERO", "TIER_BASIC", "TIER_DECOY"]
 

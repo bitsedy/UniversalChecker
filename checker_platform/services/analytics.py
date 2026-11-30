@@ -14,8 +14,7 @@ from ..database import (
     get_db_connection,
     verify_audit_chain_integrity,
     verify_database_integrity,
-    get_admissions_summary_metrics,
-    seed_advisory_telemetry_if_empty
+    get_admissions_summary_metrics
 )
 
 
@@ -50,7 +49,6 @@ def get_system_analytics(time_window: str = "7d") -> Dict[str, Any]:
     """
     Assembles comprehensive multi-dimensional operational telemetry for the admin dashboard.
     """
-    seed_advisory_telemetry_if_empty()
     from .scraper import AdmissionScraperEngine
     AdmissionScraperEngine.seed_benchmarks_if_empty()
     cutoff_ts, date_filter, group_format = _compute_time_filter(time_window)
@@ -264,35 +262,14 @@ def get_system_analytics(time_window: str = "7d") -> Dict[str, Any]:
         }
 
         # --------------------------------------------------------------------
-        # 3. EDUCATIONAL ADVISOR ACADEMIC TELEMETRY
+        # 3. EDUCATIONAL ADVISOR ACADEMIC TELEMETRY (ACT 843 ZERO-PERSISTENCE)
         # --------------------------------------------------------------------
-        adv_summary = conn.execute(
-            f"""
-            SELECT COUNT(*) as total_evaluations,
-                   COUNT(CASE WHEN exam_type = 'WASSCE' THEN 1 END) as wassce_evals,
-                   COUNT(CASE WHEN exam_type = 'BECE' THEN 1 END) as bece_evals,
-                   COALESCE(SUM(scholarships_matched), 0) as total_scholarships_matched
-            FROM advisory_telemetry
-            WHERE timestamp >= {cutoff_ts}
-            """
-        ).fetchone()
-
-        total_evals = int(adv_summary["total_evaluations"]) if adv_summary else 0
-        wassce_evals = int(adv_summary["wassce_evals"]) if adv_summary else 0
-        bece_evals = int(adv_summary["bece_evals"]) if adv_summary else 0
-        total_schol_matched = int(adv_summary["total_scholarships_matched"]) if adv_summary else 0
-        estimated_scholarship_value_ghs = total_schol_matched * 25000.0  # Approx GH₵ 25k avg value
-
-        # Candidate Aggregate Score Distribution Brackets
-        bracket_rows = conn.execute(
-            f"""
-            SELECT aggregate_bracket, COUNT(*) as count
-            FROM advisory_telemetry
-            WHERE timestamp >= {cutoff_ts}
-            GROUP BY aggregate_bracket
-            ORDER BY aggregate_bracket ASC
-            """
-        ).fetchall()
+        # Candidate evaluations execute strictly in ephemeral RAM with zero DB writes.
+        total_evals = 0
+        wassce_evals = 0
+        bece_evals = 0
+        total_schol_matched = 0
+        estimated_scholarship_value_ghs = 0.0
 
         standard_brackets = [
             "Agg 06 - 09",
@@ -301,36 +278,11 @@ def get_system_analytics(time_window: str = "7d") -> Dict[str, Any]:
             "Agg 25 - 36",
             "Agg 37+"
         ]
-        bracket_counts = {r["aggregate_bracket"]: int(r["count"]) for r in bracket_rows}
-        aggregate_distribution = []
-        for b in standard_brackets:
-            c = bracket_counts.get(b, 0)
-            aggregate_distribution.append({
-                "bracket": b,
-                "count": c,
-                "pct": round(c / total_evals * 100, 1) if total_evals > 0 else 0.0
-            })
-
-        # Top Requested Academic Disciplines / Faculties
-        discipline_rows = conn.execute(
-            f"""
-            SELECT field_of_interest, COUNT(*) as count
-            FROM advisory_telemetry
-            WHERE timestamp >= {cutoff_ts}
-            GROUP BY field_of_interest
-            ORDER BY count DESC
-            LIMIT 7
-            """
-        ).fetchall()
-
-        top_disciplines = []
-        for dr in discipline_rows:
-            c = int(dr["count"])
-            top_disciplines.append({
-                "discipline": dr["field_of_interest"],
-                "count": c,
-                "pct": round(c / total_evals * 100, 1) if total_evals > 0 else 0.0
-            })
+        aggregate_distribution = [
+            {"bracket": b, "count": 0, "pct": 0.0}
+            for b in standard_brackets
+        ]
+        top_disciplines: List[Dict[str, Any]] = []
 
         # --------------------------------------------------------------------
         # 4. SCRAPER FLEET TELEMETRY

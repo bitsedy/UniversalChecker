@@ -154,10 +154,15 @@ class TestOperationalAnalytics(unittest.TestCase):
         self.assertTrue(data_basic.get("success"))
         self.assertEqual(data_basic.get("window"), "30d")
 
-    def test_advisory_telemetry_live_logging(self):
-        """Verifies that running an advisory evaluation updates live telemetry counts."""
-        initial_analytics = get_system_analytics(time_window="all")
-        initial_evals = initial_analytics["placement_intelligence"]["total_evaluations"]
+    def test_advisory_telemetry_zero_persistence_enforced(self):
+        """Verifies Act 843 compliance: advisory evaluations never persist telemetry or ledger rows."""
+        from checker_platform.database import get_db_connection
+        conn = get_db_connection()
+        try:
+            tel_before = conn.execute("SELECT COUNT(*) as c FROM advisory_telemetry").fetchone()["c"]
+            led_before = conn.execute("SELECT COUNT(*) as c FROM compliance_audit_ledger").fetchone()["c"]
+        finally:
+            conn.close()
 
         cores = {
             "English Language": "B2",
@@ -175,10 +180,23 @@ class TestOperationalAnalytics(unittest.TestCase):
             electives=electives,
             interest_area="Computer Science & Engineering"
         )
+        evaluate_bece_results(
+            cores={"English Language": 1, "Mathematics": 1, "Integrated Science": 1, "Social Studies": 1},
+            electives={"Computing": 1, "French": 1},
+            preferred_programme="General Science"
+        )
 
+        conn = get_db_connection()
+        try:
+            tel_after = conn.execute("SELECT COUNT(*) as c FROM advisory_telemetry").fetchone()["c"]
+            led_after = conn.execute("SELECT COUNT(*) as c FROM compliance_audit_ledger").fetchone()["c"]
+        finally:
+            conn.close()
+
+        self.assertEqual(tel_after, tel_before)
+        self.assertEqual(led_after, led_before)
         updated_analytics = get_system_analytics(time_window="all")
-        updated_evals = updated_analytics["placement_intelligence"]["total_evaluations"]
-        self.assertGreater(updated_evals, initial_evals)
+        self.assertEqual(updated_analytics["placement_intelligence"]["total_evaluations"], 0)
 
 
 if __name__ == "__main__":
