@@ -524,5 +524,68 @@ class TestApiEndpoints(unittest.TestCase):
         self.assertTrue(body["success"])
         self.assertLessEqual(body["count"], 200)
 
+    def test_admin_bulk_import_rejects_malformed_rows_and_logs_price_changes_and_csrf(self):
+        """
+        Verifies .agent/rules/admin-portal.md compliance:
+        1. Malformed CSV/PIN rows are explicitly rejected with 400 and line numbers (never silently skipped).
+        2. Price updates record an admin action audit block.
+        3. Cookie-authenticated cross-origin POSTs to /api/admin/* are blocked with 403.
+        """
+        from checker_platform.main import create_admin_session_token
+        from checker_platform.database import get_db_connection
+
+        # 1. Malformed row in bulk import must fail with 400
+        bad_bulk = self.client.post(
+            "/api/admin/inventory/bulk",
+            auth=("admin", "ghana2026"),
+            json={
+                "category": "WASSCE",
+                "raw_data": "WSC_GOOD_01, 123456789012\nMALFORMED_LINE_NO_PIN\nWSC_GOOD_02, 987654321098"
+            }
+        )
+        self.assertEqual(bad_bulk.status_code, 400)
+        bad_body = bad_bulk.json()
+        self.assertFalse(bad_body["success"])
+        self.assertEqual(len(bad_body["malformed_rows"]), 1)
+        self.assertEqual(bad_body["malformed_rows"][0]["line"], 2)
+
+        # 2. Clean bulk import succeeds and records ADMIN_BULK_IMPORT
+        ok_bulk = self.client.post(
+            "/api/admin/inventory/bulk",
+            auth=("admin", "ghana2026"),
+            json={
+                "category": "WASSCE",
+                "raw_data": "WSC_VALID_BULK_01, 123456789012\nWSC_VALID_BULK_02, 987654321098"
+            }
+        )
+        self.assertEqual(ok_bulk.status_code, 200)
+        self.assertEqual(ok_bulk.json()["inserted"], 2)
+
+        # 3. Price update appends ADMIN_SETTINGS_UPDATED block
+        price_res = self.client.post(
+            "/api/admin/settings",
+            auth=("admin", "ghana2026"),
+            json={"price_WASSCE": "21.50"}
+        )
+        self.assertEqual(price_res.status_code, 200)
+        conn = get_db_connection()
+        try:
+            actions = [r["action_type"] for r in conn.execute("SELECT action_type FROM compliance_audit_ledger").fetchall()]
+        finally:
+            conn.close()
+        self.assertIn("ADMIN_BULK_IMPORT", actions)
+        self.assertIn("ADMIN_SETTINGS_UPDATED", actions)
+
+        # 4. Cross-origin cookie POST to /api/admin/settings blocked with 403
+        tok = create_admin_session_token("admin")
+        csrf_client = TestClient(app)
+        csrf_client.cookies.set("admin_session", tok)
+        csrf_res = csrf_client.post(
+            "/api/admin/settings",
+            headers={"Origin": "https://evil-attacker.example"},
+            json={"price_WASSCE": "1.00"}
+        )
+        self.assertEqual(csrf_res.status_code, 403)
+
 if __name__ == "__main__":
     unittest.main()

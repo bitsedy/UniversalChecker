@@ -347,6 +347,8 @@ async def security_headers_middleware(request: Request, call_next):
     is_admin = request.url.path.startswith("/admin") or request.url.path.startswith("/api/admin")
     is_static = request.url.path.startswith("/static/") or request.url.path == "/favicon.ico"
     SecurityHeadersGuard.apply_security_headers(response.headers, is_admin=is_admin, is_static=is_static)
+    if is_admin:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     return response
 
 # ============================================================================
@@ -856,6 +858,21 @@ def get_current_admin(
         user_agent=request.headers.get("user-agent", "")
     )
     if session_user:
+        if request.method in ("POST", "PUT", "DELETE", "PATCH"):
+            origin_hdr = (request.headers.get("origin") or "").strip().rstrip("/")
+            referer_hdr = (request.headers.get("referer") or "").strip()
+            expected_origin = str(request.base_url).rstrip("/")
+            valid_origins = set(allowed_origins) | {expected_origin}
+            if origin_hdr and origin_hdr not in valid_origins:
+                logger.warning(f"[CSRF Guard] Blocked cross-origin admin {request.method} from Origin '{origin_hdr}'")
+                raise HTTPException(status_code=403, detail="Cross-site admin request blocked (Origin mismatch).")
+            if not origin_hdr and referer_hdr:
+                from urllib.parse import urlparse
+                parsed_ref = urlparse(referer_hdr)
+                ref_origin = f"{parsed_ref.scheme}://{parsed_ref.netloc}".rstrip("/")
+                if ref_origin not in valid_origins:
+                    logger.warning(f"[CSRF Guard] Blocked cross-origin admin {request.method} from Referer '{ref_origin}'")
+                    raise HTTPException(status_code=403, detail="Cross-site admin request blocked (Referer mismatch).")
         AdminSecurityManager.record_success(client_ip)
         return session_user
 
@@ -1954,28 +1971,56 @@ async def paystack_webhook(
 
 @app.post("/api/admin/inventory/bulk")
 async def api_admin_bulk_import(req: BulkImportRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Parses and imports wholesale voucher batches."""
+    """Parses and imports wholesale voucher batches, explicitly rejecting malformed rows."""
     client_ip = AdminSecurityManager.get_client_ip(request)
-    lines = req.raw_data.strip().split("\n")
+    clean_cat = req.category.strip().upper()
+    if clean_cat not in ("WASSCE", "BECE", "CSSPS"):
+        return JSONResponse(status_code=400, content={"success": False, "message": f"Invalid voucher category '{req.category}'."})
+
+    lines = req.raw_data.splitlines()
     vouchers = []
-    for line in lines:
+    malformed_rows = []
+    for idx, line in enumerate(lines, start=1):
         cleaned = line.strip().replace("\t", " ")
         if not cleaned:
             continue
-        # Split on comma or space
         if "," in cleaned:
             parts = [p.strip() for p in cleaned.split(",", 1)]
         else:
             parts = [p.strip() for p in cleaned.split(" ", 1)]
-        
-        if len(parts) >= 2:
+
+        if len(parts) < 2 or not parts[0] or len(parts[1]) < 4:
+            malformed_rows.append({
+                "line": idx,
+                "raw": line.strip()[:80],
+                "reason": "Expected 'SERIAL, PIN' or 'SERIAL PIN' with non-empty serial and PIN (>= 4 chars)."
+            })
+        else:
             vouchers.append({"serial_number": parts[0], "pin": parts[1]})
+
+    if malformed_rows:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "message": f"Batch rejected: {len(malformed_rows)} malformed row(s) detected. Fix bad rows before importing.",
+                "malformed_rows": malformed_rows
+            }
+        )
 
     if not vouchers:
         return JSONResponse(status_code=400, content={"success": False, "message": "No valid vouchers found in input."})
 
-    res = bulk_insert_vouchers(req.category.strip().upper(), vouchers)
-    logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) imported {res['inserted']} {req.category} vouchers ({res['duplicates']} duplicates).")
+    res = bulk_insert_vouchers(clean_cat, vouchers)
+    logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) imported {res['inserted']} {clean_cat} vouchers ({res['duplicates']} duplicates).")
+    try:
+        append_audit_block(
+            action="ADMIN_BULK_IMPORT",
+            actor=admin_user,
+            payload_data={"category": clean_cat, "inserted": res["inserted"], "duplicates": res["duplicates"]}
+        )
+    except Exception as e:
+        logger.warning(f"Audit block append failed: {e}")
     return {
         "success": True,
         "inserted": res["inserted"],
@@ -1986,40 +2031,63 @@ async def api_admin_bulk_import(req: BulkImportRequest, request: Request, admin_
 async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, admin_user: str = Depends(get_current_admin)):
     """Updates retail pricing and portal settings with salted password hashing and audit logging."""
     client_ip = AdminSecurityManager.get_client_ip(request)
+    audited_changes: Dict[str, Any] = {}
 
     if req.price_WASSCE is not None:
         update_setting("price_WASSCE", str(req.price_WASSCE))
+        audited_changes["price_WASSCE"] = str(req.price_WASSCE)
     if req.price_BECE is not None:
         update_setting("price_BECE", str(req.price_BECE))
+        audited_changes["price_BECE"] = str(req.price_BECE)
     if req.price_CSSPS is not None:
         update_setting("price_CSSPS", str(req.price_CSSPS))
+        audited_changes["price_CSSPS"] = str(req.price_CSSPS)
     if req.sms_sender_id is not None:
         update_setting("sms_sender_id", req.sms_sender_id.strip())
+        audited_changes["sms_sender_id"] = req.sms_sender_id.strip()
 
     if req.paystack_public_key and req.paystack_public_key.strip():
         update_setting("paystack_public_key", req.paystack_public_key.strip())
+        audited_changes["paystack_public_key_updated"] = True
 
     # Only update secret key if a non-empty string is provided (prevents wiping key on general save)
     if req.paystack_secret_key and req.paystack_secret_key.strip():
         update_setting("paystack_secret_key", req.paystack_secret_key.strip())
+        audited_changes["paystack_secret_key_updated"] = True
         logger.info(f"[Admin Audit] Paystack secret key updated by '{admin_user}' ({client_ip}).")
 
     if req.arkesel_api_key is not None and req.arkesel_api_key.strip():
         update_setting("arkesel_api_key", req.arkesel_api_key.strip())
+        audited_changes["arkesel_api_key_updated"] = True
         logger.info(f"[Admin Audit] Arkesel SMS gateway key updated by '{admin_user}' ({client_ip}).")
 
     if req.mnotify_api_key is not None and req.mnotify_api_key.strip():
         update_setting("mnotify_api_key", req.mnotify_api_key.strip())
+        audited_changes["mnotify_api_key_updated"] = True
         logger.info(f"[Admin Audit] mNotify SMS gateway key updated by '{admin_user}' ({client_ip}).")
 
     if req.support_phone is not None:
         update_setting("support_phone", req.support_phone.strip())
+        audited_changes["support_phone"] = req.support_phone.strip()
 
     if req.support_whatsapp is not None:
         update_setting("support_whatsapp", req.support_whatsapp.strip())
+        audited_changes["support_whatsapp"] = req.support_whatsapp.strip()
 
     if req.inventory_mode:
         update_setting("inventory_mode", req.inventory_mode.strip())
+        audited_changes["inventory_mode"] = req.inventory_mode.strip()
+
+    if audited_changes:
+        logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) updated settings: {audited_changes}")
+        try:
+            append_audit_block(
+                action="ADMIN_SETTINGS_UPDATED",
+                actor=admin_user,
+                payload_data=audited_changes
+            )
+        except Exception as e:
+            logger.warning(f"Audit block append failed: {e}")
 
     if req.admin_username and req.admin_username.strip():
         new_username = req.admin_username.strip()
