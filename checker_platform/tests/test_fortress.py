@@ -313,13 +313,45 @@ class TestFortressSecurity(unittest.TestCase):
         self.assertNotIn("x-powered-by", res.headers)
 
     def test_health_check_integrity_reporting(self):
-        """Validates /health reports realtime SQLite integrity and audit chain status."""
+        """Validates /health reports realtime SQLite integrity without leaking raw table_counts."""
         res = self.client.get("/health")
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertEqual(data["status"], "healthy")
         self.assertTrue(data["integrity"]["database"]["intact"])
+        self.assertNotIn("table_counts", data["integrity"]["database"])
         self.assertTrue(data["integrity"]["audit_ledger"]["intact"])
+
+    def test_sms_simulation_log_redacts_pins_and_ledger_hashes_customer_phone(self):
+        """Validates SMS fallback logs redact PINs/phones and audit ledger stores hashed customer actor."""
+        from checker_platform.services.dispatch import DispatchManager
+        with self.assertLogs("checker.dispatch", level="INFO") as cm:
+            sms = DispatchManager.generate_sms_text(
+                "ORD-LOG-TEST",
+                "WASSCE",
+                [{"serial_number": "WSC998877", "pin": "847362910485"}]
+            )
+            DispatchManager.dispatch_sms_mock("0249988776", sms)
+        joined_logs = "\n".join(cm.output)
+        self.assertNotIn("847362910485", joined_logs)
+        self.assertNotIn("0249988776", joined_logs)
+        self.assertIn("[REDACTED_PIN]", joined_logs)
+
+        bulk_insert_vouchers("WASSCE", [{"serial_number": "WSC_LEDGER_PII", "pin": "112233445566"}])
+        c_res = self.client.post("/api/orders/create", json={
+            "category": "WASSCE",
+            "quantity": 1,
+            "customer_phone": "0551122334",
+            "payment_method": "MOMO_MTN"
+        })
+        self.assertEqual(c_res.status_code, 200)
+        conn = get_db_connection()
+        try:
+            actors = [r["actor"] for r in conn.execute("SELECT actor FROM compliance_audit_ledger").fetchall()]
+        finally:
+            conn.close()
+        self.assertFalse(any("0551122334" in a for a in actors))
+        self.assertTrue(any(a.startswith("CUST-") for a in actors))
 
     # ========================================================================
     # 8. HIGH-CONCURRENCY DOUBLE-SPEND DEFENSE (50 THREADS)

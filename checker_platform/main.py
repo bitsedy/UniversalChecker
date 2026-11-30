@@ -353,17 +353,31 @@ async def security_headers_middleware(request: Request, call_next):
 # HEALTH CHECK & SYSTEM INTEGRITY ROUTES
 # ============================================================================
 
+def _hash_customer_actor(phone: Optional[str]) -> str:
+    """Produces a zero-PII pseudonymous actor tag for compliance_audit_ledger."""
+    raw = re.sub(r"\D", "", phone or "")
+    if not raw:
+        return "CUSTOMER_ANON"
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+    return f"CUST-{digest}"
+
+
 @app.get("/health")
 async def health_check():
-    """Health check endpoint with cryptographic database integrity reporting."""
+    """Health check endpoint with cryptographic database integrity reporting (zero stock count leakage)."""
     db_integrity = verify_database_integrity()
     audit_ok, audit_count, audit_msg = verify_audit_chain_integrity()
+    public_db_health = {
+        "intact": db_integrity.get("intact", False),
+        "quick_check": db_integrity.get("quick_check", "unknown"),
+        "foreign_key_violations": db_integrity.get("foreign_key_violations", 0),
+    }
     return {
-        "status": "healthy" if db_integrity["intact"] and audit_ok else "degraded",
+        "status": "healthy" if public_db_health["intact"] and audit_ok else "degraded",
         "service": "CheckerPay Ghana",
         "timestamp": time.time(),
         "integrity": {
-            "database": db_integrity,
+            "database": public_db_health,
             "audit_ledger": {
                 "intact": audit_ok,
                 "verified_blocks": audit_count,
@@ -1403,7 +1417,7 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     try:
         append_audit_block(
             action="ORDER_CREATED",
-            actor=req.customer_phone,
+            actor=_hash_customer_actor(req.customer_phone),
             payload_data={"order_reference": order_ref, "category": clean_cat, "amount": order["total_amount"]}
         )
     except Exception as e:
@@ -1602,7 +1616,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     try:
         append_audit_block(
             action="ORDER_FULFILLED",
-            actor=order["customer_phone"],
+            actor=_hash_customer_actor(order.get("customer_phone")),
             payload_data={"order_reference": req.order_reference, "vouchers_count": len(sold_vouchers), "provider": req.provider}
         )
     except Exception as e:
@@ -1656,7 +1670,7 @@ async def api_cancel_order(req: OrderCancelRequest, request: Request):
     try:
         append_audit_block(
             action="ORDER_CANCELLED",
-            actor=order.get("customer_phone", "CUSTOMER"),
+            actor=_hash_customer_actor(order.get("customer_phone")),
             payload_data={"order_reference": req.order_reference, "released_vouchers": released_count}
         )
     except Exception as e:
@@ -1780,7 +1794,7 @@ async def api_check_order_status(
             try:
                 append_audit_block(
                     action="ORDER_FULFILLED",
-                    actor=order["customer_phone"],
+                    actor=_hash_customer_actor(order.get("customer_phone")),
                     payload_data={"order_reference": order_ref, "vouchers_count": len(sold_vouchers), "provider": "PAYSTACK"}
                 )
             except Exception as e:
