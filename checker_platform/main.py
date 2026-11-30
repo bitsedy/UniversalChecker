@@ -1148,9 +1148,61 @@ class OrderResendOtpRequest(BaseModel):
 
 class OrderCancelRequest(BaseModel):
     order_reference: str
+    order_access_token: Optional[str] = None
 
 class OrderStatusCheckRequest(BaseModel):
     order_reference: str
+    order_access_token: Optional[str] = None
+
+
+def create_order_access_token(order_ref: str) -> str:
+    """Issues an HMAC-SHA256 bearer token scoped strictly to a single order reference."""
+    secret = get_session_secret().encode("utf-8")
+    msg = f"order_access:{order_ref.strip()}".encode("utf-8")
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+
+
+def verify_order_access_token(order_ref: str, token: Optional[str]) -> bool:
+    """Constant-time verification of an order-scoped access token."""
+    if not order_ref or not token or not isinstance(token, str):
+        return False
+    expected = create_order_access_token(order_ref)
+    return secrets.compare_digest(token.strip(), expected)
+
+
+def _mask_voucher_pins(vouchers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Returns a shallow copy of voucher dicts with masked PINs for unauthenticated callers."""
+    masked: List[Dict[str, Any]] = []
+    for v in vouchers:
+        vc = dict(v)
+        raw_pin = str(vc.get("pin", ""))
+        if raw_pin:
+            vc["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
+            vc["pin_masked"] = True
+        masked.append(vc)
+    return masked
+
+
+def _enforce_public_rate_limit(
+    request: Request, bucket: str, max_requests: int, window_seconds: int = 60
+) -> Optional[JSONResponse]:
+    """Applies sliding-window IP rate limiting on public API endpoints outside pytest."""
+    if is_test_environment():
+        return None
+    client_ip = AdminSecurityManager.get_client_ip(request)
+    allowed, retry_after = ClientRateLimiter.check_rate_limit(
+        f"{bucket}:{client_ip}", max_requests=max_requests, window_seconds=window_seconds
+    )
+    if not allowed:
+        return JSONResponse(
+            status_code=429,
+            headers={"Retry-After": str(retry_after)},
+            content={
+                "success": False,
+                "message": f"Too many requests. Please wait {retry_after} seconds before trying again."
+            }
+        )
+    return None
 
 class BulkImportRequest(BaseModel):
     category: str
@@ -1178,8 +1230,11 @@ class GenerateBatchRequest(BaseModel):
     count: int = Field(50, ge=1, le=500)
 
 @app.get("/api/catalog")
-async def api_get_catalog():
+async def api_get_catalog(request: Request):
     """Returns current real-time stock levels and prices."""
+    rl = _enforce_public_rate_limit(request, "catalog", max_requests=60, window_seconds=60)
+    if rl:
+        return rl
     return get_product_catalog()
 
 @app.post("/api/orders/create")
@@ -1310,6 +1365,7 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     result_payload = {
         "success": True,
         "order": order,
+        "order_access_token": create_order_access_token(order_ref),
         "is_live": is_live,
         "charge_status": charge_result.get("status") if charge_result else None,
         "charge_data": charge_result.get("data") if charge_result else None,
@@ -1338,11 +1394,14 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     return result_payload
 
 @app.post("/api/orders/submit-otp")
-async def api_submit_order_otp(req: OrderSubmitOtpRequest):
+async def api_submit_order_otp(req: OrderSubmitOtpRequest, request: Request):
     """
     Submits customer-entered OTP verification code to Paystack
     when charge status returns 'send_otp' (first-time phone number verification).
     """
+    rl = _enforce_public_rate_limit(request, "order_submit_otp", max_requests=10, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -1380,10 +1439,13 @@ async def api_submit_order_otp(req: OrderSubmitOtpRequest):
         }
 
 @app.post("/api/orders/resend-otp")
-async def api_resend_order_otp(req: OrderResendOtpRequest):
+async def api_resend_order_otp(req: OrderResendOtpRequest, request: Request):
     """
     Requests Paystack to resend the OTP verification code to customer's phone.
     """
+    rl = _enforce_public_rate_limit(request, "order_resend_otp", max_requests=5, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -1409,6 +1471,9 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     Fulfills multi-channel delivery (on-screen, SMS, WhatsApp format).
     Enforces idempotency and tamper-evident audit logging.
     """
+    rl = _enforce_public_rate_limit(request, "order_verify", max_requests=20, window_seconds=60)
+    if rl:
+        return rl
     idem_key = request.headers.get("Idempotency-Key") or request.headers.get("X-Idempotency-Key")
     if idem_key:
         req_digest = hashlib.sha256(f"{req.order_reference}:{req.provider}".encode("utf-8")).hexdigest()
@@ -1502,8 +1567,11 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     return result_payload
 
 @app.get("/api/orders/{reference}")
-async def api_get_order(reference: str):
+async def api_get_order(reference: str, request: Request):
     """Fetches details of an order with masked voucher PINs for anti-scraping protection."""
+    rl = _enforce_public_rate_limit(request, "order_get", max_requests=30, window_seconds=60)
+    if rl:
+        return rl
     data = get_order_details(reference)
     if not data:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -1518,13 +1586,24 @@ async def api_get_order(reference: str):
     return data
 
 @app.post("/api/orders/cancel")
-async def api_cancel_order(req: OrderCancelRequest):
+async def api_cancel_order(req: OrderCancelRequest, request: Request):
     """
     Safely and atomically cancels an unfulfilled order and releases its reserved vouchers.
+    Requires the order_access_token issued upon order creation to prevent third-party griefing.
     """
+    rl = _enforce_public_rate_limit(request, "order_cancel", max_requests=15, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
+
+    provided_token = req.order_access_token or request.headers.get("X-Order-Token")
+    if not verify_order_access_token(req.order_reference, provided_token):
+        return JSONResponse(
+            status_code=403,
+            content={"success": False, "message": "Invalid or missing order access token for cancellation."}
+        )
 
     success, msg, released_count = cancel_order(req.order_reference)
     if not success:
@@ -1548,15 +1627,20 @@ async def api_cancel_order(req: OrderCancelRequest):
 @app.get("/api/orders/{reference}/status")
 @app.post("/api/orders/check-status")
 async def api_check_order_status(
+    request: Request,
     reference: Optional[str] = None, 
+    token: Optional[str] = None,
     req: Optional[OrderStatusCheckRequest] = None,
     background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """
     Provides real-time payment confirmation status.
     If paid on phone or via Paystack, completes the voucher allocation atomically.
-    Returns clear status flags: PAID, PENDING, FAILED, or CANCELLED.
+    Masks voucher PINs unless caller supplies the order's signed access token.
     """
+    rl = _enforce_public_rate_limit(request, "order_status", max_requests=60, window_seconds=60)
+    if rl:
+        return rl
     order_ref = reference or (req.order_reference if req else None)
     if not order_ref:
         raise HTTPException(status_code=400, detail="Missing order reference")
@@ -1564,6 +1648,13 @@ async def api_check_order_status(
     order = get_order_details(order_ref)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
+
+    provided_token = (
+        token
+        or (req.order_access_token if req else None)
+        or request.headers.get("X-Order-Token")
+    )
+    has_valid_token = verify_order_access_token(order_ref, provided_token)
 
     payment_status = str(order.get("payment_status", "PENDING")).upper()
 
@@ -1579,11 +1670,13 @@ async def api_check_order_status(
         finally:
             conn.close()
 
-        fulfillment = DispatchManager.format_on_screen_delivery(order, sold_vouchers)
-        whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], sold_vouchers)
+        view_vouchers = sold_vouchers if has_valid_token else _mask_voucher_pins(sold_vouchers)
+        fulfillment = DispatchManager.format_on_screen_delivery(order, view_vouchers)
+        whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], view_vouchers)
         return {
             "success": True,
             "payment_status": "PAID",
+            "pin_masked": not has_valid_token,
             "message": "Payment confirmed! Your result checker is ready.",
             "fulfillment": fulfillment,
             "whatsapp_text": whatsapp_text
@@ -1623,9 +1716,10 @@ async def api_check_order_status(
                 payload={"order_reference": order_ref, "verified_at": time.time(), "paystack_data": data}
             )
 
-            fulfillment = DispatchManager.format_on_screen_delivery(order, sold_vouchers)
+            view_vouchers = sold_vouchers if has_valid_token else _mask_voucher_pins(sold_vouchers)
+            fulfillment = DispatchManager.format_on_screen_delivery(order, view_vouchers)
             sms_text = DispatchManager.generate_sms_text(order_ref, order["category"], sold_vouchers)
-            whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], sold_vouchers)
+            whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], view_vouchers)
 
             if order.get("customer_phone"):
                 background_tasks.add_task(DispatchManager.dispatch_sms, order["customer_phone"], sms_text)
@@ -1642,6 +1736,7 @@ async def api_check_order_status(
             return {
                 "success": True,
                 "payment_status": "PAID",
+                "pin_masked": not has_valid_token,
                 "message": "Payment successfully confirmed!",
                 "fulfillment": fulfillment,
                 "whatsapp_text": whatsapp_text
@@ -1675,6 +1770,9 @@ async def api_paystack_checkout(req: OrderStatusCheckRequest, request: Request):
     Initializes a clean Paystack transaction session for Card payments or popup modal.
     Uses a dedicated suffix reference to prevent collision with direct USSD charges.
     """
+    rl = _enforce_public_rate_limit(request, "order_paystack_checkout", max_requests=15, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -2172,6 +2270,7 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
 
 @app.get("/api/admissions/live")
 async def api_get_live_admissions(
+    request: Request,
     institution_type: Optional[str] = None,
     faculty: Optional[str] = None,
     institution_code: Optional[str] = None,
@@ -2183,13 +2282,17 @@ async def api_get_live_admissions(
     Returns live scraped cut-off points, active admission deadlines, criteria,
     and official portal application links across Ghanaian educational institutions.
     """
+    rl = _enforce_public_rate_limit(request, "admissions_live", max_requests=45, window_seconds=60)
+    if rl:
+        return rl
+    safe_limit = max(1, min(int(limit), 200))
     AdmissionScraperEngine.seed_benchmarks_if_empty()
     benchmarks = get_admission_benchmarks(
         institution_type=institution_type,
         faculty_category=faculty,
         institution_code=institution_code,
         search=q,
-        limit=limit
+        limit=safe_limit
     )
     metrics = get_admissions_summary_metrics()
     return {

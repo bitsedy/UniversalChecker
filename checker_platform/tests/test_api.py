@@ -440,7 +440,7 @@ class TestApiEndpoints(unittest.TestCase):
         self.assertTrue(is_returning_customer_phone("233551122334"))
 
     def test_order_cancel_endpoint(self):
-        """Verifies cancellation endpoint releases reserved vouchers."""
+        """Verifies cancellation endpoint requires valid order_access_token and releases reserved vouchers."""
         create_res = self.client.post("/api/orders/create", json={
             "category": "WASSCE",
             "quantity": 1,
@@ -448,10 +448,20 @@ class TestApiEndpoints(unittest.TestCase):
             "payment_method": "MOMO_MTN"
         })
         self.assertEqual(create_res.status_code, 200)
-        ref = create_res.json()["order"]["order_reference"]
+        create_body = create_res.json()
+        ref = create_body["order"]["order_reference"]
+        access_token = create_body["order_access_token"]
+        self.assertEqual(len(access_token), 64)
 
-        # Cancel order
-        cancel_res = self.client.post("/api/orders/cancel", json={"order_reference": ref})
+        # Unauthenticated cancellation without token must be rejected with 403
+        unauth_cancel = self.client.post("/api/orders/cancel", json={"order_reference": ref})
+        self.assertEqual(unauth_cancel.status_code, 403)
+
+        # Authorized cancellation with order_access_token succeeds
+        cancel_res = self.client.post("/api/orders/cancel", json={
+            "order_reference": ref,
+            "order_access_token": access_token
+        })
         self.assertEqual(cancel_res.status_code, 200)
         data = cancel_res.json()
         self.assertTrue(data["success"])
@@ -463,14 +473,16 @@ class TestApiEndpoints(unittest.TestCase):
         self.assertEqual(status_res.json()["payment_status"], "CANCELLED")
 
     def test_order_status_lifecycle_endpoint(self):
-        """Verifies status endpoint handles PENDING, verification, and PAID fulfillment."""
+        """Verifies status endpoint handles PENDING, verification, masked unauthenticated PAID, and token-authenticated reveal."""
         create_res = self.client.post("/api/orders/create", json={
             "category": "WASSCE",
             "quantity": 1,
             "customer_phone": "0245551234",
             "payment_method": "MOMO_MTN"
         })
-        ref = create_res.json()["order"]["order_reference"]
+        create_body = create_res.json()
+        ref = create_body["order"]["order_reference"]
+        access_token = create_body["order_access_token"]
 
         # 1. PENDING status check
         status_res = self.client.get(f"/api/orders/{ref}/status")
@@ -484,14 +496,33 @@ class TestApiEndpoints(unittest.TestCase):
         })
         self.assertEqual(verify_res.status_code, 200)
         self.assertTrue(verify_res.json()["success"])
+        real_pin = verify_res.json()["fulfillment"]["cards"][0]["pin"]
 
-        # 3. Status check now reflects PAID with fulfillment
-        status_paid = self.client.get(f"/api/orders/{ref}/status")
-        self.assertEqual(status_paid.status_code, 200)
-        data = status_paid.json()
-        self.assertEqual(data["payment_status"], "PAID")
-        self.assertIn("fulfillment", data)
-        self.assertEqual(len(data["fulfillment"]["cards"]), 1)
+        # 3a. Unauthenticated status check masks PIN
+        status_paid_unauth = self.client.get(f"/api/orders/{ref}/status")
+        self.assertEqual(status_paid_unauth.status_code, 200)
+        data_unauth = status_paid_unauth.json()
+        self.assertEqual(data_unauth["payment_status"], "PAID")
+        self.assertTrue(data_unauth["pin_masked"])
+        self.assertTrue(data_unauth["fulfillment"]["cards"][0]["pin"].startswith("••••••••"))
+
+        # 3b. Token-authenticated status check reveals full PIN
+        status_paid_auth = self.client.get(
+            f"/api/orders/{ref}/status",
+            headers={"X-Order-Token": access_token}
+        )
+        self.assertEqual(status_paid_auth.status_code, 200)
+        data_auth = status_paid_auth.json()
+        self.assertFalse(data_auth["pin_masked"])
+        self.assertEqual(data_auth["fulfillment"]["cards"][0]["pin"], real_pin)
+
+    def test_admissions_live_limit_clamped(self):
+        """Verifies GET /api/admissions/live clamps oversized limit values cleanly."""
+        res = self.client.get("/api/admissions/live?limit=999999")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertTrue(body["success"])
+        self.assertLessEqual(body["count"], 200)
 
 if __name__ == "__main__":
     unittest.main()

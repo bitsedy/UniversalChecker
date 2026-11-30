@@ -300,6 +300,7 @@ let activePortalName = "";
 
 let momoCountdownInterval = null;
 let paymentPollingInterval = null;
+let currentOrderToken = "";
 
 function stopPaymentPolling() {
   if (paymentPollingInterval) {
@@ -353,7 +354,10 @@ function startPaymentPolling(orderRef) {
     }
 
     try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`);
+      const statusHeaders = currentOrderToken ? { "X-Order-Token": currentOrderToken } : {};
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`, {
+        headers: statusHeaders
+      });
       const data = await res.json();
 
       if (res.ok && data.success && data.payment_status === "PAID") {
@@ -420,7 +424,10 @@ async function manualCheckPaymentStatus() {
   );
 
   try {
-    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.order_reference)}/status`);
+    const statusHeaders = currentOrderToken ? { "X-Order-Token": currentOrderToken } : {};
+    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.order_reference)}/status`, {
+      headers: statusHeaders
+    });
     const data = await res.json();
 
     if (res.ok && data.success && data.payment_status === "PAID") {
@@ -505,11 +512,14 @@ async function confirmCancelPayment() {
   }
 
   try {
+    const cancelHeaders = { "Content-Type": "application/json" };
+    if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
     const res = await fetch("/api/orders/cancel", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: cancelHeaders,
       body: JSON.stringify({
-        order_reference: currentOrder.order_reference
+        order_reference: currentOrder.order_reference,
+        order_access_token: currentOrderToken || null
       })
     });
     const data = await res.json();
@@ -522,6 +532,7 @@ async function confirmCancelPayment() {
 
   // Return to details step
   currentOrder = null;
+  currentOrderToken = "";
   document.getElementById("checkout_step_payment").style.display = "none";
   document.getElementById("checkout_step_details").style.display = "block";
 
@@ -786,6 +797,7 @@ async function submitOrder() {
     }
 
     currentOrder = data.order;
+    currentOrderToken = data.order_access_token || "";
     if (data.requires_otp || (data.charge_substatus === "send_otp")) {
       showOtpPrompt(data);
     } else {
