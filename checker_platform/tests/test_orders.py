@@ -176,5 +176,98 @@ class TestOrderLifecycle(unittest.TestCase):
         self.assertEqual(res["provider"], "SMS_GATEWAY_SIMULATOR")
         self.assertEqual(res["recipient"], "0241234567")
 
+    def test_synchronous_verify_enforces_ghs_currency_and_pesewa_parity(self):
+        """
+        Real-world payment reconciliation rules (per .agent/rules/payments.md):
+        1. Underpayment (e.g., 100 pesewas = GHS 1.00 paid for a GHS 22.00 WASSCE voucher) must be rejected (400).
+        2. Foreign currency arbitrage (e.g., NGN instead of GHS) must be rejected (400).
+        3. Exact pesewa match in GHS succeeds and fulfills order.
+        """
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from checker_platform.main import app
+        from checker_platform.database import update_setting
+
+        bulk_insert_vouchers("WASSCE", [{"serial_number": "TST_WSC_PARITY_01", "pin": "556677889900"}])
+        update_setting("paystack_secret_key", "sk_test_real_parity_check")
+        client = TestClient(app)
+
+        create_res = client.post("/api/orders/create", json={
+            "category": "WASSCE",
+            "quantity": 1,
+            "customer_phone": "0241234567",
+            "payment_method": "MOMO_MTN"
+        })
+        self.assertEqual(create_res.status_code, 200)
+        order_body = create_res.json()["order"]
+        ref = order_body["order_reference"]
+        expected_pesewas = int(round(order_body["total_amount"] * 100))
+
+        # 1. Underpayment attempt (only 100 pesewas instead of expected_pesewas)
+        with patch("checker_platform.services.payment.PaystackProvider.verify_transaction") as mock_verify:
+            mock_verify.return_value = {
+                "status": True,
+                "data": {"status": "success", "amount": 100, "currency": "GHS", "id": 101}
+            }
+            underpay_res = client.post("/api/orders/verify", json={"order_reference": ref, "provider": "PAYSTACK"})
+            self.assertEqual(underpay_res.status_code, 400)
+            self.assertEqual(get_order_details(ref)["payment_status"], "PENDING")
+
+        # 2. Foreign currency mismatch (NGN instead of GHS)
+        with patch("checker_platform.services.payment.PaystackProvider.verify_transaction") as mock_verify:
+            mock_verify.return_value = {
+                "status": True,
+                "data": {"status": "success", "amount": expected_pesewas, "currency": "NGN", "id": 102}
+            }
+            fx_res = client.post("/api/orders/verify", json={"order_reference": ref, "provider": "PAYSTACK"})
+            self.assertEqual(fx_res.status_code, 400)
+            self.assertEqual(get_order_details(ref)["payment_status"], "PENDING")
+
+        # 3. Exact GHS pesewa parity succeeds
+        with patch("checker_platform.services.payment.PaystackProvider.verify_transaction") as mock_verify:
+            mock_verify.return_value = {
+                "status": True,
+                "data": {"status": "success", "amount": expected_pesewas, "currency": "GHS", "id": 103}
+            }
+            ok_res = client.post("/api/orders/verify", json={"order_reference": ref, "provider": "PAYSTACK"})
+            self.assertEqual(ok_res.status_code, 200)
+            self.assertEqual(get_order_details(ref)["payment_status"], "PAID")
+        update_setting("paystack_secret_key", "sk_test_sample_ghana_waec")
+
+    def test_card_payment_skips_momo_ussd_charge_and_advisory_validates_phone(self):
+        """
+        Real-world rule:
+        1. Choosing payment_method='CARD' initializes card checkout without triggering MoMo USSD charge.
+        2. Advisory order creation rejects malformed non-Ghanaian phone numbers with 400.
+        """
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from checker_platform.main import app
+
+        bulk_insert_vouchers("BECE", [{"serial_number": "TST_BEC_CARD_01", "pin": "443322110099"}])
+        client = TestClient(app)
+
+        with patch("checker_platform.main.is_test_environment", return_value=False), \
+             patch("checker_platform.main.get_setting", side_effect=lambda k, d="": "sk_live_mock_test" if k == "paystack_secret_key" else ("18.00" if "price" in k else d)), \
+             patch("checker_platform.services.payment.PaystackProvider.charge_mobile_money") as mock_momo, \
+             patch("checker_platform.services.payment.PaystackProvider.initialize_transaction") as mock_init:
+            mock_init.return_value = {"status": True, "data": {"authorization_url": "https://checkout.paystack.com/test", "access_code": "acc_123"}}
+            card_res = client.post("/api/orders/create", json={
+                "category": "BECE",
+                "quantity": 1,
+                "customer_phone": "0241234567",
+                "payment_method": "CARD"
+            })
+            self.assertEqual(card_res.status_code, 200)
+            mock_momo.assert_not_called()
+            mock_init.assert_called_once()
+
+        bad_adv = client.post("/api/advisor/order", json={
+            "tier": "TIER_HERO",
+            "customer_phone": "123",
+            "payment_method": "MTN_MOMO"
+        })
+        self.assertEqual(bad_adv.status_code, 400)
+
 if __name__ == "__main__":
     unittest.main()

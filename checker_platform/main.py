@@ -1342,16 +1342,8 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     access_code = None
 
     if is_live:
-        # Directly trigger authentic telco USSD prompt on customer's phone
-        charge_result = PaystackProvider.charge_mobile_money(
-            phone=req.customer_phone,
-            network=req.payment_method,
-            amount_ghs=order["total_amount"],
-            order_ref=order_ref,
-            email=req.customer_email
-        )
-        # If customer explicitly requested Card or popup channel, or as dedicated fallback
-        if req.payment_method == "CARD":
+        if req.payment_method.strip().upper() == "CARD":
+            # Initialize Card checkout directly without sending a rogue Mobile Money USSD prompt
             try:
                 init_res = PaystackProvider.initialize_transaction(
                     email=req.customer_email or f"buyer_{order_ref.lower().replace('-', '_')}@checkerpay.gh",
@@ -1364,6 +1356,15 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
                     access_code = init_res.get("data", {}).get("access_code")
             except Exception as e:
                 logger.warning(f"Paystack card transaction init failed: {e}")
+        else:
+            # Directly trigger authentic telco USSD prompt on customer's phone
+            charge_result = PaystackProvider.charge_mobile_money(
+                phone=req.customer_phone,
+                network=req.payment_method,
+                amount_ghs=order["total_amount"],
+                order_ref=order_ref,
+                email=req.customer_email
+            )
 
     # Telco step instructions
     prompt_info = GhanaMoMoSimulator.trigger_momo_prompt(
@@ -1481,6 +1482,20 @@ async def api_resend_order_otp(req: OrderResendOtpRequest, request: Request):
         "message": "A new verification code has been simulated and sent to your phone."
     }
 
+def _reconcile_verified_paystack_data(data: Dict[str, Any], expected_ghs: float) -> Tuple[bool, str]:
+    """Enforces GHS currency and exact pesewa parity on synchronous Paystack verify responses."""
+    paid_currency = str(data.get("currency", "GHS")).upper().strip()
+    if paid_currency != "GHS":
+        return False, f"Invalid payment currency: expected GHS, received {paid_currency}."
+    try:
+        paid_pesewas = int(data.get("amount", 0))
+    except (ValueError, TypeError):
+        return False, "Malformed payment amount returned by payment gateway."
+    if not PaystackProvider.reconcile_pesewas(expected_ghs, paid_pesewas):
+        return False, "Pesewa reconciliation failed: paid amount does not match order total."
+    return True, ""
+
+
 @app.post("/api/orders/verify")
 async def api_verify_order(req: OrderVerifyRequest, background_tasks: BackgroundTasks, request: Request):
     """
@@ -1513,7 +1528,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
             release_idempotency_lock(idem_key)
         raise HTTPException(status_code=404, detail="Order reference not found")
 
-    # In live/real test mode with Paystack, verify status against Paystack API
+    # In live/real test mode with Paystack, verify status + currency + pesewas against Paystack API
     secret_key = get_setting("paystack_secret_key", "")
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     if is_live:
@@ -1522,18 +1537,30 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
         verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            if idem_key:
+                release_idempotency_lock(idem_key)
+            raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
         verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            if idem_key:
+                release_idempotency_lock(idem_key)
+            raise HTTPException(status_code=400, detail=parity_err)
 
     was_already_paid = (order.get("payment_status") == "PAID")
 
@@ -1723,6 +1750,15 @@ async def api_check_order_status(
         gateway_status = (data.get("status") or "").lower()
 
         if gateway_status == "success":
+            ok_parity, parity_err = _reconcile_verified_paystack_data(data, order["total_amount"])
+            if not ok_parity:
+                logger.error(f"[Security Alert] Status check parity failure for {order_ref}: {parity_err}")
+                return {
+                    "success": False,
+                    "payment_status": "FAILED",
+                    "gateway_status": "amount_or_currency_mismatch",
+                    "message": parity_err
+                }
             sold_vouchers = complete_voucher_sale(order_ref)
             record_transaction(
                 order_ref=order_ref,
@@ -2166,6 +2202,11 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
             )
 
     clean_phone = req.customer_phone.strip()
+    if not validate_ghana_phone(clean_phone):
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "message": "Invalid Ghanaian phone number. Must be 10 digits (e.g. 0241234567)."}
+        )
     tier = req.tier.strip().upper()
     if tier not in ["TIER_BASIC", "TIER_DECOY", "TIER_HERO"]:
         tier = "TIER_HERO"
@@ -2193,7 +2234,7 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
 
     charge_result = None
-    if is_live:
+    if is_live and req.payment_method.strip().upper() != "CARD":
         charge_result = PaystackProvider.charge_mobile_money(
             phone=clean_phone,
             network=req.payment_method,
@@ -2250,14 +2291,22 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
         if req.provider != "PAYSTACK":
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
         verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
         verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            raise HTTPException(status_code=400, detail=parity_err)
 
     conn = get_db_connection()
     try:
