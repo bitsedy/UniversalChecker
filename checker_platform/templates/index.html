@@ -183,7 +183,7 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem;">
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div style="color: #f59e0b; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Instant Delivery</h3>
           <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">Received my WASSCE PIN on screen in two seconds. Worked perfectly.</p>
         </div>
@@ -192,7 +192,7 @@
 
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div style="color: #f59e0b; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Safe MoMo Payment</h3>
           <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">Paid with MTN MoMo and my CSSPS placement checked right away.</p>
         </div>
@@ -201,7 +201,7 @@
 
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div style="color: #f59e0b; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Saved My Time</h3>
           <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">No more queues at internet cafes. Very fast and easy service.</p>
         </div>
@@ -228,7 +228,7 @@
 <!-- ========================================================================= -->
 <!-- CHECKOUT & VOUCHER REVEAL MODAL -->
 <!-- ========================================================================= -->
-<div id="checkout_modal" class="modal-overlay">
+<div id="checkout_modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal_product_title">
   <div class="modal-card">
     <div class="modal-drag-handle" aria-hidden="true"></div>
     <button class="modal-close" onclick="closeModal()" aria-label="Close Checkout">&times;</button>
@@ -243,7 +243,7 @@
       <input type="hidden" id="modal_category" value="WASSCE">
 
       <div class="form-group">
-        <label class="form-label">Quantity</label>
+        <label class="form-label" for="order_quantity">Quantity</label>
         <select id="order_quantity" class="form-input">
           <option value="1" selected>1 Card</option>
           <option value="2">2 Cards</option>
@@ -317,7 +317,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Email Address (Optional, for an extra receipt)</label>
+        <label class="form-label" for="customer_email">Email Address (Optional, for an extra receipt)</label>
         <input type="email" id="customer_email" class="form-input" placeholder="candidate@example.com">
       </div>
 

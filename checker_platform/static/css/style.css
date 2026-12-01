@@ -40,7 +40,7 @@
   --brand-navy: #0F172A;
   --accent-gold: #D97706;       /* Sovereign Precision Gold */
   --accent-gold-tint: #FFFBEB;
-  --accent-crimson: #EF4444;    /* Security Crimson & Out-of-Stock */
+  --accent-crimson: #B91C1C;    /* WCAG AA High-Contrast Crimson (6.47:1 on White) */
   --accent-crimson-tint: #FEF2F2;
 
   /* --- 4. Backward Compatibility Aliases --- */
@@ -847,8 +847,8 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .filter-pill {
-  min-height: 40px;
-  padding: 0.4rem 1.15rem;
+  min-height: 44px;
+  padding: 0.45rem 1.15rem;
   border-radius: var(--radius-pill);
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -980,15 +980,15 @@ h1, h2, h3, h4, h5, h6,
 }
 
 .card-badge-popular {
-  background: rgba(217, 119, 6, 0.1);
-  color: #b45309;
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
 }
 
 .card-badge-demand {
-  background: rgba(5, 150, 105, 0.1);
-  color: #047857;
-  border: 1px solid rgba(5, 150, 105, 0.25);
+  background: #dcfce7;
+  color: #065f46;
+  border: 1px solid #34d399;
 }
 
 .stock-indicator {
@@ -2208,7 +2208,7 @@ footer {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 14px;
+    padding: 8px 14px;
     border-radius: var(--radius-pill);
     background: var(--brand-emerald-tint);
     border: 1.5px solid var(--border-emerald);
@@ -2216,7 +2216,7 @@ footer {
     font-size: 0.825rem;
     font-weight: 700;
     text-decoration: none;
-    min-height: 40px;
+    min-height: 44px;
     box-shadow: 0 1px 2px rgba(15, 118, 110, 0.08);
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -3276,6 +3276,7 @@ footer {
 .guide-nav-pill {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
   padding: 8px 16px;
   border-radius: 9999px;
