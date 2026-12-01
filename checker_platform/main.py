@@ -2473,6 +2473,38 @@ async def api_admin_scraper_sync(request: Request, admin_user: str = Depends(get
 # CLOAKED ERROR HANDLERS
 # ============================================================================
 
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Renders branded HTML 404 for public browser routes while preserving JSON/stealth 404s."""
+    path = request.url.path or ""
+    accept = (request.headers.get("accept") or "").lower()
+    if (
+        exc.status_code == 404
+        and "text/html" in accept
+        and not path.startswith("/api/")
+        and not path.startswith("/admin")
+    ):
+        return templates.TemplateResponse(
+            request=request,
+            name="404.html",
+            context={
+                "page_title": "404 Page Not Found | CheckerPay Ghana",
+                "active_page": "",
+                "support_phone": get_setting("support_phone", "0509512942"),
+                "support_whatsapp": get_setting("support_whatsapp", "233509512942"),
+            },
+            status_code=404,
+        )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=getattr(exc, "headers", None),
+    )
+
+
 @app.exception_handler(Exception)
 async def enterprise_exception_handler(request: Request, exc: Exception):
     """

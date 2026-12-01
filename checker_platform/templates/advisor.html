@@ -1708,10 +1708,49 @@
       }
     }
 
+    function showAdvisorBanner(message, tone = "error", focusId = null) {
+      let box = document.getElementById("advisor_inline_banner");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "advisor_inline_banner";
+        box.setAttribute("role", "alert");
+        box.style.cssText = "margin: 0.85rem 0; padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; line-height: 1.45; display: none;";
+        const consentEl = document.getElementById("consent_checkbox");
+        const anchor = consentEl ? (consentEl.closest("label") || consentEl.parentElement) : document.getElementById("results_skeleton");
+        if (anchor && anchor.parentElement) {
+          anchor.parentElement.insertBefore(box, anchor);
+        }
+      }
+      const styles = tone === "success"
+        ? { bg: "#f0fdf4", border: "1px solid #86efac", color: "#14532d" }
+        : (tone === "info"
+            ? { bg: "#f8fafc", border: "1px solid #cbd5e1", color: "#0f172a" }
+            : { bg: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b" });
+      if (box && box.parentElement) {
+        box.style.background = styles.bg;
+        box.style.border = styles.border;
+        box.style.color = styles.color;
+        box.textContent = message;
+        box.style.display = "block";
+      }
+      if (window.showAppNotice) {
+        window.showAppNotice(message, tone);
+      }
+      if (focusId) {
+        const target = document.getElementById(focusId);
+        if (target) {
+          target.focus();
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }
+
     async function submitBeceAnalysis(tierOverride = null, unlockCodeOverride = null) {
+      const existingBanner = document.getElementById("advisor_inline_banner");
+      if (existingBanner) existingBanner.style.display = "none";
       const consent = document.getElementById("consent_checkbox").checked;
       if (!consent) {
-        alert("Please check the Act 843 consent box before submitting.");
+        showAdvisorBanner("Please tick the Act 843 privacy consent box before getting your advice.", "error", "consent_checkbox");
         return;
       }
       const btn = document.getElementById("btn_analyze_bece");
@@ -1759,11 +1798,11 @@
           renderBeceResults(data.analysis);
         } else {
           if (resSkel) resSkel.style.display = "none";
-          alert("Analysis error: " + (data.message || "Failed to analyze grades."));
+          showAdvisorBanner("Analysis error: " + (data.message || "Failed to analyze grades."), "error");
         }
       } catch (err) {
         if (resSkel) resSkel.style.display = "none";
-        alert("Network error: " + err.message);
+        showAdvisorBanner("Network error: " + err.message, "error");
       } finally {
         btn.innerText = "Get Honest Advice →";
         btn.disabled = false;
@@ -1772,9 +1811,11 @@
     }
 
     async function submitWassceAnalysis(tierOverride = null, unlockCodeOverride = null) {
+      const existingBanner = document.getElementById("advisor_inline_banner");
+      if (existingBanner) existingBanner.style.display = "none";
       const consent = document.getElementById("consent_checkbox").checked;
       if (!consent) {
-        alert("Please check the Act 843 consent box before submitting.");
+        showAdvisorBanner("Please tick the Act 843 privacy consent box before getting your advice.", "error", "consent_checkbox");
         return;
       }
       const btn = document.getElementById("btn_analyze_wassce");
@@ -1826,11 +1867,11 @@
           renderWassceResults(data.analysis);
         } else {
           if (resSkel) resSkel.style.display = "none";
-          alert("Analysis error: " + (data.message || "Failed to analyze grades."));
+          showAdvisorBanner("Analysis error: " + (data.message || "Failed to analyze grades."), "error");
         }
       } catch (err) {
         if (resSkel) resSkel.style.display = "none";
-        alert("Network error: " + err.message);
+        showAdvisorBanner("Network error: " + err.message, "error");
       } finally {
         btn.innerText = "Get Honest Advice →";
         btn.disabled = false;
@@ -2628,7 +2669,7 @@
 
     function openDossierModal() {
       if (!currentAnalysis) {
-        alert("Please complete an evaluation first.");
+        showAdvisorBanner("Please complete an evaluation first.", "error");
         return;
       }
       const modal = document.getElementById("dossier_modal");
@@ -2668,7 +2709,7 @@
           setTimeout(() => { btn.innerHTML = orig; }, 2200);
         }
       }).catch(() => {
-        alert("Dossier text copied to clipboard!");
+        showAdvisorBanner("Dossier text selected — press Copy to save.", "info");
       });
     }
 
@@ -2788,7 +2829,7 @@
 
     function shareDossierWhatsApp() {
       if (!currentAnalysis || !currentAnalysis.whatsapp_share_text) {
-        alert("Please run an evaluation first to generate your WhatsApp Diagnostic Card.");
+        showAdvisorBanner("Please run an evaluation first to share your results on WhatsApp.", "error");
         return;
       }
       const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(currentAnalysis.whatsapp_share_text);
@@ -3130,7 +3171,7 @@
             activeUnlockCode = vData.unlock_code;
             activeAdvisoryTier = vData.tier;
             closeAdvisoryCheckoutModal();
-            alert(`Payment successful! Your ${vData.tier.replace(/_/g, " ")} has been unlocked.`);
+            showAdvisorBanner(`Payment confirmed! Your ${vData.tier.replace(/_/g, " ")} has been unlocked.`, "success");
             refreshAnalysisWithTier(activeAdvisoryTier, activeUnlockCode);
           }
         } catch (e) {
@@ -3144,7 +3185,7 @@
       const phone = (phoneInput?.value || "").trim();
       const cleanPhone = phone.replace(/\D/g, "");
       if (cleanPhone.length < 9) {
-        alert("Please enter a valid Ghana phone number (e.g., 024 123 4567).");
+        showAdvisorBanner("Please enter a valid 10-digit Ghana phone number (e.g., 024 123 4567).", "error", "checkout_phone");
         return;
       }
 
@@ -3187,6 +3228,10 @@
 
         startAdvisoryPolling(orderData);
 
+        if (paystackKey && !orderData.charge_status && window.ensurePaystackInlineLoaded) {
+          await window.ensurePaystackInlineLoaded();
+        }
+
         // Open Paystack iframe popup if needed or requested
         if (paystackKey && typeof PaystackPop !== "undefined" && !orderData.charge_status) {
           const handler = PaystackPop.setup({
@@ -3224,10 +3269,10 @@
                 activeAdvisoryTier = verifyData.tier;
 
                 closeAdvisoryCheckoutModal();
-                alert(`Payment successful! Your ${verifyData.tier.replace(/_/g, " ")} has been unlocked.`);
+                showAdvisorBanner(`Payment confirmed! Your ${verifyData.tier.replace(/_/g, " ")} has been unlocked.`, "success");
                 refreshAnalysisWithTier(activeAdvisoryTier, activeUnlockCode);
               } catch (vErr) {
-                alert("Payment confirmation error: " + vErr.message);
+                showAdvisorBanner("Payment confirmation error: " + vErr.message, "error");
               } finally {
                 btn.disabled = false;
                 btn.innerText = origText;
@@ -3240,7 +3285,7 @@
           handler.openIframe();
         }
       } catch (err) {
-        alert("Checkout error: " + err.message);
+        showAdvisorBanner("Checkout error: " + err.message, "error");
         btn.disabled = false;
         btn.innerText = origText;
       }

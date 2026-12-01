@@ -265,10 +265,72 @@ function updateModalPrice() {
   }
 }
 
+let _appNoticeTimer = null;
+window.showAppNotice = function showAppNotice(message, tone = "error") {
+  let banner = document.getElementById("app_inline_notice");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "app_inline_notice";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+    banner.style.cssText = [
+      "position:fixed",
+      "top:16px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:10050",
+      "max-width:min(92vw,520px)",
+      "width:max-content",
+      "padding:0.8rem 1.1rem",
+      "border-radius:12px",
+      "font-size:0.88rem",
+      "font-weight:600",
+      "line-height:1.45",
+      "box-shadow:0 12px 28px rgba(15,23,42,0.14)",
+      "display:flex",
+      "align-items:center",
+      "gap:10px"
+    ].join(";");
+    document.body.appendChild(banner);
+  }
+
+  if (tone === "success") {
+    banner.style.background = "#f0fdf4";
+    banner.style.border = "1px solid #86efac";
+    banner.style.color = "#14532d";
+  } else if (tone === "info") {
+    banner.style.background = "#f8fafc";
+    banner.style.border = "1px solid #cbd5e1";
+    banner.style.color = "#0f172a";
+  } else {
+    banner.style.background = "#fef2f2";
+    banner.style.border = "1px solid #fecaca";
+    banner.style.color = "#991b1b";
+  }
+
+  banner.replaceChildren();
+  const msgSpan = document.createElement("span");
+  msgSpan.textContent = message;
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Dismiss notice");
+  closeBtn.textContent = "×";
+  closeBtn.style.cssText = "background:transparent;border:none;color:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;padding:0 4px;line-height:1;";
+  closeBtn.onclick = () => { banner.style.display = "none"; };
+  banner.appendChild(msgSpan);
+  banner.appendChild(closeBtn);
+  banner.style.display = "flex";
+
+  if (_appNoticeTimer) clearTimeout(_appNoticeTimer);
+  _appNoticeTimer = setTimeout(() => {
+    if (banner) banner.style.display = "none";
+  }, 5500);
+};
+
 // Open Checkout Modal
 function openBuyModal(category, name, price, stock) {
   if (stock <= 0) {
-    alert(`Sorry! ${name} is currently out of stock. Please check back shortly.`);
+    window.showAppNotice(`Sorry! ${name} is currently out of stock. Please check back shortly.`, "error");
     return;
   }
 
@@ -524,7 +586,7 @@ async function confirmCancelPayment() {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Failed to cancel order.");
+      showCheckoutError(data.message || "Failed to cancel order.");
     }
   } catch (err) {
     console.error("Cancel order error:", err);
@@ -595,7 +657,9 @@ async function openPaystackCardCheckout() {
     ]);
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Could not open Paystack card checkout. Please approve on your phone instead.");
+      const msg = data.message || "Could not open Paystack card checkout. Please approve on your phone instead.";
+      updatePaymentStatusUI("failed", "Card Checkout Unavailable", msg, "Approve on phone or retry.");
+      window.showAppNotice(msg, "error");
       if (linkBtn) linkBtn.textContent = "Prefer to pay with Visa / Mastercard? Click here →";
       return;
     }
@@ -626,7 +690,9 @@ async function openPaystackCardCheckout() {
       window.location.href = data.authorization_url;
     }
   } catch (e) {
-    alert("Network error opening checkout: " + e.message);
+    const msg = "Network error opening checkout: " + e.message;
+    updatePaymentStatusUI("failed", "Connection Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
   } finally {
     if (linkBtn) linkBtn.textContent = "Prefer to pay with Visa / Mastercard? Click here →";
   }
@@ -1169,9 +1235,11 @@ async function verifyPaystackPayment(orderRef) {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Paystack payment verification failed.");
+      const msg = data.message || "Paystack payment verification failed.";
       document.getElementById("checkout_step_success").style.display = "none";
       document.getElementById("checkout_step_payment").style.display = "block";
+      updatePaymentStatusUI("failed", "Verification Failed", msg, "Please retry or check phone approval.");
+      window.showAppNotice(msg, "error");
       if (btn) {
         btn.innerText = "Pay via Paystack (MoMo & Cards)";
         btn.disabled = false;
@@ -1182,9 +1250,11 @@ async function verifyPaystackPayment(orderRef) {
     showSuccessVouchers(data);
     window.SystemLoader.done();
   } catch (err) {
-    alert("Payment verification error: " + err.message);
+    const msg = "Payment verification error: " + err.message;
     document.getElementById("checkout_step_success").style.display = "none";
     document.getElementById("checkout_step_payment").style.display = "block";
+    updatePaymentStatusUI("failed", "Verification Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
     if (btn) {
       btn.innerText = "Pay via Paystack (MoMo & Cards)";
       btn.disabled = false;
@@ -1219,9 +1289,11 @@ async function approveSimulatedPayment() {
 
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Verification failed.");
+      const msg = data.message || "Verification failed.";
       document.getElementById("checkout_step_success").style.display = "none";
       document.getElementById("checkout_step_payment").style.display = "block";
+      updatePaymentStatusUI("failed", "Verification Failed", msg, "Please retry verification.");
+      window.showAppNotice(msg, "error");
       btn.innerText = "Verify Payment";
       btn.disabled = false;
       window.SystemLoader.done();
@@ -1231,9 +1303,11 @@ async function approveSimulatedPayment() {
     showSuccessVouchers(data);
     window.SystemLoader.done();
   } catch (err) {
-    alert("Verification error: " + err.message);
+    const msg = "Verification error: " + err.message;
     document.getElementById("checkout_step_success").style.display = "none";
     document.getElementById("checkout_step_payment").style.display = "block";
+    updatePaymentStatusUI("failed", "Verification Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
     btn.innerText = "Verify Payment";
     btn.disabled = false;
     window.SystemLoader.done();

@@ -146,12 +146,12 @@
         <label style="display: block; font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.5rem;">
           Overall Rating <span style="color: var(--ghana-red);">*</span>
         </label>
-        <div id="star_container" style="display: inline-flex; gap: 8px; font-size: 2rem; cursor: pointer;" aria-label="Rating selection">
-          <span class="star-btn" data-star="1" onclick="setFeedbackRating(1)" title="1 Star: Poor">★</span>
-          <span class="star-btn" data-star="2" onclick="setFeedbackRating(2)" title="2 Stars: Fair">★</span>
-          <span class="star-btn" data-star="3" onclick="setFeedbackRating(3)" title="3 Stars: Good">★</span>
-          <span class="star-btn" data-star="4" onclick="setFeedbackRating(4)" title="4 Stars: Very Good">★</span>
-          <span class="star-btn active" data-star="5" onclick="setFeedbackRating(5)" title="5 Stars: Excellent">★</span>
+        <div id="star_container" role="group" style="display: inline-flex; gap: 8px; font-size: 2rem; cursor: pointer;" aria-label="Rating selection">
+          <button type="button" class="star-btn active" data-star="1" onclick="setFeedbackRating(1)" aria-label="1 Star: Poor" title="1 Star: Poor">★</button>
+          <button type="button" class="star-btn active" data-star="2" onclick="setFeedbackRating(2)" aria-label="2 Stars: Fair" title="2 Stars: Fair">★</button>
+          <button type="button" class="star-btn active" data-star="3" onclick="setFeedbackRating(3)" aria-label="3 Stars: Good" title="3 Stars: Good">★</button>
+          <button type="button" class="star-btn active" data-star="4" onclick="setFeedbackRating(4)" aria-label="4 Stars: Very Good" title="4 Stars: Very Good">★</button>
+          <button type="button" class="star-btn active" data-star="5" onclick="setFeedbackRating(5)" aria-label="5 Stars: Excellent" title="5 Stars: Excellent">★</button>
         </div>
         <input type="hidden" id="feedback_rating" name="rating" value="5">
         <div id="rating_label" style="font-size: 0.85rem; font-weight: 700; color: var(--ghana-green); margin-top: 0.35rem;">5 Stars: Excellent</div>
@@ -216,7 +216,15 @@
 
 <style>
 .star-btn {
-  color: #cbd5e1;
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #94a3b8;
   transition: color 0.15s ease, transform 0.15s ease;
   user-select: none;
 }
