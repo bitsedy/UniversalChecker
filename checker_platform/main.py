@@ -189,7 +189,10 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
  
 @app.get("/favicon.ico", include_in_schema=False)
 async def get_favicon():
-    """Serves high-resolution SVG favicon to avoid browser 404s and render branded browser tabs."""
+    """Serves multi-size ICO favicon for legacy crawlers and browser tabs."""
+    ico_path = os.path.join(STATIC_DIR, "img", "favicon.ico")
+    if os.path.exists(ico_path):
+        return FileResponse(ico_path, media_type="image/x-icon")
     favicon_path = os.path.join(STATIC_DIR, "img", "favicon.svg")
     if os.path.exists(favicon_path):
         return FileResponse(favicon_path, media_type="image/svg+xml")

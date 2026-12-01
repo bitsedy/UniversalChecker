@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Official Portal Guides & Card Rules | CheckerPay Ghana{% endblock %}
+{% block title %}Official Portal Guides &amp; Card Rules | CheckerPay Ghana{% endblock %}
+{% block meta_description %}Step-by-step instructions to check results on ghana.waecdirect.org and cssps.gov.gh, including the WAEC 3-check limit, 12-digit CSSPS index rule, and CTVET notice.{% endblock %}
 
 {% block extra_head %}
 <!-- Schema.org HowTo & BreadcrumbList JSON-LD for Generative Engine Optimization (GEO) -->
@@ -21,7 +22,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Official Portal Guides & Anti-Burn Rules",
-          "item": "{{ request.url if request is defined else 'https://checkerpay.com.gh/guides' }}"
+          "item": "{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/guides"
         }
       ]
     },

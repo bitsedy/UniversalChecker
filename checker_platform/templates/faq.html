@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}Frequently Asked Questions & Customer Feedback | CheckerPay Ghana{% endblock %}
+{% block title %}Frequently Asked Questions &amp; Customer Feedback | CheckerPay Ghana{% endblock %}
+{% block meta_description %}Get fast answers on WAEC and CSSPS card delivery, Mobile Money USSD approvals, lost PIN recovery, and share your CheckerPay Ghana customer review.{% endblock %}
+{% block canonical_url %}{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/faq{% endblock %}
+{% block og_url %}{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/faq{% endblock %}
 
 {% block extra_head %}
 <!-- FAQ Structured Data (Schema.org) for Google Expandable Search Answers & AI Search Engines -->

@@ -41,7 +41,17 @@ class TestApiEndpoints(unittest.TestCase):
     def test_favicon_get(self):
         response = self.client.get("/favicon.ico")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("image/svg+xml", response.headers.get("content-type", ""))
+        self.assertIn("image/x-icon", response.headers.get("content-type", ""))
+
+    def test_canonical_strips_query_and_consolidates_feedback(self):
+        res_q = self.client.get("/lookup?q=0241234567&utm_source=test")
+        self.assertEqual(res_q.status_code, 200)
+        self.assertIn('<link rel="canonical" href="http://testserver/lookup">', res_q.text)
+        self.assertNotIn("0241234567", res_q.text.split('<link rel="canonical"')[1].split(">")[0])
+
+        res_fb = self.client.get("/feedback")
+        self.assertEqual(res_fb.status_code, 200)
+        self.assertIn('<link rel="canonical" href="http://testserver/faq">', res_fb.text)
 
     def test_lookup_page_get(self):
         response = self.client.get("/lookup")

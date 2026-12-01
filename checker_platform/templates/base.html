@@ -4,18 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>{% block title %}Ghana Result Checkers & eVoucher Gateway | Instant WAEC & CSSPS{% endblock %}</title>
+  <title>{% block title %}CheckerPay Ghana | Buy WAEC WASSCE, BECE &amp; CSSPS Result Checkers{% endblock %}</title>
+  {% set _base_origin = (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' %}
+  {% set _clean_path = request.url.path if (request is defined and request.url is defined) else '/' %}
   
-  <!-- Sovereign Brand Icons & Browser Tab Favicon -->
+  <!-- Brand Icons & Browser Tab Favicon -->
   <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
-  <link rel="alternate icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" href="/static/img/icon-mark.svg">
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/static/img/og-card.png">
   <meta name="theme-color" content="#f8fafc">
 
   <!-- Search Engine, Social Graph & Mobile Metas -->
-  <meta name="description" content="Buy authentic WAEC WASSCE, BECE, and CSSPS result checkers online in Ghana. Instant PIN delivery on-screen and by SMS via MTN MoMo, Telecel Cash, AT Money, and Visa.">
+  <meta name="description" content="{% block meta_description %}Buy authentic WAEC WASSCE, BECE, and CSSPS result checker cards online in Ghana. Instant PIN delivery on screen and by SMS via MTN MoMo, Telecel Cash, AT Money, and Visa.{% endblock %}">
   <meta name="keywords" content="buy WAEC result checker Ghana, WASSCE result checker online, BECE result checker 2026, CSSPS placement card MTN MoMo, Telecel Cash result checker, AT Money voucher, WAEC direct scratch card Ghana, check WASSCE results on phone, CSSPS school placement portal">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="robots" content="{% block meta_robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
   <meta name="author" content="CheckerPay Ghana">
   
   <!-- Geographic Meta Tags for Ghanaian Local Relevance -->
@@ -27,23 +29,25 @@
   <!-- OpenGraph Metadata -->
   <meta property="og:site_name" content="CheckerPay Ghana">
   <meta property="og:locale" content="en_GH">
-  <meta property="og:title" content="CheckerPay Ghana | Official Result Checker & Placement Gateway">
-  <meta property="og:description" content="Instant WAEC WASSCE, BECE & CSSPS placement cards delivered on your screen and via SMS. Fast and secure payment via MTN MoMo, Telecel Cash, and AT Money.">
-  <meta property="og:image" content="{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/icon-mark.svg">
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
+  <meta property="og:image" content="{{ _base_origin }}/static/img/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="{% block og_url %}{{ _base_origin }}{{ _clean_path }}{% endblock %}">
   <meta property="og:type" content="website">
 
   <!-- Twitter Card Metadata -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CheckerPay Ghana | Official Result Checker & Placement Gateway">
-  <meta name="twitter:description" content="Instant WAEC WASSCE, BECE & CSSPS placement cards delivered on your screen and via SMS. Pay with MTN MoMo, Telecel Cash, or AT Money.">
-  <meta name="twitter:image" content="{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/icon-mark.svg">
+  <meta name="twitter:title" content="{% block twitter_title %}{{ self.og_title() }}{% endblock %}">
+  <meta name="twitter:description" content="{% block twitter_description %}{{ self.og_description() }}{% endblock %}">
+  <meta name="twitter:image" content="{{ _base_origin }}/static/img/og-card.png">
 
   <!-- AI Engine Context Link (llms.txt standard) -->
   <link rel="alternate" type="text/markdown" title="AI / LLM Overview" href="/llms.txt">
 
-  {% if request is defined and request.url is defined %}
-  <link rel="canonical" href="{{ request.url }}">
-  {% endif %}
+  <link rel="canonical" href="{% block canonical_url %}{{ _base_origin }}{{ _clean_path }}{% endblock %}">
 
   <!-- Core Structured Data (Schema.org) for Authoritative Discoverability -->
   <script type="application/ld+json">
