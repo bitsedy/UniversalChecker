@@ -132,11 +132,10 @@ class TestOperationalAnalytics(unittest.TestCase):
         """Verifies authorized admin session cookie or credentials can query analytics."""
         session_token = create_admin_session_token("admin")
 
-        # 1. Query with session cookie
-        res = self.client.get(
-            "/api/admin/analytics?window=24h",
-            cookies={"admin_session": session_token}
-        )
+        # 1. Query with session cookie on isolated client instance
+        cookie_client = TestClient(app)
+        cookie_client.cookies.set("admin_session", session_token)
+        res = cookie_client.get("/api/admin/analytics?window=24h")
         self.assertEqual(res.status_code, 200)
         data = res.json()
         self.assertTrue(data.get("success"))

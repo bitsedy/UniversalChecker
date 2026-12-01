@@ -346,10 +346,11 @@ class TestApiEndpoints(unittest.TestCase):
         self.assertIsNotNone(session_cookie)
 
         # 2. Access /admin using the session cookie in browser (NO auth parameter!)
-        res_admin = self.client.get(
+        cookie_client = TestClient(app)
+        cookie_client.cookies.set("admin_session", session_cookie)
+        res_admin = cookie_client.get(
             "/admin",
-            headers=browser_headers,
-            cookies={"admin_session": session_cookie}
+            headers=browser_headers
         )
         self.assertEqual(res_admin.status_code, 200)
         self.assertIn("Merchant Inventory & Operations", res_admin.text)
@@ -359,7 +360,9 @@ class TestApiEndpoints(unittest.TestCase):
         from checker_platform.main import create_admin_session_token
         valid_token = create_admin_session_token("admin")
         
-        res = self.client.get("/admin/logout", cookies={"admin_session": valid_token})
+        logout_client = TestClient(app)
+        logout_client.cookies.set("admin_session", valid_token)
+        res = logout_client.get("/admin/logout")
         self.assertEqual(res.status_code, 401)
         self.assertIn("Logged Out Successfully", res.text)
         # Cookie deletion header should be present
@@ -381,13 +384,17 @@ class TestApiEndpoints(unittest.TestCase):
         sig = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
         expired_token = f"{payload}:{sig}"
 
-        res_expired = self.client.get("/admin", headers=browser_headers, cookies={"admin_session": expired_token}, follow_redirects=False)
+        exp_client = TestClient(app)
+        exp_client.cookies.set("admin_session", expired_token)
+        res_expired = exp_client.get("/admin", headers=browser_headers, follow_redirects=False)
         self.assertEqual(res_expired.status_code, 303)
         self.assertIn("/admin/login", res_expired.headers.get("location", ""))
 
         # 2. Forged/tampered token
         tampered_token = "admin:9999999999:fake_forged_signature_hex"
-        res_tampered = self.client.get("/admin", headers=browser_headers, cookies={"admin_session": tampered_token}, follow_redirects=False)
+        tamp_client = TestClient(app)
+        tamp_client.cookies.set("admin_session", tampered_token)
+        res_tampered = tamp_client.get("/admin", headers=browser_headers, follow_redirects=False)
         self.assertEqual(res_tampered.status_code, 303)
         self.assertIn("/admin/login", res_tampered.headers.get("location", ""))
 

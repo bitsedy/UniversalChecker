@@ -2,15 +2,19 @@ services:
   - type: web
     name: universal-checker-gh
     runtime: python
-    plan: free
+    plan: starter
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn checker_platform.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     autoDeploy: true
+    disk:
+      name: checker-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: CHECKER_DB_PATH
-        value: checker.db
+        value: /var/data/checker.db
       - key: SSL_CERT_FILE
         value: /etc/ssl/certs/ca-certificates.crt
