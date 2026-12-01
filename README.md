@@ -26,10 +26,10 @@ A modern, high-concurrency digital voucher reselling platform tailored to the Gh
    - Tested under 25 simultaneous threads: guaranteed zero double-allocations.
    - 10-minute reservation expiry mechanism with automatic background recycling worker.
 
-5. **Customer Self-Service & Merchant Management**:
+5. **Customer Self-Service & Portal Guidance**:
    - **Self-Service Voucher Retrieval (`/lookup`)**: Retrieve past PINs and serials anytime using phone number or order reference.
-   - **Portal Traps & Guidelines (`/guides`)**: Educational guide covering the WAEC 3-check limit, CSSPS 10-digit + 2-digit completion year rule (`101010101026`), and CTVET center codes.
-   - **Admin Operations (`/admin`)**: Live inventory stock levels, bulk CSV/PIN importer, price configuration, and recent transaction history.
+   - **Portal Guides & Rules (`/guides`)**: Simple step-by-step guide covering the WAEC 3-check limit, CSSPS 10-digit + 2-digit completion year rule (`101010101026`), and CTVET institute collection notice.
+   - **Pathway Advisor (`/advisor`)**: Private in-memory BECE & WASSCE aggregate calculator and school placement guide under Act 843.
 
 ---
 
@@ -48,9 +48,8 @@ python run_server.py
 ### 3. Open in Browser
 - **Storefront**: [http://127.0.0.1:8000](http://127.0.0.1:8000)
 - **Voucher Recovery**: [http://127.0.0.1:8000/lookup](http://127.0.0.1:8000/lookup)
+- **Pathway Advisor**: [http://127.0.0.1:8000/advisor](http://127.0.0.1:8000/advisor)
 - **Portal Guides**: [http://127.0.0.1:8000/guides](http://127.0.0.1:8000/guides)
-- **Merchant Admin**: [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin)
-- **API Documentation**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ### 4. Run Automated Tests
 ```bash

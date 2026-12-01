@@ -79,15 +79,16 @@ Free tiers on Render and Koyeb spin down into a sleep state after 15 minutes of 
 
 ---
 
-## 🔒 Securing the Admin Dashboard (`/admin`)
+## 🔒 Configuring Provisioned Operations Credentials
 
-The admin panel and operations endpoints are protected with HTTP Basic Authentication. To set your personal admin credentials in production:
+Merchant operations access is strictly provisioned via private gate parameters, IP allowlists, and signed `HttpOnly` session cookies (never linked publicly). Configure your strong production credentials in your hosting dashboard's **Environment** tab:
 
-In your Render / Koyeb Web Service dashboard &rarr; **Environment** tab, add:
-* `ADMIN_USERNAME`: `your_chosen_username` (Default: `admin`)
-* `ADMIN_PASSWORD`: `your_strong_secret_password` (Default: `ghana2026`)
-
-When you or anyone visits `https://<YOUR-APP-URL>/admin`, the browser natively prompts for this username and password before granting access.
+* `ADMIN_USERNAME`: `<YOUR_PROVISIONED_ADMIN_USER>`
+* `ADMIN_PASSWORD`: `<YOUR_STRONG_SECRET_PASSWORD>` (minimum 12+ random characters)
+* `ADMIN_GATE_KEY`: `<YOUR_RANDOM_PRIVATE_GATE_TOKEN>`
+* `ADMIN_SESSION_SECRET`: `<YOUR_64_HEX_HMAC_SECRET>`
+* `ADMIN_ALLOWED_IPS`: `<OPTIONAL_COMMA_SEPARATED_OPERATOR_IPS>`
+* `TRUSTED_PROXIES`: `<OPTIONAL_REVERSE_PROXY_IPS>`
 
 ---
 
