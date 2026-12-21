@@ -14,6 +14,9 @@ const ADVISORY_TIER_LABELS = {
 
 let advisoryPoller = null;
 let advisoryIsPolling = false;
+let activeAdvisoryOrderData = null;
+let advisoryOtpCountdown = 30;
+let advisoryOtpInterval = null;
 let explorerBypassConsent = false;
 
 function escapeHtml(val) {
