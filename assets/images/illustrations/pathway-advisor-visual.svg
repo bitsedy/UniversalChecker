@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none" role="img" aria-label="Academic pathway advisor compass illustration">
+  <title>Pathway Advisor Illustration</title>
+  <rect x="4" y="4" width="232" height="152" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Subtle architectural grid lines -->
+  <path d="M4 54 H236 M4 106 H236 M64 4 V156 M176 4 V156" stroke="#0F766E" stroke-opacity="0.06" stroke-width="1"/>
+  <!-- Three rising pathway columns (Backup, Realistic, High-Chance) -->
+  <rect x="34" y="96" width="36" height="40" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="82" y="70" width="36" height="66" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="130" y="42" width="36" height="94" rx="6" fill="#ECFDF5" stroke="#0F766E" stroke-width="2"/>
+  <!-- Smooth upward pathway arrow -->
+  <path d="M48 86 L100 58 L148 30" stroke="#0A0F1D" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M138 28 L150 28 L148 40" stroke="#0A0F1D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Graduation cap accent on peak -->
+  <path d="M180 56 L202 46 L224 56 L202 66 Z" fill="#0F766E"/>
+  <path d="M188 60 V71 C188 74 194 78 202 78 C210 78 216 74 216 71 V60" stroke="#0F766E" stroke-width="2" fill="none"/>
+  <path d="M224 56 V70" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="224" cy="72" r="2.8" fill="#D97706"/>
+  <!-- Subtle bar labels -->
+  <circle cx="52" cy="116" r="4" fill="#CBD5E1"/>
+  <circle cx="100" cy="103" r="4" fill="#F59E0B"/>
+  <circle cx="148" cy="89" r="5" fill="#0F766E"/>
+  <path d="M145.5 89 L147.2 90.7 L150.5 87.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

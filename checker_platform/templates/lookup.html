@@ -64,19 +64,7 @@
   <div id="lookup_skeleton_container" style="display: none; margin-bottom: 2.5rem; animation: fadeIn 0.3s ease-in-out;">
     <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">
       <div class="smart-gateway-loader loader-lg" style="margin-bottom: 0.75rem;">
-        <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle class="loader-track" cx="50" cy="50" r="46" stroke="rgba(44, 116, 105, 0.18)" stroke-width="3" />
-          <circle class="loader-orbital-arc" cx="50" cy="50" r="46" stroke="#247867" stroke-width="4" stroke-linecap="round" stroke-dasharray="70 220" />
-          <g transform="translate(18, 18) scale(0.64)">
-            <rect width="100" height="100" rx="22" fill="#2C7469" />
-            <polygon points="43,21 49,21 26,79 17,79" fill="#0D1D2C" />
-            <polygon points="43,21 49,21 58,47 52,47" fill="#0D1D2C" />
-            <polygon points="56,61 61,61 68,79 59,79" fill="#0D1D2C" />
-            <path d="M30 53 L44 67 C45 68 47 68 48 67 L81 27 C82 25.5 81 24 79 24.5 L46 61 L32 49 C30.5 47.5 29 49 29.5 51 Z" fill="#0D1D2C" />
-            <path d="M74 14 C74 17.5 76 19.5 79.5 19.5 C76 19.5 74 21.5 74 25 C74 21.5 72 19.5 68.5 19.5 C72 19.5 74 17.5 74 14 Z" fill="#FFFFFF" />
-            <circle cx="74" cy="19.5" r="1.4" fill="#E6FFFA" />
-          </g>
-        </svg>
+        <img src="/static/img/smart-loader.svg?v=2026.20" alt="Searching records" width="64" height="64" class="loader-svg" style="display: block;">
       </div>
       <div style="font-weight: 800; font-size: 1.05rem; color: var(--text-main); margin-bottom: 0.25rem;">
         Searching Records...
@@ -258,9 +246,7 @@
     {% else %}
       <div style="text-align: center; padding: 3rem 1.25rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);">
         <div style="margin-bottom: 0.75rem; display: flex; justify-content: center;">
-          <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(185, 28, 28, 0.08); display: flex; align-items: center; justify-content: center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #b91c1c;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-          </div>
+          <img src="/static/img/illustrations/lookup-empty.svg?v=2026.20" alt="No paid orders found" class="cp-empty-state-img" width="120" height="96" loading="lazy">
         </div>
         <h2 style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-main);">No Paid Orders Found</h2>
         <p style="color: var(--text-muted); font-size: 0.875rem; max-width: 460px; margin: 0 auto 1.25rem auto; line-height: 1.5;">

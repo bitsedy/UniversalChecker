@@ -44,7 +44,7 @@
 {% block content %}
 <div class="container">
   <!-- 1. Hero Section -->
-  <section class="hero-section" style="padding: clamp(2rem, 5vw, 3.5rem) 0 2rem 0; text-align: center;">
+  <section class="hero-section hero-brand-shell">
     <h1 class="hero-title" style="font-family: var(--font-heading); font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; color: var(--text-main); letter-spacing: -0.03em; margin-bottom: 0.75rem;">
       Buy Authentic Result Checkers in Seconds
     </h1>
@@ -118,6 +118,15 @@
     <div class="products-grid">
       {% for cat_key, cat in products.items() %}
       <div class="product-card" data-category="{{ cat_key }}">
+        <img
+          src="/static/img/products/card-{{ cat_key|lower }}.svg?v=2026.20"
+          alt="{{ cat.name }} card preview"
+          class="product-card-visual"
+          width="360"
+          height="92"
+          loading="eager"
+          decoding="async"
+        >
         <div class="card-top">
           <span class="card-badge {% if cat_key == 'WASSCE' or cat_key == 'CSSPS' %}card-badge-popular{% else %}card-badge-demand{% endif %}">
             {{ cat.badge }}
@@ -184,35 +193,46 @@
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.25rem;">
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
-        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">01</div>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pick Your Exam</h3>
-        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Choose WASSCE, BECE, or CSSPS Placement and pick how many cards you need.</p>
+      <div class="how-step-card">
+        <div class="how-step-top">
+          <div class="how-step-num">01</div>
+          <img src="/static/img/illustrations/step-pick-exam.svg?v=2026.20" alt="Pick your exam card" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+        </div>
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pick Your Exam</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Choose WASSCE, BECE, or CSSPS Placement and pick how many cards you need.</p>
+        </div>
       </div>
 
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
-        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">02</div>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pay with Mobile Money</h3>
-        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Approve the prompt on MTN MoMo, Telecel Cash, or AT Money, or pay by Visa card.</p>
+      <div class="how-step-card">
+        <div class="how-step-top">
+          <div class="how-step-num">02</div>
+          <img src="/static/img/illustrations/step-momo-pay.svg?v=2026.20" alt="Pay with Mobile Money" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+        </div>
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pay with Mobile Money</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Approve the prompt on MTN MoMo, Telecel Cash, or AT Money, or pay by Visa card.</p>
+        </div>
       </div>
 
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
-        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">03</div>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Get Your PIN Right Away</h3>
-        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">See your Serial and PIN immediately on screen, receive an SMS backup, and jump to the official portal.</p>
+      <div class="how-step-card">
+        <div class="how-step-top">
+          <div class="how-step-num">03</div>
+          <img src="/static/img/illustrations/step-instant-pin.svg?v=2026.20" alt="Get your PIN right away" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+        </div>
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Get Your PIN Right Away</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">See your Serial and PIN immediately on screen, receive an SMS backup, and jump to the official portal.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 4. One CTA Section -->
-  <section class="cta-section" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: clamp(2rem, 5vw, 3rem) 1.5rem; text-align: center; margin-bottom: 3.5rem; box-shadow: var(--shadow-sm);">
-    <h2 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem; letter-spacing: -0.02em;">
-      Ready to Check Your Results?
-    </h2>
-    <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 540px; margin: 0 auto 1.5rem auto; line-height: 1.5;">
-      Select your card now for instant on-screen and SMS delivery.
-    </p>
-    <a href="#select-checker" class="btn-buy" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding: 0.85rem 2.25rem; font-weight: 800; font-size: 1rem; text-decoration: none; border-radius: var(--radius-pill); box-shadow: var(--shadow-emerald);">
+  <section class="cp-cta-band">
+    <h2>Ready to Check Your Results?</h2>
+    <p>Select your card now for instant on-screen and SMS delivery.</p>
+    <a href="#select-checker" class="btn-cta-gold">
       Choose Your Card Now &rarr;
     </a>
   </section>
@@ -479,6 +499,7 @@
 
     <!-- STEP 3: VOUCHER REVEALED -->
     <div id="checkout_step_success" style="display: none;">
+      <img src="/static/img/voucher-slip-header.svg?v=2026.20" alt="CheckerPay Ghana Official Receipt" class="print-slip-brand-header" width="600" height="68">
       <div style="text-align: center; margin-bottom: 1.25rem;">
         <div style="color: var(--ghana-green); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem auto;">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>

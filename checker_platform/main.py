@@ -1201,18 +1201,19 @@ async def admin_logout(request: Request):
 <head>
     <meta charset="UTF-8">
     <title>Logged Out | CheckerPay Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
     <meta http-equiv="refresh" content="2;url=/admin/login?logged_out=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background: #f8fafc; color: #0f172a; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
-        .card { text-align: center; background: #ffffff; padding: 2.5rem 2.25rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); max-width: 420px; width: 100%; }
-        .icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: #ecfdf5; border: 1px solid #a7f3d0; margin-bottom: 1rem; }
-        h2 { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem 0; color: #0f172a; }
+        body { background: #F8FAFC; color: #0A0F1D; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
+        .card { text-align: center; background: #FFFFFF; padding: 2.5rem 2.25rem; border-radius: 16px; border: 1px solid #E2E8F0; border-top: 4px solid #0F766E; box-shadow: 0 18px 36px -8px rgba(10, 15, 29, 0.12); max-width: 420px; width: 100%; }
+        .icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: #ECFDF5; border: 1px solid #A7F3D0; margin-bottom: 1rem; }
+        h2 { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem 0; color: #0A0F1D; letter-spacing: -0.02em; }
         p { color: #475569; font-size: 0.92rem; line-height: 1.5; margin: 0; }
         .actions { margin-top: 1.75rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
         .btn { padding: 0.7rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
-        .btn-login { background: #0f766e; color: #ffffff; }
-        .btn-home { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+        .btn-login { background: #0F766E; color: #FFFFFF; }
+        .btn-home { background: #F1F5F9; color: #0A0F1D; border: 1px solid #CBD5E1; }
     </style>
 </head>
 <body>
@@ -2666,12 +2667,13 @@ async def enterprise_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content="""<!DOCTYPE html>
 <html>
-<head><title>500 Internal Error | CheckerPay Ghana</title><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="background:#f8fafc;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-<div style="text-align:center;padding:2.5rem 2rem;background:#ffffff;border-radius:16px;max-width:440px;border:1px solid #e2e8f0;box-shadow:0 10px 25px -5px rgba(0,0,0,0.06);">
-<h2 style="color:#d97706;margin-top:0;">500 - System Exception</h2>
-<p style="color:#64748b;font-size:0.95rem;line-height:1.5;">An unexpected server state occurred. Sensitive internal diagnostic details are safely concealed.</p>
-<a href="/" style="display:inline-block;margin-top:1.2rem;background:#059669;color:#ffffff;padding:0.75rem 1.5rem;border-radius:10px;text-decoration:none;font-weight:600;font-size:0.9rem;">Return to Home</a>
+<head><meta charset="UTF-8"><title>500 Internal Error | CheckerPay Ghana</title><link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="background:#F8FAFC;color:#0A0F1D;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;">
+<div style="text-align:center;padding:2.5rem 2rem;background:#FFFFFF;border-radius:16px;max-width:440px;width:100%;border:1px solid #E2E8F0;border-top:4px solid #D97706;box-shadow:0 18px 36px -8px rgba(10,15,29,0.12);">
+<img src="/static/img/icon-mark.svg" alt="CheckerPay Ghana" width="48" height="48" style="display:block;margin:0 auto 1rem auto;">
+<h2 style="color:#0A0F1D;margin:0 0 0.5rem 0;font-weight:800;">500 &mdash; Something Went Wrong</h2>
+<p style="color:#475569;font-size:0.95rem;line-height:1.5;margin:0;">An unexpected server error occurred. Please try again shortly.</p>
+<a href="/" style="display:inline-flex;align-items:center;min-height:44px;margin-top:1.4rem;background:#0F766E;color:#FFFFFF;padding:0 1.5rem;border-radius:9999px;text-decoration:none;font-weight:700;font-size:0.92rem;">Return to Home</a>
 </div></body></html>"""
     )
 

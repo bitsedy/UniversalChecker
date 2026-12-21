@@ -8,11 +8,13 @@
   {% set _base_origin = (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' %}
   {% set _clean_path = request.url.path if (request is defined and request.url is defined) else '/' %}
   
-  <!-- Brand Icons & Browser Tab Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
-  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
-  <meta name="theme-color" content="#f8fafc">
+  <!-- Brand Icons, Web App Manifest & Browser Tab Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v=2026.20">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/img/favicon-square.png?v=2026.20">
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico?v=2026.20">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png?v=2026.20">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0F766E">
 
   <!-- Search Engine, Social Graph & Mobile Metas -->
   <meta name="description" content="{% block meta_description %}Buy authentic WAEC WASSCE, BECE, and CSSPS result checker cards online in Ghana. Instant PIN delivery on screen and by SMS via MTN MoMo, Telecel Cash, AT Money, and Visa.{% endblock %}">
@@ -58,9 +60,9 @@
         "@type": "EducationalOrganization",
         "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#organization",
         "name": "CheckerPay Ghana",
-        "alternateName": ["AggreGate Ghana", "UniversalChecker Ghana"],
+        "alternateName": ["UniversalChecker Ghana"],
         "url": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}",
-        "logo": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/favicon.svg",
+        "logo": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/logo-symbol.svg",
         "description": "Official Ghanaian result checker and eVoucher distribution platform for WAEC WASSCE, BECE, and CSSPS with zero-persistence student pathway evaluation.",
         "areaServed": {
           "@type": "Country",
@@ -96,7 +98,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/static/css/style.css?v=2026.15">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=2026.20">
+  <link rel="stylesheet" href="/static/css/style.css?v=2026.20">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -107,22 +110,8 @@
   <header class="app-header">
     <nav class="navbar" aria-label="Primary Platform Navigation">
       <div class="navbar-top-row">
-        <a href="/" class="brand-link" title="CheckerPay Ghana Home" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
-          <svg width="196" height="38" viewBox="0 0 196 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="height: 36px; width: auto; display: block;" role="img" aria-label="CheckerPay Ghana">
-            <defs>
-              <linearGradient id="brandSqBgNav" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#0F766E" />
-                <stop offset="100%" stop-color="#115E59" />
-              </linearGradient>
-            </defs>
-            <g transform="translate(0, 0)">
-              <rect width="38" height="38" rx="8.5" fill="url(#brandSqBgNav)" />
-              <path d="M10.5 19.8 L16.2 25.5 L28.2 12.2" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-            </g>
-            <text x="48" y="26" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.03em">
-              <tspan fill="#0A0F1D">Checker</tspan><tspan fill="#0F766E">Pay</tspan>
-            </text>
-          </svg>
+        <a href="/" class="brand-link" title="CheckerPay Ghana Home" style="text-decoration: none; display: flex; align-items: center;">
+          <img src="/static/img/logo-full-light.svg?v=2026.20" alt="CheckerPay Ghana" width="176" height="37" decoding="async" style="height: 36px; width: auto; display: block;">
         </a>
 
         <!-- Mobile Quick-Action: Direct Return & Retrieve Voucher Button -->
@@ -172,23 +161,12 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container site-footer-inner">
-      <a href="/" class="brand-link" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;" title="CheckerPay Ghana Home">
-        <svg width="160" height="30" viewBox="0 0 196 38" fill="none" xmlns="http://www.w3.org/2000/svg" style="height: 26px; width: auto; display: block;" role="img" aria-label="CheckerPay Ghana">
-          <defs>
-            <linearGradient id="brandSqBgFoot" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#0F766E" />
-              <stop offset="100%" stop-color="#115E59" />
-            </linearGradient>
-          </defs>
-          <g transform="translate(0, 0)">
-            <rect width="38" height="38" rx="8.5" fill="url(#brandSqBgFoot)" />
-            <path d="M10.5 19.8 L16.2 25.5 L28.2 12.2" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-          </g>
-          <text x="48" y="26" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.03em">
-            <tspan fill="#0A0F1D">Checker</tspan><tspan fill="#0F766E">Pay</tspan>
-          </text>
-        </svg>
-      </a>
+      <div class="footer-brand-block">
+        <a href="/" class="brand-link" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" title="CheckerPay Ghana Home">
+          <img src="/static/img/logo-secondary.svg?v=2026.20" alt="CheckerPay Ghana" width="154" height="36" loading="lazy" decoding="async" style="height: 34px; width: auto; display: block;">
+        </a>
+        <p class="footer-brand-note">Genuine WAEC &amp; CSSPS result checkers. Instant on-screen and SMS delivery.</p>
+      </div>
 
       <nav class="footer-nav" aria-label="Footer Navigation">
         <a href="/">Buy Cards</a>
@@ -203,14 +181,14 @@
         <a href="/delivery-returns">Returns</a>
       </nav>
 
-      <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
-        <span>Help:</span>
+      <div class="footer-support-block">
+        <span style="font-size: 0.85rem; color: var(--text-muted);">Help Desk:</span>
         <a href="https://wa.me/{{ support_whatsapp|default('233509512942') }}" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; min-height: 44px;">{{ support_phone|default('+233 50 951 2942') }}</a>
       </div>
-
-      <div style="font-size: 0.825rem; color: var(--text-muted);">
-        &copy; 2026 CheckerPay Ghana
-      </div>
+    </div>
+    <div class="container footer-bottom-bar">
+      <span>&copy; 2026 CheckerPay Ghana. All rights reserved.</span>
+      <span>Protected under Ghana Data Protection Act, 2012 (Act 843)</span>
     </div>
   </footer>
 
@@ -228,7 +206,7 @@
     <span id="scroll_percent_text" class="scroll-percent-badge">0%</span>
   </button>
 
-  <script src="/static/js/app.js?v=2026.15" defer></script>
+  <script src="/static/js/app.js?v=2026.20" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

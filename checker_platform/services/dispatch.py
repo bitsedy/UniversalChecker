@@ -119,7 +119,7 @@ class DispatchManager:
             f"Order: {order_ref}\n"
             f"{cards_text}\n"
             f"Check at: {portal['portal_url']}\n"
-            f"Keep PIN private. Ghana Result Checkers."
+            f"Keep PIN private. CheckerPay Ghana."
         )
 
     @staticmethod

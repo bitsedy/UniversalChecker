@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" fill="none">
+  <title>CheckerPay Ghana WhatsApp Status Story Template</title>
+  <defs>
+    <linearGradient id="waBg" x1="0" y1="0" x2="0" y2="1920" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECFDF5"/>
+    </linearGradient>
+    <pattern id="waGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M0 40 H80 M40 0 V80" stroke="#0F766E" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#waBg)"/>
+  <rect width="1080" height="1920" fill="url(#waGrid)"/>
+  <!-- Top Emerald Frame Bar -->
+  <rect width="1080" height="24" fill="#0F766E"/>
+  <rect width="260" height="24" fill="#F59E0B"/>
+
+  <!-- Centered Stacked Seal -->
+  <g transform="translate(454, 178) scale(1.72)">
+    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0F766E"/>
+    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#F59E0B"/>
+    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="540" y="426" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="62" letter-spacing="-0.035em">
+    <tspan fill="#0A0F1D">Checker</tspan><tspan fill="#0F766E">Pay</tspan>
+  </text>
+  <text x="540" y="472" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" font-size="22" letter-spacing="0.28em" fill="#475569">GHANA</text>
+
+  <!-- Main Story Offer -->
+  <text x="540" y="690" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="78" letter-spacing="-0.035em" fill="#0A0F1D">Buy Your Result</text>
+  <text x="540" y="784" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="78" letter-spacing="-0.035em" fill="#0F766E">Checker in Seconds</text>
+  <text x="540" y="866" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="500" font-size="34" fill="#334155">Official WASSCE, BECE &amp; CSSPS Cards</text>
+
+  <!-- Feature Cards -->
+  <rect x="110" y="960" width="860" height="162" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="150" y="1008" width="68" height="68" rx="16" fill="#ECFDF5"/>
+  <text x="184" y="1052" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="28" fill="#0F766E">01</text>
+  <text x="252" y="1032" font-family="'Inter', sans-serif" font-weight="800" font-size="34" fill="#0A0F1D">Instant Screen &amp; SMS Delivery</text>
+  <text x="252" y="1076" font-family="'Inter', sans-serif" font-weight="500" font-size="25" fill="#475569">Serial and 12-digit PIN right after payment.</text>
+
+  <rect x="110" y="1152" width="860" height="162" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="150" y="1200" width="68" height="68" rx="16" fill="#FFFBEB"/>
+  <text x="184" y="1244" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="28" fill="#92400E">02</text>
+  <text x="252" y="1224" font-family="'Inter', sans-serif" font-weight="800" font-size="34" fill="#0A0F1D">All Ghana Networks Accepted</text>
+  <text x="252" y="1268" font-family="'Inter', sans-serif" font-weight="500" font-size="25" fill="#475569">MTN MoMo, Telecel Cash, AT Money &amp; Visa.</text>
+
+  <rect x="110" y="1344" width="860" height="162" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="150" y="1392" width="68" height="68" rx="16" fill="#ECFDF5"/>
+  <text x="184" y="1436" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="28" fill="#0F766E">03</text>
+  <text x="252" y="1416" font-family="'Inter', sans-serif" font-weight="800" font-size="34" fill="#0A0F1D">Free Pathway Advisor</text>
+  <text x="252" y="1460" font-family="'Inter', sans-serif" font-weight="500" font-size="25" fill="#475569">Check SHS &amp; University chances privately.</text>
+
+  <!-- Bottom CTA Block -->
+  <rect x="110" y="1596" width="860" height="170" rx="34" fill="#0F766E"/>
+  <path d="M900 1596 H936 A34,34 0 0 1 970,1630 V1666 Z" fill="#F59E0B"/>
+  <text x="540" y="1674" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="44" fill="#FFFFFF">checkerpay.com.gh</text>
+  <text x="540" y="1726" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="600" font-size="26" fill="#CCFBF1">Available 24/7 across Ghana</text>
+</svg>

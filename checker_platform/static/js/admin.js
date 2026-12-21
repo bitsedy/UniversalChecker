@@ -50,7 +50,7 @@ function renderRecentTransactions(orders) {
   if (!tbody) return;
   const list = Array.isArray(orders) ? orders : [];
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" style="padding:1rem;text-align:center;color:var(--text-muted);">No orders recorded yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="admin-empty-state"><img src="/static/img/illustrations/admin-no-orders.svg?v=2026.20" alt="" width="96" height="67"><div>No orders recorded yet.</div></td></tr>';
     return;
   }
   tbody.innerHTML = list.slice(0, 10).map(o => {
@@ -76,21 +76,16 @@ let currentWindow = "7d";
 let charts = {};
 const initialAnalytics = JSON.parse(document.getElementById("initial_analytics_data").textContent || "{}");
 
-// Tab switching
+// Tab switching (with proper aria-selected + active class toggle)
 function switchAdminTab(tabName) {
   const tabs = ["analytics", "inventory", "scraper", "settings"];
   tabs.forEach(t => {
     const btn = document.getElementById(`tab_btn_${t}`);
     const content = document.getElementById(`tab_content_${t}`);
     if (btn) {
-      if (t === tabName) {
-        btn.style.color = "var(--ghana-gold)";
-        btn.style.borderBottom = "3px solid var(--ghana-gold)";
-      } else {
-        btn.setAttribute("aria-selected", "false");
-      btn.style.color = "var(--text-muted)";
-        btn.style.borderBottom = "none";
-      }
+      const isActive = (t === tabName);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      btn.classList.toggle("active", isActive);
     }
     if (content) {
       content.style.display = (t === tabName) ? "block" : "none";
@@ -166,12 +161,12 @@ function initAllCharts(data) {
   Chart.defaults.borderColor = "rgba(0, 0, 0, 0.06)";
   Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
 
-  // 1. Revenue & Order Velocity Timeline
+  // 1. Revenue & Order Velocity Timeline (CheckerPay Palette)
   const ctxTimeline = document.getElementById("chart_revenue_timeline")?.getContext("2d");
   if (ctxTimeline) {
     const revGradient = ctxTimeline.createLinearGradient(0, 0, 0, 260);
-    revGradient.addColorStop(0, "rgba(245, 158, 11, 0.35)");
-    revGradient.addColorStop(1, "rgba(245, 158, 11, 0.0)");
+    revGradient.addColorStop(0, "rgba(15, 118, 110, 0.24)");
+    revGradient.addColorStop(1, "rgba(15, 118, 110, 0.0)");
 
     charts.timeline = new Chart(ctxTimeline, {
       type: "line",
@@ -181,19 +176,19 @@ function initAllCharts(data) {
           {
             label: "Revenue (GH₵)",
             data: data.financials.timeline.revenues,
-            borderColor: "#f59e0b",
+            borderColor: "#0F766E",
             backgroundColor: revGradient,
             borderWidth: 2.5,
             fill: true,
-            tension: 0.35,
+            tension: 0.32,
             yAxisID: "y"
           },
           {
             label: "Paid Orders",
             data: data.financials.timeline.orders,
-            borderColor: "#10b981",
-            backgroundColor: "rgba(16, 185, 129, 0.15)",
-            borderWidth: 2,
+            borderColor: "#D97706",
+            backgroundColor: "rgba(217, 119, 6, 0.22)",
+            borderWidth: 1.5,
             type: "bar",
             borderRadius: 4,
             yAxisID: "y1"
@@ -234,7 +229,7 @@ function initAllCharts(data) {
         labels: catLabels,
         datasets: [{
           data: catRevenues,
-          backgroundColor: ["#f59e0b", "#10b981", "#0284c7"],
+          backgroundColor: ["#0F766E", "#0A0F1D", "#D97706"],
           borderWidth: 0
         }]
       },
@@ -267,9 +262,9 @@ function initAllCharts(data) {
       data: {
         labels: invLabels,
         datasets: [
-          { label: "Available", data: unsoldData, backgroundColor: "#10b981", borderRadius: 4 },
-          { label: "In Checkout", data: reservedData, backgroundColor: "#f59e0b", borderRadius: 4 },
-          { label: "Fulfilled", data: soldData, backgroundColor: "#64748b", borderRadius: 4 }
+          { label: "Available", data: unsoldData, backgroundColor: "#0F766E", borderRadius: 4 },
+          { label: "In Checkout", data: reservedData, backgroundColor: "#D97706", borderRadius: 4 },
+          { label: "Fulfilled", data: soldData, backgroundColor: "#64748B", borderRadius: 4 }
         ]
       },
       options: {
@@ -330,7 +325,7 @@ function initAllCharts(data) {
         labels: pLabels.length > 0 ? pLabels : ["No Paid Orders Yet"],
         datasets: [{
           data: pCounts.length > 0 ? pCounts : [1],
-          backgroundColor: pCounts.length > 0 ? ["#eab308", "#ef4444", "#3b82f6", "#10b981", "#8b5cf6"] : ["#cbd5e1"],
+          backgroundColor: pCounts.length > 0 ? ["#EAB308", "#B91C1C", "#0369A1", "#0F766E", "#475569"] : ["#CBD5E1"],
           borderWidth: 0
         }]
       },

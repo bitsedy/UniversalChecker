@@ -4,46 +4,50 @@
 {% block meta_robots %}noindex, nofollow, noarchive{% endblock %}
 
 {% block extra_head %}
+<link rel="stylesheet" href="/static/css/admin.css?v=2026.20">
 <!-- Chart.js for Visual Telemetry & Analytics (Subresource Integrity Enforced) -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" integrity="sha384-e6cc9LaIG7xZ3XD5B+jtr1NhTWPQGQdRCh6xiZ+ZFUtWCpg4ycv3Sh+SkZoopvUY" crossorigin="anonymous" defer></script>
 {% endblock %}
 
 {% block content %}
-<div class="container" style="padding-top: 2rem; padding-bottom: 5rem;">
+<div class="container admin-shell">
   
-  <!-- EXECUTIVE HEADER -->
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-    <div>
-      <h1 style="font-size: 1.85rem; font-weight: 900; color: var(--text-main); margin: 0;">
-        Operations &amp; Intelligence Command Center
-      </h1>
-      <p style="color: var(--text-muted); font-size: 0.85rem; margin: 4px 0 0 0;">
-        Logged in as <strong style="color: var(--text-main);">{{ admin_user }}</strong> &bull; Bank of Ghana &amp; GTEC Institutional Standard
-      </p>
+  <!-- OPERATIONAL COMMAND HEADER -->
+  <div class="admin-command-bar">
+    <div class="admin-command-brand">
+      <img src="/static/img/icon-mark.svg?v=2026.20" alt="CheckerPay Seal" width="42" height="42" style="display: block; flex-shrink: 0;">
+      <div>
+        <h1 class="admin-command-title">Operations &amp; Intelligence Command Center</h1>
+        <p class="admin-command-meta">
+          Logged in as <strong>{{ admin_user }}</strong> &bull; CheckerPay Ghana Operations Console
+        </p>
+      </div>
     </div>
 
-    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <span class="card-badge card-badge-popular" style="padding: 6px 12px; font-size: 0.775rem;">
+    <div class="admin-command-actions">
+      <span class="admin-status-chip">
+        <span class="admin-dot emerald" aria-hidden="true"></span>
         WAL Mode Active
       </span>
-      <span style="background: #f0fdf4; color: #047857; border: 1px solid #86efac; padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.775rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-        <span style="display: inline-block; width: 6px; height: 6px; background: #10b981; border-radius: 50%;"></span>
+      <span class="admin-status-chip is-verified">
+        <span class="admin-dot emerald" aria-hidden="true"></span>
         Merkle Ledger: Verified ({{ analytics.security.total_blocks }} blocks)
       </span>
-      <a href="/admin/logout" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 6px 14px; border-radius: var(--radius-sm); text-decoration: none; font-size: 0.825rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: -1px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Sign Out
+      <a href="/admin/logout" class="admin-signout-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        Sign Out
       </a>
     </div>
   </div>
 
   <!-- SECURITY WARNING IF DEFAULT PASSWORD ACTIVE -->
   {% if settings.is_default_password %}
-  <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 12px;">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #b91c1c; flex-shrink: 0; margin-top: 2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+  <div class="admin-security-alert" role="alert">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cp-error-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
     <div>
-      <div style="font-weight: 800; color: #b91c1c; font-size: 0.95rem; margin-bottom: 2px;">SECURITY WARNING: Default Admin Password Active!</div>
-      <div style="font-size: 0.825rem; color: var(--text-main); line-height: 1.45;">
-        Your platform is currently using the factory default password. Please change it immediately. 
+      <div class="admin-security-alert-title">SECURITY WARNING: Default Admin Password Active!</div>
+      <div class="admin-security-alert-body">
+        Your platform is currently using the factory default password. Please change it immediately.
         Click <strong>Settings &amp; Security</strong> below to set a new password, or set <code>ADMIN_PASSWORD</code> in cloud environment variables.
       </div>
     </div>
@@ -53,17 +57,17 @@
   <div id="admin_notice_banner" role="alert" style="display: none;"></div>
 
   <!-- NAVIGATION TABS (Top-Level Command Switcher) -->
-  <div role="tablist" aria-label="Admin dashboard sections" style="display: flex; gap: 8px; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; flex-wrap: wrap;">
-    <button type="button" role="tab" aria-selected="true" id="tab_btn_analytics" onclick="switchAdminTab('analytics')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--ghana-gold); border-bottom: 3px solid var(--ghana-gold); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+  <div role="tablist" aria-label="Admin dashboard sections" class="admin-tabs">
+    <button type="button" role="tab" aria-selected="true" id="tab_btn_analytics" class="admin-tab-btn active" onclick="switchAdminTab('analytics')">
       Visual Analytics &amp; Telemetry
     </button>
-    <button type="button" role="tab" aria-selected="false" id="tab_btn_inventory" onclick="switchAdminTab('inventory')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_inventory" class="admin-tab-btn" onclick="switchAdminTab('inventory')">
       Inventory &amp; Batch Management
     </button>
-    <button type="button" role="tab" aria-selected="false" id="tab_btn_scraper" onclick="switchAdminTab('scraper')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_scraper" class="admin-tab-btn" onclick="switchAdminTab('scraper')">
       Admissions Scraper Fleet
     </button>
-    <button type="button" role="tab" aria-selected="false" id="tab_btn_settings" onclick="switchAdminTab('settings')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_settings" class="admin-tab-btn" onclick="switchAdminTab('settings')">
       Settings &amp; Security Gateway
     </button>
   </div>
@@ -74,10 +78,10 @@
   <div id="tab_content_analytics">
     
     <!-- TIME FILTER & REFRESH CONTROL BAR -->
-    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div class="admin-toolbar">
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase;">Time Window:</span>
-        <div style="display: inline-flex; background: #f1f5f9; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 2px;">
+        <span class="admin-toolbar-label">Time Window:</span>
+        <div style="display: inline-flex; background: var(--cp-surface-muted); border: 1px solid var(--cp-border-subtle); border-radius: var(--cp-radius-sm); padding: 2px;">
           <button type="button" class="analytics-filter-btn" id="btn_win_24h" onclick="changeAnalyticsWindow('24h')">Last 24h</button>
           <button type="button" class="analytics-filter-btn active" id="btn_win_7d" onclick="changeAnalyticsWindow('7d')">Last 7 Days</button>
           <button type="button" class="analytics-filter-btn" id="btn_win_30d" onclick="changeAnalyticsWindow('30d')">Last 30 Days</button>
@@ -86,83 +90,77 @@
       </div>
 
       <div style="display: flex; align-items: center; gap: 10px;">
-        <span id="telemetry_last_updated" style="font-size: 0.75rem; color: var(--text-dim);">Live Sync Active</span>
-        <button type="button" onclick="refreshAnalytics(true)" id="btn_telemetry_refresh" class="btn-lookup" style="padding: 0.4rem 0.85rem; font-size: 0.775rem; display: inline-flex; align-items: center; gap: 6px;">
+        <span id="telemetry_last_updated" style="font-size: 0.78rem; color: var(--cp-ink-dim);">Live Sync Active</span>
+        <button type="button" onclick="refreshAnalytics(true)" id="btn_telemetry_refresh" class="btn-lookup" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
           Refresh Telemetry
         </button>
       </div>
     </div>
 
     <!-- 5 HIGH-LEVEL KPI TILES -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; margin-bottom: 1.75rem;">
+    <div class="admin-kpi-grid">
       
-      <!-- Card 1: Gross Settled Revenue -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="admin-kpi-card">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Window Revenue</div>
-          <div id="kpi_revenue" style="font-size: 1.8rem; font-weight: 900; color: var(--ghana-gold); margin-top: 4px;">
+          <div class="admin-kpi-label">Window Revenue</div>
+          <div id="kpi_revenue" class="admin-kpi-value emerald">
             GH₵ {{ "%.2f"|format(analytics.financials.window_revenue) }}
           </div>
         </div>
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Avg Order Value:</span>
-          <strong id="kpi_aov" style="color: var(--text-main);">GH₵ {{ "%.2f"|format(analytics.financials.average_order_value) }}</strong>
+        <div class="admin-kpi-footer">
+          <span>Avg Order Value</span>
+          <strong id="kpi_aov">GH₵ {{ "%.2f"|format(analytics.financials.average_order_value) }}</strong>
         </div>
       </div>
 
-      <!-- Card 2: Paid Orders & Conversion -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="admin-kpi-card accent-obsidian">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Paid Orders Fulfilled</div>
-          <div id="kpi_orders" style="font-size: 1.8rem; font-weight: 900; color: var(--text-main); margin-top: 4px;">
+          <div class="admin-kpi-label">Paid Orders Fulfilled</div>
+          <div id="kpi_orders" class="admin-kpi-value">
             {{ analytics.financials.window_orders }}
           </div>
         </div>
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Conversion Rate:</span>
-          <strong id="kpi_conversion" style="color: #047857;">{{ analytics.financials.conversion_rate_pct }}%</strong>
+        <div class="admin-kpi-footer">
+          <span>Conversion Rate</span>
+          <strong id="kpi_conversion" style="color: var(--cp-success-text);">{{ analytics.financials.conversion_rate_pct }}%</strong>
         </div>
       </div>
 
-      <!-- Card 3: Live Voucher Stock -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="admin-kpi-card accent-success">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Unsold Stock Depth</div>
-          <div id="kpi_unsold" style="font-size: 1.8rem; font-weight: 900; color: #047857; margin-top: 4px;">
+          <div class="admin-kpi-label">Unsold Stock Depth</div>
+          <div id="kpi_unsold" class="admin-kpi-value success">
             {{ analytics.inventory.total_unsold }}
           </div>
         </div>
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Capacity Available:</span>
-          <strong id="kpi_stock_pct" style="color: var(--text-main);">{{ analytics.inventory.overall_availability_pct }}%</strong>
+        <div class="admin-kpi-footer">
+          <span>Capacity Available</span>
+          <strong id="kpi_stock_pct">{{ analytics.inventory.overall_availability_pct }}%</strong>
         </div>
       </div>
 
-      <!-- Card 4: Act 843 Zero-Retention Privacy Guarantee -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="admin-kpi-card accent-info">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Advisor Privacy Guarantee</div>
-          <div id="kpi_advisory" style="font-size: 1.4rem; font-weight: 900; color: #047857; margin-top: 4px;">
-            Zero-Retention
-          </div>
+          <div class="admin-kpi-label">Advisor Privacy Guarantee</div>
+          <div id="kpi_advisory" class="admin-kpi-value-text">Zero-Retention</div>
         </div>
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Grades Stored:</span>
-          <strong id="kpi_schol_count" style="color: #047857;">0 (Act 843 Active)</strong>
+        <div class="admin-kpi-footer">
+          <span>Grades Stored</span>
+          <strong id="kpi_schol_count" style="color: var(--cp-success-text);">0 (Act 843)</strong>
         </div>
       </div>
 
-      <!-- Card 5: Sovereign Security & Tamper Proof -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="admin-kpi-card accent-gold">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Merkle Ledger &amp; Act 843</div>
-          <div id="kpi_merkle" style="font-size: 1.45rem; font-weight: 900; color: #7e22ce; margin-top: 4px; display: flex; align-items: center; gap: 6px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #7e22ce; display: inline-block; vertical-align: -2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Verified Intact
+          <div class="admin-kpi-label">Merkle Ledger &amp; Act 843</div>
+          <div id="kpi_merkle" class="admin-kpi-value-text" style="color: var(--cp-emerald);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Verified Intact
           </div>
         </div>
-        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Blocks in Chain:</span>
-          <strong id="kpi_blocks" style="color: var(--text-main);">{{ analytics.security.total_blocks }}</strong>
+        <div class="admin-kpi-footer">
+          <span>Blocks in Chain</span>
+          <strong id="kpi_blocks">{{ analytics.security.total_blocks }}</strong>
         </div>
       </div>
 

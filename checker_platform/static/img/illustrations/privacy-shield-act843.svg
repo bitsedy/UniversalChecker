@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" fill="none" role="img" aria-label="Act 843 zero-persistence privacy shield">
+  <title>Act 843 Privacy Shield (In-Memory Only)</title>
+  <rect x="4" y="4" width="80" height="80" rx="20" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <!-- Outer precision shield -->
+  <path d="M44 16 L68 25 V44 C68 58 57.5 68.5 44 73 C30.5 68.5 20 58 20 44 V25 L44 16 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Inner emerald verified seal -->
+  <path d="M44 23 L61 29.5 V43.5 C61 53.5 53.5 61.5 44 65 C34.5 61.5 27 53.5 27 43.5 V29.5 L44 23 Z" fill="#0F766E"/>
+  <!-- Gold corner diamond -->
+  <path d="M44 27 L47 30 L44 33 L41 30 Z" fill="#FCD34D"/>
+  <!-- Crisp check -->
+  <path d="M36 45 L41.5 50.5 L53 38.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

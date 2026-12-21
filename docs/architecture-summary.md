@@ -40,20 +40,23 @@ The platform operates two distinct services with isolated risk profiles:
 
 ---
 
-## 3. Clean Light Design System (`.agent/rules/frontend-design.md`)
-- **Unified Brand**: **CheckerPay Ghana** across logos, titles, metadata, receipts, legal pages, and Schema.org.
+## 3. Clean Light Design System (`docs/BRAND_GUIDELINES.md` & `.agent/rules/frontend-design.md`)
+- **Unified Brand (v2026.20 — *The Verified Seal & Academic Ledger*)**: **CheckerPay Ghana** across the custom notched-seal logo system (`assets/brand/`), favicons, `site.webmanifest`, `og-card.png`, email receipt templates, print PDF specimen, titles, legal pages, and Schema.org (all legacy `AggreGate` visual assets retired & backed up in `assets/legacy-backup/static-img/`).
 - **Strict UI Simplicity Rules**:
   - Zero cylindrical floating pill badges above page `<h1>` or `<h2>` headings.
   - Zero top rectangular info/authority banner bars above the navbar.
   - Plain, friendly, everyday English across customer flows (zero `"Decoy"`, `"Dossier"`, or fintech jargon; zero `window.alert()`/`window.confirm()` popups).
 - **Typography**:
-  - `Inter` (400, 600, 700, 800, async-loaded): Primary typeface for headings, labels, navigation, and body copy.
-  - `JetBrains Mono` (500, 700, `tabular-nums`): Voucher PINs, serial numbers, order references, and `GH₵` currency amounts.
-- **Palette Tokens (`style.css`)**:
-  - Canvas & Cards: Stark White `#FFFFFF` (`--bg-main`, `--bg-card`) and Subtle Slate `#F8FAFC` (`--bg-subtle`).
-  - Brand Primary: Savannah Emerald `#0F766E` (`--brand-emerald`) with `#115E59` hover and `#ECFDF5` tint.
-  - Typography Ink: Deep Obsidian `#0A0F1D`, Slate Secondary `#334155`, Muted Slate `#475569`.
-  - WCAG AA Status Tokens: Crimson `#B91C1C`, Amber `#92400E` on `#FEF3C7`, Emerald `#047857` / `#065F46`.
+  - `Inter` (400, 500, 600, 700, 800, async-loaded): Primary typeface for wordmark, headings, labels, navigation, and body copy.
+  - `JetBrains Mono` (500, 700, `tabular-nums`): Voucher PINs, serial numbers, order references, `GH₵` currency amounts, index digits, and admin KPI numerals.
+- **Canonical Tokens (`static/css/tokens.css` synced from `assets/brand/colors/brand-tokens.css`)**:
+  - Canvas & Surfaces: Stark White `#FFFFFF` (`--cp-canvas`) and Subtle Slate `#F8FAFC` (`--cp-surface-subtle`).
+  - Brand Primary: Savannah Emerald `#0F766E` (`--cp-emerald`), Hover `#115E59`, Heritage Deep Teal `#0B4F4A`, Wash `#ECFDF5`.
+  - Secondary & Accent: Deep Obsidian `#0A0F1D`, Operational Navy `#0F172A`, Sovereign Gold `#D97706` / Pip `#F59E0B` / Accessible Text `#92400E`.
+  - WCAG AA/AAA Status Tokens: Success `#047857`, Warning `#92400E`, Error `#B91C1C`, Info `#0369A1`.
+- **Visual Asset Ecosystem & Admin Separation**:
+  - Public storefront integrates subtle Kente architectural grid (`checkerpay-kente-grid.svg`), bespoke card visuals (`card-{wassce,bece,cssps}.svg`), unified 2px-stroke step/privacy/guide illustrations, 10-vs-12-digit index diagram, empty states, and lightweight WebP Ghanaian editorial photography (`< 42 KB` each) on `/about`.
+  - Admin operations surface uses dedicated operational theme `static/css/admin.css` (Obsidian command bar, tabular KPI cards, unified brand Chart.js palette, accessible `aria-selected` tabs, branded empty states).
 - **Performance & Accessibility Gates**:
   - `>= 44×44px` mobile touch targets, sequential `H1 -> H2 -> H3` hierarchy, full `prefers-reduced-motion`, modal `visibility: hidden` + `inert` + focus trapping, async Google Fonts, zero `body::before` blur blobs.
-  - `GZipMiddleware` text compression, retina-compressed payment marks (`< 4 KB` each) with true aspect-ratio `width`/`height`, externalized `advisor.css`/`advisor.js`/`admin.js`, and lazy-loaded `js.paystack.co/v1/inline.js`.
+  - `GZipMiddleware` text compression, retina-compressed payment marks (`< 4 KB` each) with true aspect-ratio `width`/`height`, externalized `tokens.css`/`advisor.css`/`admin.css`/`advisor.js`/`admin.js`, and lazy-loaded `js.paystack.co/v1/inline.js`.

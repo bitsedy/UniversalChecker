@@ -953,16 +953,13 @@ function getSmartLoaderHtml(size = "sm", archColor = "#FFFFFF", checkColor = "#F
   const sizeClass = size === "lg" ? "loader-lg" : (size === "md" ? "loader-md" : "loader-sm");
   return `
     <span class="smart-gateway-loader ${sizeClass}" style="margin-right: 8px;">
-      <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle class="loader-track" cx="50" cy="50" r="46" stroke="rgba(255, 255, 255, 0.2)" stroke-width="4"/>
-        <circle class="loader-orbital-arc" cx="50" cy="50" r="46" stroke="${archColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="70 220"/>
-        <g transform="translate(20, 20) scale(0.6)">
-          <rect width="100" height="100" rx="22" fill="#2C7469"/>
-          <polygon points="43,21 49,21 26,79 17,79" fill="#0D1D2C"/>
-          <polygon points="43,21 49,21 58,47 52,47" fill="#0D1D2C"/>
-          <polygon points="56,61 61,61 68,79 59,79" fill="#0D1D2C"/>
-          <path d="M30 53 L44 67 C45 68 47 68 48 67 L81 27 C82 25.5 81 24 79 24.5 L46 61 L32 49 C30.5 47.5 29 49 29.5 51 Z" fill="#0D1D2C"/>
-          <path d="M74 14 C74 17.5 76 19.5 79.5 19.5 C76 19.5 74 21.5 74 25 C74 21.5 72 19.5 68.5 19.5 C72 19.5 74 17.5 74 14 Z" fill="#FFFFFF"/>
+      <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="loader-track" cx="50" cy="50" r="45" stroke="rgba(255, 255, 255, 0.22)" stroke-width="4.5"/>
+        <circle class="loader-orbital-arc" cx="50" cy="50" r="45" stroke="${archColor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="72 212"/>
+        <g transform="translate(21, 21) scale(0.58)">
+          <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0B4F4A"/>
+          <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="${checkColor}"/>
+          <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         </g>
       </svg>
     </span>

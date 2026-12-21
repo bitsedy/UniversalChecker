@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 12" width="480" height="12" fill="none">
+  <title>CheckerPay Ledger Notched Divider</title>
+  <line x1="0" y1="6" x2="218" y2="6" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M234 1 L240 6 L234 11 L228 6 Z" fill="#0F766E"/>
+  <path d="M248 2.5 L252 6 L248 9.5 L244 6 Z" fill="#D97706"/>
+  <line x1="262" y1="6" x2="480" y2="6" stroke="#E2E8F0" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" width="120" height="88" fill="none" role="img" aria-label="Pay with mobile money illustration">
+  <title>Step 02: Pay with Mobile Money</title>
+  <rect x="4" y="6" width="112" height="76" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Smartphone body -->
+  <rect x="38" y="14" width="44" height="62" rx="8" fill="#FFFFFF" stroke="#0A0F1D" stroke-width="2"/>
+  <line x1="53" y1="20" x2="67" y2="20" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+  <!-- Mobile Money prompt screen -->
+  <rect x="44" y="27" width="32" height="36" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <circle cx="60" cy="40" r="8" fill="#0F766E"/>
+  <path d="M56.5 40 L59 42.5 L64 37.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="49" y="52" width="22" height="4" rx="2" fill="#0F766E" fill-opacity="0.35"/>
+  <circle cx="60" cy="69" r="2.2" fill="#94A3B8"/>
+  <!-- Signal arcs left & right -->
+  <path d="M29 36 C25 41 25 47 29 52" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 31 C16 39 16 49 22 57" stroke="#D97706" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <path d="M91 36 C95 41 95 47 91 52" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/>
+  <path d="M98 31 C104 39 104 49 98 57" stroke="#0F766E" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+</svg>
