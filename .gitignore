@@ -13,3 +13,4 @@ venv/
 *.sqlite3
 .DS_Store
 .vscode/
+scratch/

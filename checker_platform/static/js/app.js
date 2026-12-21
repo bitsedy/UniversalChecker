@@ -68,22 +68,75 @@ function setupSystemNavigationLoader() {
   window.SystemLoader.done();
 }
 
+let _lastModalTrigger = null;
+let _checkoutIdemKey = "";
+
+function _generateIdempotencyKey() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  setupSystemNavigationLoader();
   setupTelcoAutoDetect();
   setupQuantityListeners();
   setupModalAccessibility();
-  // initLiveSocialProof(); // Halted during testing stage to preserve authenticity
   initScrollEngine();
   setupVoucherCopyDelegation();
+  setupBuyButtonDelegation();
 });
+
+function setupBuyButtonDelegation() {
+  document.addEventListener("click", (e) => {
+    const buyBtn = e.target.closest("button[data-buy-category]");
+    if (buyBtn) {
+      _lastModalTrigger = buyBtn;
+      openBuyModal(
+        buyBtn.dataset.buyCategory,
+        buyBtn.dataset.buyName,
+        buyBtn.dataset.buyPrice,
+        parseInt(buyBtn.dataset.buyStock || "0", 10)
+      );
+      return;
+    }
+    const copyBtn = e.target.closest("button[data-copy-value]");
+    if (copyBtn && !copyBtn.closest("#vouchers_container")) {
+      copyText(copyBtn.dataset.copyValue, copyBtn);
+    }
+  });
+}
+
+function _trapModalFocus(modalEl, e) {
+  if (e.key !== "Tab") return;
+  const focusables = Array.from(
+    modalEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter((el) => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
 
 // Accessible Modal Keyboard & Backdrop Handlers
 function setupModalAccessibility() {
   document.addEventListener("keydown", (e) => {
+    const checkoutModal = document.getElementById("checkout_modal");
+    const isCheckoutOpen = checkoutModal && checkoutModal.classList.contains("active");
+
+    if (e.key === "Tab" && isCheckoutOpen) {
+      _trapModalFocus(checkoutModal, e);
+      return;
+    }
+
     if (e.key === "Escape") {
-      const checkoutModal = document.getElementById("checkout_modal");
-      if (checkoutModal && checkoutModal.classList.contains("active")) {
+      if (isCheckoutOpen) {
         closeModal();
       }
       const dossierModal = document.getElementById("dossier_modal");
@@ -199,6 +252,7 @@ function setupTelcoAutoDetect() {
 
   phoneInput.addEventListener("input", (e) => {
     clearCheckoutErrors();
+    _checkoutIdemKey = "";
     let val = e.target.value.replace(/\D/g, "");
     if (val.startsWith("233")) {
       val = "0" + val.substring(3);
@@ -261,26 +315,105 @@ function updateModalPrice() {
   const total = (qty * unitPrice).toFixed(2);
   const totalDisplay = document.getElementById("modal_total_price");
   if (totalDisplay) {
-    totalDisplay.innerText = `GHS ${total}`;
+    totalDisplay.innerText = `GH₵ ${total}`;
   }
 }
+
+let _appNoticeTimer = null;
+window.showAppNotice = function showAppNotice(message, tone = "error") {
+  let banner = document.getElementById("app_inline_notice");
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "app_inline_notice";
+    banner.setAttribute("role", "status");
+    banner.setAttribute("aria-live", "polite");
+    banner.style.cssText = [
+      "position:fixed",
+      "top:16px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:10050",
+      "max-width:min(92vw,520px)",
+      "width:max-content",
+      "padding:0.8rem 1.1rem",
+      "border-radius:12px",
+      "font-size:0.88rem",
+      "font-weight:600",
+      "line-height:1.45",
+      "box-shadow:0 12px 28px rgba(15,23,42,0.14)",
+      "display:flex",
+      "align-items:center",
+      "gap:10px"
+    ].join(";");
+    document.body.appendChild(banner);
+  }
+
+  if (tone === "success") {
+    banner.style.background = "#f0fdf4";
+    banner.style.border = "1px solid #86efac";
+    banner.style.color = "#14532d";
+  } else if (tone === "info") {
+    banner.style.background = "#f8fafc";
+    banner.style.border = "1px solid #cbd5e1";
+    banner.style.color = "#0f172a";
+  } else {
+    banner.style.background = "#fef2f2";
+    banner.style.border = "1px solid #fecaca";
+    banner.style.color = "#991b1b";
+  }
+
+  banner.replaceChildren();
+  const msgSpan = document.createElement("span");
+  msgSpan.textContent = message;
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Dismiss notice");
+  closeBtn.textContent = "×";
+  closeBtn.style.cssText = "background:transparent;border:none;color:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;padding:0 4px;line-height:1;";
+  closeBtn.onclick = () => { banner.style.display = "none"; };
+  banner.appendChild(msgSpan);
+  banner.appendChild(closeBtn);
+  banner.style.display = "flex";
+
+  if (_appNoticeTimer) clearTimeout(_appNoticeTimer);
+  _appNoticeTimer = setTimeout(() => {
+    if (banner) banner.style.display = "none";
+  }, 5500);
+};
 
 // Open Checkout Modal
 function openBuyModal(category, name, price, stock) {
   if (stock <= 0) {
-    alert(`Sorry! ${name} is currently out of stock. Please check back shortly.`);
+    window.showAppNotice(`Sorry! ${name} is currently out of stock. Please check back shortly.`, "error");
     return;
   }
+
+  clearCheckoutErrors();
+  hideCancelConfirm();
+  _checkoutIdemKey = _generateIdempotencyKey();
 
   document.getElementById("modal_category").value = category;
   document.getElementById("modal_product_title").innerText = name;
   
   const unitElem = document.getElementById("modal_unit_price");
   unitElem.dataset.price = price;
-  unitElem.innerText = `GHS ${parseFloat(price).toFixed(2)}`;
+  unitElem.innerText = `GH₵ ${parseFloat(price).toFixed(2)}`;
 
-  document.getElementById("order_quantity").value = "1";
+  const qtySelect = document.getElementById("order_quantity");
+  if (qtySelect) {
+    Array.from(qtySelect.options).forEach((opt) => {
+      const val = parseInt(opt.value, 10);
+      opt.disabled = val > stock;
+    });
+    qtySelect.value = "1";
+  }
   updateModalPrice();
+
+  const submitBtn = document.getElementById("btn_submit_order");
+  if (submitBtn) {
+    submitBtn.innerHTML = "Pay with Mobile Money &rarr;";
+    submitBtn.disabled = false;
+  }
 
   // Reset steps
   document.getElementById("checkout_step_details").style.display = "block";
@@ -289,7 +422,19 @@ function openBuyModal(category, name, price, stock) {
   document.getElementById("checkout_step_payment").style.display = "none";
   document.getElementById("checkout_step_success").style.display = "none";
 
-  document.getElementById("checkout_modal").classList.add("active");
+  const activeView = document.getElementById("redirect_active_view");
+  const doneView = document.getElementById("redirect_done_view");
+  if (activeView) activeView.style.display = "";
+  if (doneView) doneView.style.display = "none";
+
+  const modal = document.getElementById("checkout_modal");
+  modal.removeAttribute("inert");
+  modal.setAttribute("aria-hidden", "false");
+  modal.classList.add("active");
+  setTimeout(() => {
+    const phoneInput = document.getElementById("customer_phone");
+    if (phoneInput) phoneInput.focus();
+  }, 60);
 }
 
 let redirectTimer = null;
@@ -300,6 +445,7 @@ let activePortalName = "";
 
 let momoCountdownInterval = null;
 let paymentPollingInterval = null;
+let currentOrderToken = "";
 
 function stopPaymentPolling() {
   if (paymentPollingInterval) {
@@ -353,7 +499,10 @@ function startPaymentPolling(orderRef) {
     }
 
     try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`);
+      const statusHeaders = currentOrderToken ? { "X-Order-Token": currentOrderToken } : {};
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderRef)}/status`, {
+        headers: statusHeaders
+      });
       const data = await res.json();
 
       if (res.ok && data.success && data.payment_status === "PAID") {
@@ -420,7 +569,10 @@ async function manualCheckPaymentStatus() {
   );
 
   try {
-    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.order_reference)}/status`);
+    const statusHeaders = currentOrderToken ? { "X-Order-Token": currentOrderToken } : {};
+    const res = await fetch(`/api/orders/${encodeURIComponent(currentOrder.order_reference)}/status`, {
+      headers: statusHeaders
+    });
     const data = await res.json();
 
     if (res.ok && data.success && data.payment_status === "PAID") {
@@ -483,17 +635,28 @@ async function manualCheckPaymentStatus() {
   }
 }
 
-async function confirmCancelPayment() {
+function hideCancelConfirm() {
+  const box = document.getElementById("inline_cancel_confirm");
+  if (box) box.style.display = "none";
+}
+
+function confirmCancelPayment() {
   if (!currentOrder || !currentOrder.order_reference) {
-    cancelPaymentStep();
+    executeCancelPayment();
     return;
   }
+  const box = document.getElementById("inline_cancel_confirm");
+  if (box) {
+    box.style.display = "block";
+    const yesBtn = document.getElementById("btn_confirm_cancel_yes");
+    if (yesBtn) yesBtn.focus();
+  }
+}
 
-  const ok = confirm("Are you sure you want to cancel this payment? Your held result checker card will be released back to stock.");
-  if (!ok) return;
-
+async function executeCancelPayment() {
+  hideCancelConfirm();
   const btn = document.getElementById("btn_cancel_order");
-  if (btn) {
+  if (btn && currentOrder && currentOrder.order_reference) {
     btn.disabled = true;
     btn.innerHTML = `<span>Releasing Card Reservation...</span>`;
   }
@@ -504,24 +667,33 @@ async function confirmCancelPayment() {
     momoCountdownInterval = null;
   }
 
-  try {
-    const res = await fetch("/api/orders/cancel", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        order_reference: currentOrder.order_reference
-      })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      alert(data.message || "Failed to cancel order.");
+  if (currentOrder && currentOrder.order_reference) {
+    try {
+      const cancelHeaders = { "Content-Type": "application/json" };
+      if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
+      const res = await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: cancelHeaders,
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference,
+          order_access_token: currentOrderToken || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showCheckoutError(data.message || "Failed to cancel order.");
+      } else {
+        window.showAppNotice("Payment cancelled and held card released.", "info");
+      }
+    } catch (err) {
+      window.showAppNotice("Could not reach server to release card immediately. It will auto-release shortly.", "info");
     }
-  } catch (err) {
-    console.error("Cancel order error:", err);
   }
 
   // Return to details step
   currentOrder = null;
+  currentOrderToken = "";
+  _checkoutIdemKey = _generateIdempotencyKey();
   document.getElementById("checkout_step_payment").style.display = "none";
   document.getElementById("checkout_step_details").style.display = "block";
 
@@ -530,11 +702,45 @@ async function confirmCancelPayment() {
     submitBtn.innerHTML = "Pay with Mobile Money &rarr;";
     submitBtn.disabled = false;
   }
+  const checkBtn = document.getElementById("btn_check_payment_status");
+  if (checkBtn) checkBtn.disabled = false;
+  const cardBtn = document.getElementById("btn_open_card_checkout");
+  if (cardBtn) cardBtn.disabled = false;
   if (btn) {
     btn.disabled = false;
-    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><span>Cancel Payment &amp; Release Card</span>`;
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><span>Cancel Payment &amp; Release Card</span>`;
   }
 }
+
+let _paystackInlinePromise = null;
+window.ensurePaystackInlineLoaded = function ensurePaystackInlineLoaded() {
+  if (typeof window.PaystackPop !== "undefined") {
+    return Promise.resolve(true);
+  }
+  if (_paystackInlinePromise) {
+    return _paystackInlinePromise;
+  }
+  _paystackInlinePromise = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://js.paystack.co/v1/inline.js";
+    script.async = true;
+    const timer = setTimeout(() => {
+      _paystackInlinePromise = null;
+      resolve(false);
+    }, 8000);
+    script.onload = () => {
+      clearTimeout(timer);
+      resolve(typeof window.PaystackPop !== "undefined");
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      _paystackInlinePromise = null;
+      resolve(false);
+    };
+    document.head.appendChild(script);
+  });
+  return _paystackInlinePromise;
+};
 
 async function openPaystackCardCheckout() {
   if (!currentOrder || !currentOrder.order_reference) return;
@@ -542,16 +748,21 @@ async function openPaystackCardCheckout() {
   if (linkBtn) linkBtn.textContent = "Opening Card Checkout...";
 
   try {
-    const res = await fetch("/api/orders/paystack-checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        order_reference: currentOrder.order_reference
+    const [, res] = await Promise.all([
+      window.ensurePaystackInlineLoaded(),
+      fetch("/api/orders/paystack-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference
+        })
       })
-    });
+    ]);
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Could not open Paystack card checkout. Please approve on your phone instead.");
+      const msg = data.message || "Could not open Paystack card checkout. Please approve on your phone instead.";
+      updatePaymentStatusUI("failed", "Card Checkout Unavailable", msg, "Approve on phone or retry.");
+      window.showAppNotice(msg, "error");
       if (linkBtn) linkBtn.textContent = "Prefer to pay with Visa / Mastercard? Click here →";
       return;
     }
@@ -582,7 +793,9 @@ async function openPaystackCardCheckout() {
       window.location.href = data.authorization_url;
     }
   } catch (e) {
-    alert("Network error opening checkout: " + e.message);
+    const msg = "Network error opening checkout: " + e.message;
+    updatePaymentStatusUI("failed", "Connection Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
   } finally {
     if (linkBtn) linkBtn.textContent = "Prefer to pay with Visa / Mastercard? Click here →";
   }
@@ -593,14 +806,15 @@ function closeModal() {
   const isPaymentActive = paymentStep && paymentStep.style.display !== "none";
 
   if (isPaymentActive && currentOrder) {
-    const wantCancel = confirm("You have an active card reservation. Would you like to cancel it to release the voucher?");
-    if (wantCancel) {
-      confirmCancelPayment();
-      document.getElementById("checkout_modal").classList.remove("active");
-      return;
-    }
+    // Show inline confirmation instead of blocking window.confirm or stranding timers
+    confirmCancelPayment();
+    return;
   }
 
+  if (otpResendInterval) {
+    clearInterval(otpResendInterval);
+    otpResendInterval = null;
+  }
   if (redirectTimer) {
     clearInterval(redirectTimer);
     redirectTimer = null;
@@ -610,7 +824,13 @@ function closeModal() {
     momoCountdownInterval = null;
   }
   stopPaymentPolling();
-  document.getElementById("checkout_modal").classList.remove("active");
+  const modal = document.getElementById("checkout_modal");
+  modal.classList.remove("active");
+  modal.setAttribute("aria-hidden", "true");
+  modal.setAttribute("inert", "");
+  if (_lastModalTrigger && typeof _lastModalTrigger.focus === "function") {
+    _lastModalTrigger.focus();
+  }
 }
 
 function cancelPaymentStep() {
@@ -641,16 +861,23 @@ function startMomoHoldCountdown(durationSeconds = 600) {
     if (remaining <= 0) {
       clearInterval(momoCountdownInterval);
       momoCountdownInterval = null;
+      stopPaymentPolling();
       if (timerElem) {
         timerElem.textContent = "00:00 (Expired)";
-        timerElem.style.color = "var(--ghana-red)";
+        timerElem.style.color = "var(--accent-crimson)";
       }
-      const beaconText = document.getElementById("momo_beacon_text");
-      if (beaconText) {
-        beaconText.textContent = "Reservation window expired. Please go back to re-reserve.";
-      }
-      const payBtn = document.getElementById("btn_paystack_pay");
-      if (payBtn) payBtn.disabled = true;
+      updatePaymentStatusUI(
+        "failed",
+        "Reservation Window Expired",
+        "Your 10-minute hold ended. Cancel to return to checkout and pick your card again.",
+        "Hold expired."
+      );
+      const checkBtn = document.getElementById("btn_check_payment_status");
+      if (checkBtn) checkBtn.disabled = true;
+      const cardBtn = document.getElementById("btn_open_card_checkout");
+      if (cardBtn) cardBtn.disabled = true;
+      const simBtn = document.getElementById("btn_approve_payment");
+      if (simBtn) simBtn.style.display = "none";
     } else {
       updateDisplay();
     }
@@ -726,16 +953,13 @@ function getSmartLoaderHtml(size = "sm", archColor = "#FFFFFF", checkColor = "#F
   const sizeClass = size === "lg" ? "loader-lg" : (size === "md" ? "loader-md" : "loader-sm");
   return `
     <span class="smart-gateway-loader ${sizeClass}" style="margin-right: 8px;">
-      <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle class="loader-track" cx="50" cy="50" r="46" stroke="rgba(255, 255, 255, 0.2)" stroke-width="4"/>
-        <circle class="loader-orbital-arc" cx="50" cy="50" r="46" stroke="${archColor}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="70 220"/>
-        <g transform="translate(20, 20) scale(0.6)">
-          <rect width="100" height="100" rx="22" fill="#2C7469"/>
-          <polygon points="43,21 49,21 26,79 17,79" fill="#0D1D2C"/>
-          <polygon points="43,21 49,21 58,47 52,47" fill="#0D1D2C"/>
-          <polygon points="56,61 61,61 68,79 59,79" fill="#0D1D2C"/>
-          <path d="M30 53 L44 67 C45 68 47 68 48 67 L81 27 C82 25.5 81 24 79 24.5 L46 61 L32 49 C30.5 47.5 29 49 29.5 51 Z" fill="#0D1D2C"/>
-          <path d="M74 14 C74 17.5 76 19.5 79.5 19.5 C76 19.5 74 21.5 74 25 C74 21.5 72 19.5 68.5 19.5 C72 19.5 74 17.5 74 14 Z" fill="#FFFFFF"/>
+      <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="loader-track" cx="50" cy="50" r="45" stroke="rgba(255, 255, 255, 0.22)" stroke-width="4.5"/>
+        <circle class="loader-orbital-arc" cx="50" cy="50" r="45" stroke="${archColor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="72 212"/>
+        <g transform="translate(21, 21) scale(0.58)">
+          <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0B4F4A"/>
+          <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="${checkColor}"/>
+          <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
         </g>
       </svg>
     </span>
@@ -764,9 +988,12 @@ async function submitOrder() {
   window.SystemLoader.start();
 
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (!_checkoutIdemKey) _checkoutIdemKey = _generateIdempotencyKey();
+    headers["Idempotency-Key"] = _checkoutIdemKey;
     const res = await fetch("/api/orders/create", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         category,
         quantity,
@@ -786,6 +1013,7 @@ async function submitOrder() {
     }
 
     currentOrder = data.order;
+    currentOrderToken = data.order_access_token || "";
     if (data.requires_otp || (data.charge_substatus === "send_otp")) {
       showOtpPrompt(data);
     } else {
@@ -968,10 +1196,27 @@ async function resendOtpCode() {
   }
 }
 
-function cancelOtpStep() {
+async function cancelOtpStep() {
   if (otpResendInterval) {
     clearInterval(otpResendInterval);
     otpResendInterval = null;
+  }
+  if (currentOrder && currentOrder.order_reference) {
+    try {
+      const cancelHeaders = { "Content-Type": "application/json" };
+      if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
+      await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: cancelHeaders,
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference,
+          order_access_token: currentOrderToken || null
+        })
+      });
+    } catch (_) {}
+    currentOrder = null;
+    currentOrderToken = "";
+    _checkoutIdemKey = _generateIdempotencyKey();
   }
   const otpStep = document.getElementById("checkout_step_otp");
   if (otpStep) otpStep.style.display = "none";
@@ -1001,8 +1246,16 @@ function showPaymentPrompt(data) {
   const amountGhs = promptInfo.amount_ghs || data.order.total_amount;
 
   document.getElementById("momo_display_phone").innerText = phoneFormatted;
-  document.getElementById("momo_display_amount").innerText = `GHS ${parseFloat(amountGhs).toFixed(2)}`;
+  document.getElementById("momo_display_amount").innerText = `GH₵ ${parseFloat(amountGhs).toFixed(2)}`;
   document.getElementById("momo_display_order_ref").innerText = data.order.order_reference;
+
+  // Show sandbox simulation button ONLY in non-live mode (never in production)
+  const simBtn = document.getElementById("btn_approve_payment");
+  if (simBtn) {
+    simBtn.style.display = data.is_live === false ? "inline-flex" : "none";
+    simBtn.disabled = false;
+    simBtn.innerText = "Demo Mode: Simulate MoMo Approval";
+  }
 
   const initialDesc = (data.is_live && data.charge_status)
     ? `A payment prompt was sent to your phone (${phoneFormatted}). Enter your MoMo PIN to complete.`
@@ -1124,9 +1377,11 @@ async function verifyPaystackPayment(orderRef) {
     });
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Paystack payment verification failed.");
+      const msg = data.message || "Paystack payment verification failed.";
       document.getElementById("checkout_step_success").style.display = "none";
       document.getElementById("checkout_step_payment").style.display = "block";
+      updatePaymentStatusUI("failed", "Verification Failed", msg, "Please retry or check phone approval.");
+      window.showAppNotice(msg, "error");
       if (btn) {
         btn.innerText = "Pay via Paystack (MoMo & Cards)";
         btn.disabled = false;
@@ -1137,9 +1392,11 @@ async function verifyPaystackPayment(orderRef) {
     showSuccessVouchers(data);
     window.SystemLoader.done();
   } catch (err) {
-    alert("Payment verification error: " + err.message);
+    const msg = "Payment verification error: " + err.message;
     document.getElementById("checkout_step_success").style.display = "none";
     document.getElementById("checkout_step_payment").style.display = "block";
+    updatePaymentStatusUI("failed", "Verification Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
     if (btn) {
       btn.innerText = "Pay via Paystack (MoMo & Cards)";
       btn.disabled = false;
@@ -1174,9 +1431,11 @@ async function approveSimulatedPayment() {
 
     const data = await res.json();
     if (!res.ok || !data.success) {
-      alert(data.message || "Verification failed.");
+      const msg = data.message || "Verification failed.";
       document.getElementById("checkout_step_success").style.display = "none";
       document.getElementById("checkout_step_payment").style.display = "block";
+      updatePaymentStatusUI("failed", "Verification Failed", msg, "Please retry verification.");
+      window.showAppNotice(msg, "error");
       btn.innerText = "Verify Payment";
       btn.disabled = false;
       window.SystemLoader.done();
@@ -1186,9 +1445,11 @@ async function approveSimulatedPayment() {
     showSuccessVouchers(data);
     window.SystemLoader.done();
   } catch (err) {
-    alert("Verification error: " + err.message);
+    const msg = "Verification error: " + err.message;
     document.getElementById("checkout_step_success").style.display = "none";
     document.getElementById("checkout_step_payment").style.display = "block";
+    updatePaymentStatusUI("failed", "Verification Error", msg, "Check connection and retry.");
+    window.showAppNotice(msg, "error");
     btn.innerText = "Verify Payment";
     btn.disabled = false;
     window.SystemLoader.done();
@@ -1331,6 +1592,14 @@ function startAutoRedirect(seconds) {
   redirectSeconds = seconds || 6;
   isRedirectPaused = false;
 
+  // Restore countdown UI cleanly without destroying child DOM nodes
+  const activeView = document.getElementById("redirect_active_view");
+  const doneView = document.getElementById("redirect_done_view");
+  if (activeView) activeView.style.display = "";
+  if (doneView) doneView.style.display = "none";
+  const box = document.getElementById("redirect_countdown_box");
+  if (box) box.style.display = "block";
+
   const countdownNum = document.getElementById("redirect_countdown_num");
   const progressBar = document.getElementById("redirect_progress_bar");
   const pauseBtn = document.getElementById("btn_cancel_redirect");
@@ -1339,7 +1608,7 @@ function startAutoRedirect(seconds) {
   if (progressBar) {
     progressBar.style.transition = "width 1s linear";
     progressBar.style.width = "100%";
-    progressBar.style.background = "linear-gradient(90deg, var(--ghana-gold), var(--ghana-green))";
+    progressBar.style.background = "linear-gradient(90deg, var(--brand-emerald), var(--brand-emerald-light))";
   }
   if (pauseBtn) {
     pauseBtn.innerText = "Pause Redirect";
@@ -1364,31 +1633,25 @@ function startAutoRedirect(seconds) {
       if (countdownNum) countdownNum.innerText = "0";
       if (progressBar) {
         progressBar.style.width = "100%";
-        progressBar.style.background = "var(--ghana-green)";
+        progressBar.style.background = "var(--brand-emerald)";
       }
 
-      const box = document.getElementById("redirect_countdown_box");
-      if (box) {
-        box.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <span style="color: var(--ghana-green); font-weight: 800;">✓ Redirecting to ${activePortalName}...</span>
-              <div style="font-size: 0.775rem; color: var(--text-muted); margin-top: 2px;">
-                If the portal did not open automatically, <a href="${activePortalUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--ghana-gold); text-decoration: underline; font-weight: 700;">click here to open directly ↗</a>
-              </div>
-            </div>
-            <a href="${activePortalUrl}" target="_blank" rel="noopener noreferrer" class="btn-go-now" style="font-size: 0.85rem; padding: 6px 14px;">
-              Open Portal ↗
-            </a>
-          </div>
-        `;
+      if (activeView) activeView.style.display = "none";
+      if (doneView) {
+        doneView.style.display = "flex";
+        const pn = document.getElementById("redirect_done_portal_name");
+        const dl = document.getElementById("redirect_done_link");
+        const db = document.getElementById("redirect_done_btn");
+        if (pn) pn.textContent = activePortalName;
+        if (dl) dl.href = activePortalUrl;
+        if (db) db.href = activePortalUrl;
       }
 
-      // Automatically launch the official portal in a new tab
+      // Automatically launch the official portal in a new tab safely
       try {
-        window.open(activePortalUrl, "_blank");
+        window.open(activePortalUrl, "_blank", "noopener,noreferrer");
       } catch (e) {
-        console.warn("Popup blocked or not allowed, fallback link ready in UI.", e);
+        // Fallback link already visible in UI
       }
     }
   }, 1000);
@@ -1411,21 +1674,25 @@ function toggleAutoRedirect() {
   }
 }
 
-// Copy to Clipboard Utility
+// Copy to Clipboard Utility (zero window.prompt fallback; preserves hover CSS)
 function copyText(text, btnElement) {
-  navigator.clipboard.writeText(text).then(() => {
-    const originalText = btnElement.innerText;
-    btnElement.innerText = "✓ Copied!";
-    btnElement.style.background = "var(--ghana-green)";
-    btnElement.style.color = "#fff";
-    setTimeout(() => {
-      btnElement.innerText = originalText;
-      btnElement.style.background = "rgba(245, 158, 11, 0.15)";
-      btnElement.style.color = "var(--ghana-gold)";
-    }, 2000);
-  }).catch(err => {
-    prompt("Copy voucher credential:", text);
-  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = btnElement.innerText;
+      btnElement.innerText = "✓ Copied!";
+      btnElement.style.background = "var(--brand-emerald)";
+      btnElement.style.color = "#fff";
+      setTimeout(() => {
+        btnElement.innerText = originalText;
+        btnElement.style.background = "";
+        btnElement.style.color = "";
+      }, 2000);
+    }).catch(() => {
+      window.showAppNotice("Could not copy automatically. Please select and copy the code manually.", "info");
+    });
+  } else {
+    window.showAppNotice("Copy manually: " + text, "info");
+  }
 }
 
 // Live Social Proof Notification Engine (Zero PII - Verified Events)
@@ -1568,8 +1835,14 @@ function initScrollEngine() {
  */
 function filterCheckerCards(category, btn) {
   const buttons = document.querySelectorAll(".quick-filter-bar .filter-pill");
-  buttons.forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
+  buttons.forEach(b => {
+    b.classList.remove("active");
+    b.setAttribute("aria-pressed", "false");
+  });
+  if (btn) {
+    btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
+  }
 
   const cards = document.querySelectorAll(".products-grid .product-card");
   cards.forEach(card => {

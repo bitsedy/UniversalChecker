@@ -19,10 +19,24 @@ from ..database import get_setting, get_db_connection
 logger = logging.getLogger("checker.payment")
 
 GHANA_TELCO_PREFIXES = {
-    "MTN": ["024", "054", "055", "059", "053"],
+    "MTN": ["024", "025", "054", "055", "059", "053"],
     "TELECEL": ["020", "050"],
-    "AT": ["027", "057", "026"]
+    "AT": ["027", "057", "026", "056"]
 }
+
+def _safe_paystack_error_message(err_body: str, fallback: str = "Payment gateway returned an error. Please try again.") -> str:
+    """Extracts a concise, safe error message from upstream Paystack responses without exposing raw payloads."""
+    if not err_body:
+        return fallback
+    try:
+        parsed = json.loads(err_body)
+        if isinstance(parsed, dict) and isinstance(parsed.get("message"), str):
+            msg = parsed["message"].strip()
+            if msg and len(msg) <= 160 and "<" not in msg and "Traceback" not in msg:
+                return msg
+    except Exception:
+        pass
+    return fallback
 
 def detect_ghana_telco(phone: str) -> str:
     """Detects network provider from Ghanaian phone number."""
@@ -185,12 +199,12 @@ class PaystackProvider:
                 res_data = json.loads(response.read().decode("utf-8"))
                 return res_data
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8")
+            err_body = e.read().decode("utf-8", errors="replace")
             logger.warning(f"Paystack HTTP error: {err_body}")
-            return {"status": False, "message": f"Paystack error: {err_body}"}
+            return {"status": False, "message": _safe_paystack_error_message(err_body, "Payment initialization failed. Please try again.")}
         except Exception as e:
             logger.exception("Failed to contact Paystack API")
-            return {"status": False, "message": str(e)}
+            return {"status": False, "message": "Unable to reach payment gateway. Please try again."}
 
     @classmethod
     def charge_mobile_money(
@@ -259,12 +273,12 @@ class PaystackProvider:
             with urllib.request.urlopen(req, timeout=15) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8")
+            err_body = e.read().decode("utf-8", errors="replace")
             logger.warning(f"Paystack charge HTTP error: {err_body}")
-            return {"status": False, "message": f"Paystack error: {err_body}"}
+            return {"status": False, "message": _safe_paystack_error_message(err_body, "Mobile Money prompt failed. Please try again.")}
         except Exception as e:
             logger.exception("Failed to contact Paystack Charge API")
-            return {"status": False, "message": str(e)}
+            return {"status": False, "message": "Unable to reach Mobile Money gateway. Please try again."}
 
     @classmethod
     def submit_otp(cls, reference: str, otp: str) -> Dict[str, Any]:
@@ -291,16 +305,12 @@ class PaystackProvider:
             with urllib.request.urlopen(req, timeout=15) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8")
+            err_body = e.read().decode("utf-8", errors="replace")
             logger.warning(f"Paystack submit_otp HTTP error: {err_body}")
-            try:
-                parsed = json.loads(err_body)
-                return parsed
-            except Exception:
-                return {"status": False, "message": f"Paystack error: {err_body}"}
+            return {"status": False, "message": _safe_paystack_error_message(err_body, "Verification code rejected. Please check and try again.")}
         except Exception as e:
             logger.exception("Failed to contact Paystack submit_otp API")
-            return {"status": False, "message": str(e)}
+            return {"status": False, "message": "Unable to verify OTP right now. Please try again."}
 
     @classmethod
     def resend_otp(cls, reference: str) -> Dict[str, Any]:
@@ -325,16 +335,12 @@ class PaystackProvider:
             with urllib.request.urlopen(req, timeout=15) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8")
+            err_body = e.read().decode("utf-8", errors="replace")
             logger.warning(f"Paystack resend_otp HTTP error: {err_body}")
-            try:
-                parsed = json.loads(err_body)
-                return parsed
-            except Exception:
-                return {"status": False, "message": f"Paystack error: {err_body}"}
+            return {"status": False, "message": _safe_paystack_error_message(err_body, "Unable to resend verification code. Please try again.")}
         except Exception as e:
             logger.exception("Failed to contact Paystack resend_otp API")
-            return {"status": False, "message": str(e)}
+            return {"status": False, "message": "Unable to reach SMS verification service. Please try again."}
 
 
     @classmethod
@@ -354,12 +360,12 @@ class PaystackProvider:
             with urllib.request.urlopen(req, timeout=15) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8")
+            err_body = e.read().decode("utf-8", errors="replace")
             logger.warning(f"Paystack verification error for {reference}: {err_body}")
-            return {"status": False, "message": f"Paystack error: {err_body}"}
+            return {"status": False, "message": _safe_paystack_error_message(err_body, "Payment verification failed. Please retry shortly.")}
         except Exception as e:
             logger.error(f"Paystack verification error for {reference}: {e}")
-            return {"status": False, "message": str(e)}
+            return {"status": False, "message": "Unable to verify payment right now. Please retry shortly."}
 
 class GhanaMoMoSimulator:
     """
@@ -416,7 +422,7 @@ def record_transaction(order_ref: str, provider: str, provider_ref: str, amount:
     try:
         conn.execute(
             """
-            INSERT OR REPLACE INTO transactions (order_reference, provider, provider_reference, amount, status, payload)
+            INSERT OR IGNORE INTO transactions (order_reference, provider, provider_reference, amount, status, payload)
             VALUES (?, ?, ?, ?, ?, ?)
             """,
             (order_ref, provider, provider_ref, amount, status, json.dumps(payload))

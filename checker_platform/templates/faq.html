@@ -1,8 +1,50 @@
 {% extends "base.html" %}
 
-{% block title %}Frequently Asked Questions & Customer Feedback | CheckerPay Ghana{% endblock %}
+{% block title %}Frequently Asked Questions &amp; Customer Feedback | CheckerPay Ghana{% endblock %}
+{% block meta_description %}Get fast answers on WAEC and CSSPS card delivery, Mobile Money USSD approvals, lost PIN recovery, and share your CheckerPay Ghana customer review.{% endblock %}
+{% block canonical_url %}{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/faq{% endblock %}
+{% block og_url %}{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/faq{% endblock %}
 
 {% block extra_head %}
+<style>
+.star-btn {
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #64748b;
+  transition: color 0.15s ease, transform 0.15s ease;
+  user-select: none;
+}
+.star-btn.active, .star-btn:hover {
+  color: #b45309;
+  transform: scale(1.08);
+}
+details.faq-item summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+details.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+details.faq-item .faq-plus {
+  display: inline-block;
+  transition: transform 0.18s ease;
+  color: var(--brand-emerald);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-left: 12px;
+}
+details.faq-item[open] .faq-plus {
+  transform: rotate(45deg);
+}
+</style>
 <!-- FAQ Structured Data (Schema.org) for Google Expandable Search Answers & AI Search Engines -->
 <script type="application/ld+json">
 {
@@ -76,7 +118,7 @@
     <details class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer;">
       <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
         <span>Are CheckerPay vouchers authentic and accepted on official portals?</span>
-        <span style="color: var(--brand-emerald); font-size: 1.2rem;">+</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
       </summary>
       <p style="color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-bottom: 0;">
         Yes. Every voucher is officially issued and guaranteed authentic for checking official Ghanaian exam results.
@@ -87,7 +129,7 @@
     <details class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer;">
       <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
         <span>Which payment methods are supported?</span>
-        <span style="color: var(--brand-emerald); font-size: 1.2rem;">+</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
       </summary>
       <p style="color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-bottom: 0;">
         We accept MTN MoMo, Telecel Cash, AT Money, and Visa debit cards.
@@ -98,10 +140,10 @@
     <details class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer;">
       <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
         <span>How much does each result checker cost?</span>
-        <span style="color: var(--brand-emerald); font-size: 1.2rem;">+</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
       </summary>
       <p style="color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-bottom: 0;">
-        Every result checker is strictly GH₵ 22.00 across all exam categories.
+        Current prices: WASSCE is <strong style="font-family: var(--font-mono);">GH₵ {{ prices.WASSCE if prices is defined and prices.WASSCE else '22.00' }}</strong>, BECE is <strong style="font-family: var(--font-mono);">GH₵ {{ prices.BECE if prices is defined and prices.BECE else '18.00' }}</strong>, and CSSPS Placement is <strong style="font-family: var(--font-mono);">GH₵ {{ prices.CSSPS if prices is defined and prices.CSSPS else '15.00' }}</strong>.
       </p>
     </details>
 
@@ -109,10 +151,10 @@
     <details class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer;">
       <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
         <span>How fast do I receive my PIN?</span>
-        <span style="color: var(--brand-emerald); font-size: 1.2rem;">+</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
       </summary>
       <p style="color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-bottom: 0;">
-        Your Serial Number and PIN display on your screen in under three seconds.
+        Your Serial Number and PIN display on your screen right after your payment is confirmed.
       </p>
     </details>
 
@@ -120,7 +162,7 @@
     <details class="faq-item" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; cursor: pointer;">
       <summary style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); list-style: none; display: flex; justify-content: space-between; align-items: center;">
         <span>Where is my voucher delivered?</span>
-        <span style="color: var(--brand-emerald); font-size: 1.2rem;">+</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
       </summary>
       <p style="color: var(--text-muted); font-size: 0.925rem; line-height: 1.5; margin-top: 0.75rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem; margin-bottom: 0;">
         Your voucher appears on your screen and is delivered to your phone by SMS.
@@ -142,20 +184,20 @@
     <form id="feedback_form" onsubmit="submitCustomerFeedback(event)" style="max-width: 640px; margin: 0 auto;">
       
       <!-- Star Rating Selection -->
-      <div style="text-align: center; margin-bottom: 1.75rem;">
-        <label style="display: block; font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.5rem;">
+      <fieldset style="border: none; padding: 0; margin: 0 0 1.75rem 0; text-align: center;">
+        <legend style="display: block; width: 100%; font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.5rem; text-align: center;">
           Overall Rating <span style="color: var(--ghana-red);">*</span>
-        </label>
-        <div id="star_container" style="display: inline-flex; gap: 8px; font-size: 2rem; cursor: pointer;" aria-label="Rating selection">
-          <span class="star-btn" data-star="1" onclick="setFeedbackRating(1)" title="1 Star: Poor">★</span>
-          <span class="star-btn" data-star="2" onclick="setFeedbackRating(2)" title="2 Stars: Fair">★</span>
-          <span class="star-btn" data-star="3" onclick="setFeedbackRating(3)" title="3 Stars: Good">★</span>
-          <span class="star-btn" data-star="4" onclick="setFeedbackRating(4)" title="4 Stars: Very Good">★</span>
-          <span class="star-btn active" data-star="5" onclick="setFeedbackRating(5)" title="5 Stars: Excellent">★</span>
+        </legend>
+        <div id="star_container" role="group" style="display: inline-flex; gap: 8px; font-size: 2rem; cursor: pointer;" aria-label="Rating selection">
+          <button type="button" class="star-btn active" data-star="1" aria-pressed="true" onclick="setFeedbackRating(1)" aria-label="1 Star: Poor" title="1 Star: Poor">★</button>
+          <button type="button" class="star-btn active" data-star="2" aria-pressed="true" onclick="setFeedbackRating(2)" aria-label="2 Stars: Fair" title="2 Stars: Fair">★</button>
+          <button type="button" class="star-btn active" data-star="3" aria-pressed="true" onclick="setFeedbackRating(3)" aria-label="3 Stars: Good" title="3 Stars: Good">★</button>
+          <button type="button" class="star-btn active" data-star="4" aria-pressed="true" onclick="setFeedbackRating(4)" aria-label="4 Stars: Very Good" title="4 Stars: Very Good">★</button>
+          <button type="button" class="star-btn active" data-star="5" aria-pressed="true" onclick="setFeedbackRating(5)" aria-label="5 Stars: Excellent" title="5 Stars: Excellent">★</button>
         </div>
         <input type="hidden" id="feedback_rating" name="rating" value="5">
         <div id="rating_label" style="font-size: 0.85rem; font-weight: 700; color: var(--ghana-green); margin-top: 0.35rem;">5 Stars: Excellent</div>
-      </div>
+      </fieldset>
 
       <!-- Feedback Category -->
       <div style="margin-bottom: 1.25rem;">
@@ -203,7 +245,7 @@
       </div>
 
       <!-- Status Alert Box -->
-      <div id="feedback_alert" style="display: none; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 600;"></div>
+      <div id="feedback_alert" role="alert" aria-live="polite" style="display: none; padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 600;"></div>
 
       <!-- Submit Button -->
       <button type="submit" id="feedback_submit_btn" style="width: 100%; padding: 0.85rem; background: var(--ghana-green); color: #ffffff; border: none; border-radius: var(--radius-md); font-weight: 800; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s ease;">
@@ -213,22 +255,9 @@
   </div>
 
 </div>
+{% endblock %}
 
-<style>
-.star-btn {
-  color: #cbd5e1;
-  transition: color 0.15s ease, transform 0.15s ease;
-  user-select: none;
-}
-.star-btn.active, .star-btn:hover {
-  color: var(--ghana-gold);
-  transform: scale(1.1);
-}
-details summary::-webkit-details-marker {
-  display: none;
-}
-</style>
-
+{% block extra_scripts %}
 <script>
 let currentSelectedRating = 5;
 
@@ -246,16 +275,14 @@ function setFeedbackRating(stars) {
   };
   
   starEls.forEach((el, index) => {
-    if (index < stars) {
-      el.classList.add('active');
-    } else {
-      el.classList.remove('active');
-    }
+    const active = index < stars;
+    el.classList.toggle('active', active);
+    el.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 
   const labelEl = document.getElementById('rating_label');
   labelEl.textContent = labels[stars] || `${stars} Stars`;
-  labelEl.style.color = stars >= 4 ? 'var(--ghana-green)' : (stars >= 3 ? 'var(--ghana-gold)' : 'var(--ghana-red)');
+  labelEl.style.color = stars >= 4 ? 'var(--brand-emerald)' : (stars >= 3 ? '#92400e' : 'var(--accent-crimson)');
 }
 
 async function submitCustomerFeedback(e) {
@@ -273,29 +300,20 @@ async function submitCustomerFeedback(e) {
   if (message.length < 5) {
     alertBox.style.display = 'block';
     alertBox.style.background = '#fef2f2';
-    alertBox.style.border = '1px solid #fee2e2';
-    alertBox.style.color = 'var(--ghana-red)';
+    alertBox.style.border = '1px solid #fecaca';
+    alertBox.style.color = 'var(--accent-crimson)';
     alertBox.textContent = 'Please provide a message with at least 5 characters.';
     return;
   }
 
   btn.disabled = true;
   btn.innerHTML = '<span>Submitting Review...</span>';
-  if (window.SystemLoader) window.SystemLoader.start();
 
   alertBox.style.display = 'block';
   alertBox.style.background = '#ffffff';
   alertBox.style.border = '1px solid var(--border-subtle)';
   alertBox.style.color = 'var(--text-main)';
-  alertBox.innerHTML = `
-    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0;">
-      <span class="skeleton skeleton-circle" style="width: 24px; height: 24px;"></span>
-      <div style="flex: 1;">
-        <div class="skeleton skeleton-line skeleton-w-50" style="height: 12px; margin-bottom: 6px;"></div>
-        <div class="skeleton skeleton-line skeleton-w-75" style="height: 10px; margin: 0;"></div>
-      </div>
-    </div>
-  `;
+  alertBox.textContent = 'Saving your feedback...';
 
   try {
     const res = await fetch('/api/feedback', {
@@ -317,30 +335,28 @@ async function submitCustomerFeedback(e) {
     if (res.ok && data.success) {
       alertBox.style.background = '#f0fdf4';
       alertBox.style.border = '1px solid #bbf7d0';
-      alertBox.style.color = 'var(--ghana-green)';
+      alertBox.style.color = '#14532d';
       alertBox.textContent = data.message || 'Thank you! Your feedback has been recorded.';
       document.getElementById('feedback_form').reset();
       setFeedbackRating(5);
     } else {
       alertBox.style.background = '#fef2f2';
-      alertBox.style.border = '1px solid #fee2e2';
-      alertBox.style.color = 'var(--ghana-red)';
+      alertBox.style.border = '1px solid #fecaca';
+      alertBox.style.color = 'var(--accent-crimson)';
       alertBox.textContent = data.message || 'Failed to submit feedback. Please try again.';
     }
   } catch (err) {
     alertBox.style.display = 'block';
     alertBox.style.background = '#fef2f2';
-    alertBox.style.border = '1px solid #fee2e2';
-    alertBox.style.color = 'var(--ghana-red)';
+    alertBox.style.border = '1px solid #fecaca';
+    alertBox.style.color = 'var(--accent-crimson)';
     alertBox.textContent = 'Network connection error. Please check your internet connection.';
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<span>Submit Review &rarr;</span>';
-    if (window.SystemLoader) window.SystemLoader.done();
   }
 }
 
-// Auto-scroll to feedback if requested
 const shouldScrollToFeedback = {{ 'true' if scroll_to_feedback else 'false' }};
 document.addEventListener('DOMContentLoaded', () => {
   if (shouldScrollToFeedback) {

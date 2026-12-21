@@ -30,11 +30,11 @@ class TestCustomerPagesAndFeedback(unittest.TestCase):
     def test_about_page_rendering_and_statutory_pillars(self):
         response = self.client.get("/about")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Democratizing Access to Ghanaian Educational Milestones", response.text)
+        self.assertIn("Simple, Fast Result Checkers", response.text)
         self.assertIn("Act 843", response.text)
         self.assertIn("Act 772", response.text)
         self.assertIn("Concurrency-Safe Inventory", response.text)
-        self.assertIn("Sub-Millisecond Mobile Money Processing", response.text)
+        self.assertIn("Fast Mobile Money Payments", response.text)
 
     def test_faq_page_rendering_and_categories(self):
         response = self.client.get("/faq")
@@ -219,6 +219,45 @@ class TestCustomerPagesAndFeedback(unittest.TestCase):
         self.assertIn("The 10 vs 12-Digit Index Rule: Why does the CSSPS Placement portal require 12 digits?", res.text)
         self.assertIn("Does Commission for TVET (CTVET) sell online result checker vouchers?", res.text)
         self.assertIn("101010101026", res.text)
+        self.assertIn("eresults.waecgh.org", res.text)
+
+    def test_lookup_ref_param_and_phone_masks_order_reference(self):
+        """Verifies /lookup?ref= works for Paystack callbacks and phone queries mask ORD- references (blocks 2-click IDOR)."""
+        from checker_platform.database import reserve_vouchers, create_order, complete_voucher_sale
+        bulk_insert_vouchers("WASSCE", [{"serial_number": "LKP_WSC_99", "pin": "445566778899"}])
+        ref = "ORD-LOOKUPTEST-9901"
+        phone = "0248887766"
+        reserve_vouchers("WASSCE", 1, ref)
+        create_order(ref, "WASSCE", 1, 22.00, phone, None, "MOMO_MTN")
+        sold = complete_voucher_sale(ref)
+        self.assertEqual(len(sold), 1)
+        sold_pin = sold[0]["pin"]
+
+        # 1. Phone search masks BOTH PIN and full order_reference
+        res_phone = self.client.get(f"/lookup?q={phone}")
+        self.assertEqual(res_phone.status_code, 200)
+        self.assertNotIn(sold_pin, res_phone.text)
+        self.assertNotIn(ref, res_phone.text)
+        self.assertIn("ORD-••••-9901", res_phone.text)
+
+        # 2. ?ref= parameter (Paystack redirect callback) retrieves full PIN
+        res_ref = self.client.get(f"/lookup?ref={ref}")
+        self.assertEqual(res_ref.status_code, 200)
+        self.assertIn(sold_pin, res_ref.text)
+
+    def test_404_has_single_noindex_and_proper_title(self):
+        res = self.client.get("/this-page-does-not-exist", headers={"Accept": "text/html"})
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(res.text.count('name="robots"'), 1)
+        self.assertIn("noindex, follow", res.text)
+        self.assertIn("<title>404 Page Not Found | CheckerPay Ghana</title>", res.text)
+
+    def test_faq_renders_dynamic_catalog_prices(self):
+        update_setting("price_BECE", "19.50")
+        res = self.client.get("/faq")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("19.50", res.text)
+        update_setting("price_BECE", "18.00")
 
 if __name__ == "__main__":
     unittest.main()

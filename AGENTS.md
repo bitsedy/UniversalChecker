@@ -52,9 +52,9 @@ file only summarizes.
      so students, parents, and cafe attendants easily understand everything.
 
 ## Project Architecture & Execution Rules
-- **Commands**: Build (`npm run build`), Test (`npm test`), Typecheck (`npx tsc --noEmit`).
+- **Commands**: Syntax/Compile (`python -m compileall -q checker_platform`), Test (`python -m pytest`).
 - **Search Discipline**: Never read entire files to find a function. Use `grep` or symbol search first, then read specific line ranges.
-- **Verification Gate**: Never mark a task complete without running the typechecker and affected unit tests via `run_command`.
+- **Verification Gate**: Never mark a task complete without running syntax compilation and affected unit tests via `run_command`.
 - **Edge-Case Audit**: Before writing implementation code, list 3 failure states (null inputs, network timeouts, race conditions) and handle them explicitly.
 
 ## Reference

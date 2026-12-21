@@ -6,11 +6,19 @@ Compliant with Ghana Data Protection Act, 2012 (Act 843):
 - Grounded in official GES CSSPS guidelines and GTEC / University admissions cut-offs.
 """
 
+import hashlib
+import json
 from typing import Dict, List, Any, Optional, Tuple
 
-from ..database import get_admission_benchmarks, append_audit_block, log_advisory_telemetry
+from ..database import get_admission_benchmarks
 from .scraper import AdmissionScraperEngine
 from .security import EphemeralMemoryVault
+
+
+def _compute_ephemeral_attestation(payload_data: Dict[str, Any]) -> str:
+    """Computes a deterministic SHA-256 Act 843 zero-persistence attestation hash strictly in RAM."""
+    serialized = json.dumps(payload_data, sort_keys=True, default=str).encode("utf-8")
+    return hashlib.sha256(serialized).hexdigest()
 
 # ============================================================================
 # COMMERCIAL ADVISORY TIERS (DECOY EFFECT ARCHITECTURE)
@@ -18,62 +26,62 @@ from .security import EphemeralMemoryVault
 ADVISORY_UPGRADE_TIERS = {
     "TIER_BASIC": {
         "code": "TIER_BASIC",
-        "name": "Basic School Matcher",
-        "tagline": "Entry-level school discovery",
+        "name": "Standard School Match",
+        "tagline": "Full list of matching schools and cut-off points",
         "price_ghs": 6.00,
         "is_decoy": False,
         "is_hero": False,
-        "badge": "Standard Discovery",
+        "badge": "Basic",
         "features": [
             "Full list of all 10 matched institutions",
             "Category classifications (Cat A, B, C, D, E)",
-            "Basic official cut-off score thresholds",
+            "Official cut-off score thresholds",
             "Standard eligibility assessment"
         ],
         "missing_features": [
-            "No admission probability percentages",
-            "No CSSPS 6-School Selection Strategy Matrix",
-            "No downloadable/printable official PDF Dossier",
-            "No Two-Sitting GTEC remedial calculator"
+            "No admission chance percentages",
+            "No CSSPS 6-school selection plan",
+            "No printable PDF summary report",
+            "No two-sitting resit calculator"
         ]
     },
     "TIER_DECOY": {
         "code": "TIER_DECOY",
-        "name": "Competitive Analysis",
-        "tagline": "Calculated probabilities without strategic sequencing",
+        "name": "Detailed Admission Chances",
+        "tagline": "Admission percentages and subject requirement checks",
         "price_ghs": 12.00,
         "is_decoy": True,
         "is_hero": False,
-        "badge": "Mid-Tier Analysis",
+        "badge": "Standard",
         "features": [
             "Full list of all 10 matched institutions",
-            "Exact quantitative admission probability % (10% - 98%)",
+            "Admission probability percentages (10% - 98%)",
             "Departmental cut-offs & prerequisite checking",
-            "Subject bottleneck reality alerts"
+            "Subject bottleneck alerts"
         ],
         "missing_features": [
-            "NO CSSPS 6-School Selection Strategy Matrix",
-            "NO Official Printable PDF Assessment Dossier",
-            "NO Remedial Grade Upgrade Simulator",
-            "NO WhatsApp Executive Brief for parents"
+            "No CSSPS 6-school selection plan",
+            "No printable PDF summary report",
+            "No remedial grade upgrade plan",
+            "No WhatsApp summary for parents"
         ]
     },
     "TIER_HERO": {
         "code": "TIER_HERO",
-        "name": "Master Placement Dossier",
-        "tagline": "Complete, foolproof placement intelligence",
+        "name": "Full Placement Report",
+        "tagline": "Complete school list, probabilities, and printable plan",
         "price_ghs": 15.00,
         "is_decoy": False,
         "is_hero": True,
-        "badge": "MOST POPULAR — BEST VALUE (89% of Parents Choose This)",
+        "badge": "Complete",
         "features": [
-            "Everything in Basic & Competitive tiers",
-            "⭐️ Full 10-School Institutional Rationale & Probabilities",
-            "⭐️ Official CSSPS 6-Choice Selection Matrix (Cat A/B/C/D combinations to guarantee placement)",
-            "⭐️ Downloadable & Printable Official PDF Assessment Slip",
-            "⭐️ GTEC Two-Sitting Remedial Simulator & upgrade pathways",
-            "⭐️ Instant WhatsApp & SMS Dossier Copy for family/guardians",
-            "⭐️ Act 843 Verifiable Audit Attestation certificate"
+            "Everything in Standard & Detailed plans",
+            "All 10 school options with clear reasons and chances",
+            "CSSPS 6-choice selection matrix (balanced Cat A/B/C/D list)",
+            "Printable PDF summary report",
+            "Two-sitting NOV/DEC resit upgrade pathways",
+            "Instant WhatsApp summary for family or guardians",
+            "Act 843 privacy verification hash"
         ],
         "missing_features": []
     }
@@ -693,18 +701,14 @@ def evaluate_bece_results(
         }
     ]
 
-    audit_hash = append_audit_block(
-        action="ACT_843_BECE_EVALUATION",
-        actor="EPHEMERAL_ADVISORY_ENGINE",
-        payload_data={
-            "exam_type": "BECE",
-            "aggregate": total_aggregate,
-            "programme": preferred_programme,
-            "verdict_type": final_verdict["verdict_type"],
-            "zero_persistence_verified": True
-        }
-    )
-    log_advisory_telemetry("BECE", total_aggregate, preferred_programme, 0)
+    audit_hash = _compute_ephemeral_attestation({
+        "action": "ACT_843_BECE_EVALUATION",
+        "exam_type": "BECE",
+        "aggregate": total_aggregate,
+        "programme": preferred_programme or "",
+        "verdict_type": final_verdict["verdict_type"],
+        "zero_persistence_verified": True
+    })
 
     top_schools_whatsapp = "\n".join([
         f"  • *{s['school_name']}* ({s['category'].split(' ')[0]} {s['category'].split(' ')[1]}): *{s['probability_percent']}% Chance* [{s['tier_label']}]"
@@ -1800,21 +1804,17 @@ def evaluate_wassce_results(
         all_grades=all_entered_grades
     )
 
-    audit_hash = append_audit_block(
-        action="ACT_843_WASSCE_EVALUATION",
-        actor="EPHEMERAL_ADVISORY_ENGINE",
-        payload_data={
-            "exam_type": "WASSCE",
-            "aggregate": total_aggregate,
-            "status": eligibility_status,
-            "interest": interest_area,
-            "verdict_type": final_verdict["verdict_type"],
-            "scholarships_matched": len(matched_scholarships),
-            "suggested_institutions_count": len(suggested_institutions),
-            "zero_persistence_verified": True
-        }
-    )
-    log_advisory_telemetry("WASSCE", total_aggregate, interest_area, len(matched_scholarships))
+    audit_hash = _compute_ephemeral_attestation({
+        "action": "ACT_843_WASSCE_EVALUATION",
+        "exam_type": "WASSCE",
+        "aggregate": total_aggregate,
+        "status": eligibility_status,
+        "interest": interest_area or "",
+        "verdict_type": final_verdict["verdict_type"],
+        "scholarships_matched": len(matched_scholarships),
+        "suggested_institutions_count": len(suggested_institutions),
+        "zero_persistence_verified": True
+    })
 
     is_unlocked = tier.upper() in ["HERO", "PAID", "BASIC", "DECOY", "TIER_HERO", "TIER_BASIC", "TIER_DECOY"]
 

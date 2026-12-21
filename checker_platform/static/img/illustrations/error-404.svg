@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100" width="140" height="100" fill="none" role="img" aria-label="Page not found illustration">
+  <title>404 Page Not Found Illustration</title>
+  <!-- Notched voucher silhouette outlined -->
+  <path d="M36,12 H90 L114,36 V78 A10,10 0 0 1 104,88 H36 A10,10 0 0 1 26,78 V22 A10,10 0 0 1 36,12 Z" fill="#F8FAFC" stroke="#0F766E" stroke-width="2"/>
+  <path d="M98,12 H108 A6,6 0 0 1 114,18 V28 Z" fill="#F59E0B"/>
+  <text x="70" y="61" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="28" letter-spacing="-0.04em" fill="#0A0F1D">404</text>
+  <line x1="48" y1="72" x2="92" y2="72" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+</svg>

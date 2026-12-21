@@ -129,3 +129,135 @@ class TestSecurityAuditHardening(unittest.TestCase):
         intact, count, msg = verify_audit_chain_integrity()
         self.assertTrue(intact)
         self.assertGreater(count, 0)
+
+    def test_xff_spoofing_blocked_for_untrusted_peers_and_leftmost_hops(self):
+        """Verifies X-Forwarded-For spoofing cannot forge 127.0.0.1 from untrusted peers or left-most hops."""
+        from starlette.requests import Request as StarletteRequest
+        from checker_platform.main import AdminSecurityManager, verify_admin_stealth_access
+        from fastapi import HTTPException
+
+        # 1. Untrusted external peer sending X-Forwarded-For: 127.0.0.1 -> ignored, returns peer IP
+        scope_untrusted = {
+            "type": "http",
+            "method": "GET",
+            "path": "/admin/login",
+            "query_string": b"",
+            "headers": [(b"x-forwarded-for", b"127.0.0.1"), (b"user-agent", b"Scanner/1.0")],
+            "client": ("203.0.113.99", 54321),
+        }
+        req_untrusted = StarletteRequest(scope_untrusted)
+        self.assertEqual(AdminSecurityManager.get_client_ip(req_untrusted), "203.0.113.99")
+        with self.assertRaises(HTTPException) as ctx:
+            verify_admin_stealth_access(req_untrusted)
+        self.assertEqual(ctx.exception.status_code, 404)
+
+        # 2. Trusted proxy appending real client IP on the right: X-Forwarded-For: 127.0.0.1, 198.51.100.88
+        old_tp = os.environ.get("TRUSTED_PROXIES")
+        os.environ["TRUSTED_PROXIES"] = "10.0.0.1"
+        try:
+            scope_proxy = {
+                "type": "http",
+                "method": "GET",
+                "path": "/admin/login",
+                "query_string": b"",
+                "headers": [(b"x-forwarded-for", b"127.0.0.1, 198.51.100.88"), (b"user-agent", b"Scanner/1.0")],
+                "client": ("10.0.0.1", 443),
+            }
+            req_proxy = StarletteRequest(scope_proxy)
+            self.assertEqual(AdminSecurityManager.get_client_ip(req_proxy), "198.51.100.88")
+            with self.assertRaises(HTTPException) as ctx2:
+                verify_admin_stealth_access(req_proxy)
+            self.assertEqual(ctx2.exception.status_code, 404)
+        finally:
+            if old_tp is None:
+                os.environ.pop("TRUSTED_PROXIES", None)
+            else:
+                os.environ["TRUSTED_PROXIES"] = old_tp
+
+    def test_env_admin_password_override_rejects_db_default(self):
+        """When ADMIN_PASSWORD env var is set, DB default password (ghana2026) MUST be rejected."""
+        old_pw = os.environ.get("ADMIN_PASSWORD")
+        os.environ["ADMIN_PASSWORD"] = "EnvStrongPass!2026"
+        try:
+            r_bad = self.client.post(
+                "/admin/login",
+                json={"username": "admin", "password": "ghana2026"},
+            )
+            self.assertEqual(r_bad.status_code, 401)
+            r_ok = self.client.post(
+                "/admin/login",
+                json={"username": "admin", "password": "EnvStrongPass!2026"},
+            )
+            self.assertEqual(r_ok.status_code, 200)
+        finally:
+            if old_pw is None:
+                os.environ.pop("ADMIN_PASSWORD", None)
+            else:
+                os.environ["ADMIN_PASSWORD"] = old_pw
+
+    def test_gate_token_does_not_lift_bruteforce_lockout(self):
+        """A valid ?gate= token must NOT clear an active brute-force lockout."""
+        from checker_platform.main import AdminSecurityManager
+        test_ip = "203.0.113.77"
+        AdminSecurityManager.unlock_ip(test_ip)
+        for _ in range(6):
+            AdminSecurityManager.record_failure(test_ip)
+        old_tp = os.environ.get("TRUSTED_PROXIES")
+        os.environ["TRUSTED_PROXIES"] = "testclient"
+        try:
+            res = self.client.post(
+                "/admin/login?gate=ghana2026_gate",
+                json={"username": "admin", "password": "wrong", "gate": "ghana2026_gate"},
+                headers={"X-Forwarded-For": test_ip},
+            )
+            self.assertEqual(res.status_code, 429)
+        finally:
+            AdminSecurityManager.unlock_ip(test_ip)
+            if old_tp is None:
+                os.environ.pop("TRUSTED_PROXIES", None)
+            else:
+                os.environ["TRUSTED_PROXIES"] = old_tp
+
+    def test_admin_settings_rejects_invalid_prices_and_audits_without_secrets(self):
+        """Invalid prices return 400; valid credential update writes audit entry without leaking raw secret."""
+        auth = ("admin", "ghana2026")
+        r_low = self.client.post("/api/admin/settings", json={"price_WASSCE": "0.10"}, auth=auth)
+        self.assertEqual(r_low.status_code, 400)
+        r_high = self.client.post("/api/admin/settings", json={"price_BECE": "9999.00"}, auth=auth)
+        self.assertEqual(r_high.status_code, 400)
+
+        secret_val = "sk_secret_audit_check_9988"
+        r_ok = self.client.post("/api/admin/settings", json={"paystack_secret_key": secret_val}, auth=auth)
+        self.assertEqual(r_ok.status_code, 200)
+
+        from checker_platform.database import get_db_connection
+        conn = get_db_connection()
+        rows = conn.execute(
+            "SELECT action_type, payload_digest FROM compliance_audit_ledger ORDER BY block_index DESC LIMIT 5"
+        ).fetchall()
+        conn.close()
+        self.assertTrue(any(r["action_type"] == "ADMIN_SETTINGS_UPDATED" for r in rows))
+        for r in rows:
+            self.assertNotIn(secret_val, str(r["payload_digest"]))
+        update_setting("paystack_secret_key", "")
+
+    def test_scraper_blocks_ssrf_redirect_hop(self):
+        """Scraper must validate redirect Location hops via SSRFValidator and block localhost redirects."""
+        import asyncio
+        from unittest.mock import patch, AsyncMock, MagicMock
+        from checker_platform.services.scraper import AdmissionScraperEngine
+
+        redirect_resp = MagicMock()
+        redirect_resp.status_code = 302
+        redirect_resp.headers = {"location": "http://127.0.0.1:8000/admin"}
+
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value = mock_client
+        mock_client.__aexit__.return_value = None
+        mock_client.get.return_value = redirect_resp
+
+        with patch("checker_platform.services.scraper.httpx.AsyncClient", return_value=mock_client):
+            result = asyncio.run(AdmissionScraperEngine.scrape_institution_portal("UG", "https://ug.edu.gh/"))
+        self.assertEqual(result["status"], "SSRF_BLOCKED")
+        self.assertFalse(result["success"])
+

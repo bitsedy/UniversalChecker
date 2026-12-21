@@ -1,32 +1,5 @@
-<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="sqBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#307C70" />
-      <stop offset="100%" stop-color="#276B60" />
-    </linearGradient>
-    <filter id="starGlow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="1.2" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-  </defs>
-  
-  <!-- Rounded Square Body matching official AggreGate Square Favicon -->
-  <rect width="100" height="100" rx="22" fill="url(#sqBg)" />
-  
-  <!-- Stylized Letter 'A' (Dark Midnight Navy #0D1D2C) -->
-  <!-- Left Leg -->
-  <polygon points="43,21 49,21 26,79 17,79" fill="#0D1D2C" />
-  <!-- Right Leg Top Segment -->
-  <polygon points="43,21 49,21 58,47 52,47" fill="#0D1D2C" />
-  <!-- Right Leg Bottom Segment -->
-  <polygon points="56,61 61,61 68,79 59,79" fill="#0D1D2C" />
-  
-  <!-- Dynamic Verified Checkmark Sweeping Across Right Leg -->
-  <path d="M30 53 L44 67 C45 68 47 68 48 67 L81 27 C82 25.5 81 24 79 24.5 L46 61 L32 49 C30.5 47.5 29 49 29.5 51 Z" fill="#0D1D2C" />
-  
-  <!-- Star Sparkle at Tip of Checkmark -->
-  <g filter="url(#starGlow)">
-    <path d="M74 14 C74 17.5 76 19.5 79.5 19.5 C76 19.5 74 21.5 74 25 C74 21.5 72 19.5 68.5 19.5 C72 19.5 74 17.5 74 14 Z" fill="#FFFFFF" />
-    <circle cx="74" cy="19.5" r="1.2" fill="#E6FFFA" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <path d="M6,1.5 H21 L30.5,11 V26 A4.5,4.5 0 0 1 26,30.5 H6 A4.5,4.5 0 0 1 1.5,26 V6 A4.5,4.5 0 0 1 6,1.5 Z" fill="#0F766E"/>
+  <path d="M24,1.5 H27.5 A3,3 0 0 1 30.5,4.5 V8 Z" fill="#F59E0B"/>
+  <path d="M18.8,10.5 A7,7 0 1 0 10.2,21.2 L14.7,24 L25,13.7" stroke="#FFFFFF" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </svg>

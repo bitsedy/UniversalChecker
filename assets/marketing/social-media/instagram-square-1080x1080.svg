@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" fill="none">
+  <title>CheckerPay Ghana Instagram Square Post Template</title>
+  <defs>
+    <linearGradient id="igBg" x1="0" y1="0" x2="1080" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B4F4A"/>
+      <stop offset="100%" stop-color="#0A0F1D"/>
+    </linearGradient>
+    <pattern id="igGrid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M0 36 H72 M36 0 V72" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#igBg)"/>
+  <rect width="1080" height="1080" fill="url(#igGrid)"/>
+  <!-- Sovereign Gold corner notch motif -->
+  <path d="M900 0 H1080 V180 Z" fill="#F59E0B"/>
+  <!-- Brand Lockup -->
+  <g transform="translate(88, 92) scale(0.76)">
+    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#14B8A6"/>
+    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#FCD34D"/>
+    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="182" y="136" font-family="'Inter', sans-serif" font-weight="800" font-size="40" letter-spacing="-0.035em">
+    <tspan fill="#FFFFFF">Checker</tspan><tspan fill="#34D399">Pay</tspan>
+  </text>
+  <text x="184" y="162" font-family="'Inter', sans-serif" font-weight="700" font-size="14" letter-spacing="0.22em" fill="#CBD5E1">GHANA</text>
+
+  <!-- Main Headline -->
+  <text x="88" y="346" font-family="'Inter', sans-serif" font-weight="800" font-size="84" letter-spacing="-0.035em" fill="#FFFFFF">Results Out?</text>
+  <text x="88" y="440" font-family="'Inter', sans-serif" font-weight="800" font-size="76" letter-spacing="-0.035em" fill="#34D399">Check Yours Now.</text>
+
+  <text x="88" y="520" font-family="'Inter', sans-serif" font-weight="400" font-size="31" fill="#E2E8F0">Buy authentic WAEC WASSCE, BECE &amp; CSSPS</text>
+  <text x="88" y="564" font-family="'Inter', sans-serif" font-weight="400" font-size="31" fill="#E2E8F0">checker cards in seconds with Mobile Money.</text>
+
+  <!-- 3 Value Rows -->
+  <rect x="88" y="644" width="904" height="228" rx="24" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+  <text x="132" y="704" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="26" fill="#FCD34D">01</text>
+  <text x="198" y="704" font-family="'Inter', sans-serif" font-weight="700" font-size="29" fill="#FFFFFF">Pick WASSCE, BECE, or CSSPS</text>
+  <line x1="132" y1="734" x2="948" y2="734" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="132" y="778" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="26" fill="#FCD34D">02</text>
+  <text x="198" y="778" font-family="'Inter', sans-serif" font-weight="700" font-size="29" fill="#FFFFFF">Pay with MTN MoMo, Telecel, AT, or Visa</text>
+  <line x1="132" y1="808" x2="948" y2="808" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="132" y="848" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="26" fill="#34D399">03</text>
+  <text x="198" y="848" font-family="'Inter', sans-serif" font-weight="700" font-size="29" fill="#CCFBF1">Instant PIN on Screen + SMS Backup</text>
+
+  <!-- CTA Strip -->
+  <rect x="88" y="920" width="446" height="78" rx="39" fill="#F59E0B"/>
+  <text x="311" y="970" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="30" fill="#0A0F1D">checkerpay.com.gh</text>
+  <text x="992" y="968" text-anchor="end" font-family="'Inter', sans-serif" font-weight="600" font-size="23" fill="#CBD5E1">No queues. No fake cards.</text>
+</svg>

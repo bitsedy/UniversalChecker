@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160" width="600" height="160" fill="none">
+  <title>CheckerPay Ghana Email Header Graphic</title>
+  <rect width="600" height="160" fill="#0B4F4A"/>
+  <path d="M512 0 H600 V88 Z" fill="#F59E0B"/>
+  <path d="M0 154 H600 V160 H0 Z" fill="#10B981"/>
+  <g transform="translate(36, 48) scale(0.64)">
+    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#14B8A6"/>
+    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#FCD34D"/>
+    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="114" y="85" font-family="'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="34" letter-spacing="-0.035em">
+    <tspan fill="#FFFFFF">Checker</tspan><tspan fill="#34D399">Pay</tspan>
+  </text>
+  <text x="116" y="109" font-family="'Inter', -apple-system, sans-serif" font-weight="600" font-size="12" letter-spacing="0.16em" fill="#CCFBF1">GHANA &#8226; OFFICIAL DIGITAL VOUCHER RECEIPT</text>
+</svg>

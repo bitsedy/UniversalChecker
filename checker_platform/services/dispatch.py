@@ -119,7 +119,7 @@ class DispatchManager:
             f"Order: {order_ref}\n"
             f"{cards_text}\n"
             f"Check at: {portal['portal_url']}\n"
-            f"Keep PIN private. Ghana Result Checkers."
+            f"Keep PIN private. CheckerPay Ghana."
         )
 
     @staticmethod
@@ -156,10 +156,25 @@ class DispatchManager:
         lines.append("*Reminder:* Check official guidelines to avoid burning your attempts.")
         return "\n".join(lines)
 
+    @staticmethod
+    def _mask_phone_for_log(phone: str) -> str:
+        digits = re.sub(r"\D", "", phone or "")
+        if len(digits) >= 6:
+            return f"{digits[:3]}***{digits[-2:]}"
+        return "REDACTED_PHONE"
+
+    @staticmethod
+    def _redact_sms_for_log(message: str) -> str:
+        """Redacts 8-16 digit voucher PINs and serials before writing simulation log lines."""
+        redacted = re.sub(r"(?i)(PIN[:\s*`]+)([A-Za-z0-9\-]{4,})", r"\1[REDACTED_PIN]", message or "")
+        return re.sub(r"\b\d{8,16}\b", "[REDACTED_PIN]", redacted)
+
     @classmethod
     def dispatch_sms_mock(cls, phone: str, message: str) -> Dict[str, Any]:
-        """Logs simulated SMS dispatch to telco gateway (Hubtel/Arkesel/Twilio)."""
-        logger.info(f"[SMS GATEWAY SIMULATION] To: {phone} | Message:\n{message}")
+        """Logs simulated SMS dispatch with redacted voucher PINs and masked phone number."""
+        masked_phone = cls._mask_phone_for_log(phone)
+        redacted_msg = cls._redact_sms_for_log(message)
+        logger.info(f"[SMS GATEWAY SIMULATION] To: {masked_phone} | Message:\n{redacted_msg}")
         return {
             "status": "SENT",
             "recipient": phone,
@@ -179,6 +194,7 @@ class DispatchManager:
         mnotify_key = _get_app_setting("mnotify_api_key", "").strip()
         sender_id = _get_app_setting("sms_sender_id", "CheckerGH").strip()[:11]
         formatted_phone = format_ghana_phone(phone)
+        masked_phone = cls._mask_phone_for_log(formatted_phone)
 
         # 1. Arkesel v2 Gateway
         if arkesel_key and not arkesel_key.startswith("mock_"):
@@ -200,7 +216,7 @@ class DispatchManager:
                 )
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     resp_data = json.loads(resp.read().decode("utf-8"))
-                    logger.info(f"[SMS Gateway: Arkesel] Dispatched to {formatted_phone}: {resp_data.get('status')}")
+                    logger.info(f"[SMS Gateway: Arkesel] Dispatched to {masked_phone}: {resp_data.get('status')}")
                     return {
                         "status": "SENT",
                         "recipient": formatted_phone,
@@ -209,7 +225,8 @@ class DispatchManager:
                         "dispatched_at": datetime.now(timezone.utc).isoformat()
                     }
             except Exception as e:
-                logger.warning(f"[SMS Gateway: Arkesel Warning] Delivery to {formatted_phone} timed out or failed: {e}. Falling back to simulation.")
+                safe_err = str(e).replace(arkesel_key, "[REDACTED_KEY]")
+                logger.warning(f"[SMS Gateway: Arkesel Warning] Delivery to {masked_phone} timed out or failed: {safe_err}. Falling back to simulation.")
 
         # 2. mNotify Gateway
         if mnotify_key and not mnotify_key.startswith("mock_"):
@@ -231,7 +248,7 @@ class DispatchManager:
                 )
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     resp_data = json.loads(resp.read().decode("utf-8"))
-                    logger.info(f"[SMS Gateway: mNotify] Dispatched to {formatted_phone}: {resp_data.get('status')}")
+                    logger.info(f"[SMS Gateway: mNotify] Dispatched to {masked_phone}: {resp_data.get('status')}")
                     return {
                         "status": "SENT",
                         "recipient": formatted_phone,
@@ -240,7 +257,8 @@ class DispatchManager:
                         "dispatched_at": datetime.now(timezone.utc).isoformat()
                     }
             except Exception as e:
-                logger.warning(f"[SMS Gateway: mNotify Warning] Delivery to {formatted_phone} timed out or failed: {e}. Falling back to simulation.")
+                safe_err = str(e).replace(mnotify_key, "[REDACTED_KEY]")
+                logger.warning(f"[SMS Gateway: mNotify Warning] Delivery to {masked_phone} timed out or failed: {safe_err}. Falling back to simulation.")
 
         # 3. Default fallback: Simulation Logger
         return cls.dispatch_sms_mock(phone, message)

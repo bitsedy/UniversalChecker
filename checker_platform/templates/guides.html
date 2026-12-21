@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Official Portal Verification Guides & Anti-Voucher Burn Rules | AggreGate Ghana{% endblock %}
+{% block title %}Official Portal Guides &amp; Card Rules | CheckerPay Ghana{% endblock %}
+{% block meta_description %}Step-by-step instructions to check results on ghana.waecdirect.org and cssps.gov.gh, including the WAEC 3-check limit, 12-digit CSSPS index rule, and CTVET notice.{% endblock %}
 
 {% block extra_head %}
 <!-- Schema.org HowTo & BreadcrumbList JSON-LD for Generative Engine Optimization (GEO) -->
@@ -21,7 +22,7 @@
           "@type": "ListItem",
           "position": 2,
           "name": "Official Portal Guides & Anti-Burn Rules",
-          "item": "{{ request.url if request is defined else 'https://checkerpay.com.gh/guides' }}"
+          "item": "{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/guides"
         }
       ]
     },
@@ -33,7 +34,7 @@
       "estimatedCost": {
         "@type": "MonetaryAmount",
         "currency": "GHS",
-        "value": "18.00"
+        "value": "{{ prices.BECE if prices is defined and prices.BECE else '18.00' }}"
       },
       "tool": [
         {
@@ -86,7 +87,7 @@
       "estimatedCost": {
         "@type": "MonetaryAmount",
         "currency": "GHS",
-        "value": "12.00"
+        "value": "{{ prices.CSSPS if prices is defined and prices.CSSPS else '15.00' }}"
       },
       "tool": [
         {
@@ -151,7 +152,7 @@
     </a>
     <a href="#anti-burn-rules" class="guide-nav-pill">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-      Anti-Burn Protocol
+      How to Save Your Checks
     </a>
     <a href="#cssps-placement-guide" class="guide-nav-pill">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg>
@@ -182,18 +183,18 @@
     </div>
 
     <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
-      The official WAEC Ghana Direct website authenticates both school and private candidate results for BECE and WASSCE.
+      Use <a href="https://ghana.waecdirect.org" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); font-weight: 700;">ghana.waecdirect.org</a> for WASSCE results and <a href="https://eresults.waecgh.org" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); font-weight: 700;">eresults.waecgh.org</a> for BECE results. Both official WAEC Ghana portals accept school and private candidate cards.
     </p>
 
     <!-- GEO Passage Box 1: 3-Check Rule -->
     <div class="geo-passage-box">
       <div class="geo-passage-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-        Official Rule Specification &bull; WAEC Ghana
+        Official WAEC Rule
       </div>
       <h3>The 3-Check Limit & Index Binding: What is the WAEC Rule?</h3>
       <p>
-        In Ghana, every valid WAEC voucher allows a strict maximum of 3 checks. On the first check, WAEC binds the voucher permanently to that candidate's 10-digit Index Number and exam year.
+        Every WAEC card lets you check results up to 3 times. On your first check, WAEC locks that card permanently to your 10-digit Index Number and exam year.
       </p>
     </div>
 
@@ -201,11 +202,11 @@
     <div id="anti-burn-rules" class="geo-passage-box critical-risk">
       <div class="geo-passage-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-        Anti-Burn Protocol &bull; Critical Advisory
+        Important Tip &bull; Save Your Checks
       </div>
-      <h3>How to Avoid Burning Your Voucher</h3>
+      <h3>How to Avoid Wasting Your Checks</h3>
       <p>
-        Never refresh or click back while the portal is loading, as every click consumes a check. When results display, print or save as PDF immediately to conserve your checks.
+        Do not refresh or press Back while the WAEC page is loading, because each click uses one check. As soon as your results open, print or save them as a PDF right away.
       </p>
     </div>
 
@@ -249,15 +250,20 @@
       The CSSPS portal (<a href="https://cssps.gov.gh" target="_blank" rel="noopener noreferrer" style="color: var(--ghana-green); text-decoration: underline;">cssps.gov.gh</a>) manages placement into Senior High Schools and TVET institutions across Ghana.
     </p>
 
+    <!-- Visual 10 vs 12 Digit Index Format Diagram -->
+    <div class="guide-diagram-wrap">
+      <img src="/static/img/illustrations/official-portals-guide.svg?v=2026.20" alt="Comparison diagram showing 10-digit WAEC index format versus 12-digit CSSPS index format with exam year" width="680" height="184" loading="lazy" decoding="async">
+    </div>
+
     <!-- GEO Passage Box 3: 10 vs 12 Digit Rule -->
     <div id="cssps-12-digit-rule" class="geo-passage-box verified-success">
       <div class="geo-passage-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>
-        Mandatory Index Structure &bull; CSSPS Placement
+        12-Digit Index Number Rule &bull; CSSPS
       </div>
       <h3>The 10 vs 12-Digit Index Rule: Why does the CSSPS Placement portal require 12 digits?</h3>
       <p>
-        CSSPS mandates a 12-digit format by appending your 2-digit completion year to your 10-digit index number. Entering only 10 digits triggers an immediate validation failure.
+        CSSPS requires 12 digits: your 10-digit BECE Index Number plus the 2-digit year you finished school. Entering only 10 digits will show an error.
       </p>
       <div style="background: #ffffff; border: 1px solid var(--border-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-md); margin-top: 0.75rem; font-size: 0.88rem; line-height: 1.6;">
         <div style="margin-bottom: 0.25rem;">
@@ -273,11 +279,11 @@
     <div class="geo-passage-box">
       <div class="geo-passage-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        Voucher Lifecycle &bull; Placement Guarantees
+        Unlimited Checks &bull; CSSPS Card
       </div>
       <h3>Can a CSSPS placement checker voucher be used more than once?</h3>
       <p>
-        Yes, a single CSSPS voucher allows unlimited checks for that candidate throughout the active admissions cycle. If using self-placement, choose carefully because selected schools lock permanently upon confirmation.
+        Yes! One CSSPS card lets you check placement as many times as you need during the placement season. If you use self-placement, pick your school carefully because your choice locks once confirmed.
       </p>
     </div>
 
@@ -311,7 +317,7 @@
     <div class="geo-passage-box" style="margin-bottom: 0; background: #ffffff;">
       <div class="geo-passage-tag">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-        Institutional Policy &bull; Anti-Scam Guidance
+        Important Notice &bull; Scam Warning
       </div>
       <h3>Does Commission for TVET (CTVET) sell online result checker vouchers?</h3>
       <p>
@@ -319,6 +325,16 @@
       </p>
     </div>
   </article>
+
+  <!-- Helpful Next Steps -->
+  <section style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; box-shadow: var(--shadow-sm);">
+    <h2 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.45rem;">Ready to Check Your Results?</h2>
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 auto 1.25rem auto; max-width: 520px;">Buy an official WAEC or CSSPS card for instant delivery, or check your school placement chances privately.</p>
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+      <a href="/#select-checker" class="btn-buy" style="width: auto; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: var(--radius-pill);">Buy Result Checker &rarr;</a>
+      <a href="/advisor" class="btn-secondary" style="padding: 0.75rem 1.4rem;">Try Placement Advisor</a>
+    </div>
+  </section>
 
 </div>
 {% endblock %}

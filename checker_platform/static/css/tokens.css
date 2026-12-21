@@ -1,0 +1,95 @@
+/* ==========================================================================
+   CheckerPay Ghana — Canonical Brand Design Tokens (v2026.20)
+   Direction: The Verified Seal & Academic Ledger
+   Source of truth: assets/brand/colors/brand-tokens.css
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- Brand Primary (Savannah Emerald) --- */
+  --cp-emerald: #0F766E;
+  --cp-emerald-hover: #115E59;
+  --cp-emerald-deep: #0B4F4A;
+  --cp-emerald-bright: #10B981;
+  --cp-emerald-on-dark: #34D399;
+  --cp-emerald-tint: #ECFDF5;
+  --cp-emerald-border: #A7F3D0;
+
+  /* --- Brand Secondary & Accent (Obsidian & Sovereign Gold) --- */
+  --cp-obsidian: #0A0F1D;
+  --cp-navy: #0F172A;
+  --cp-slate-dark: #1E293B;
+  --cp-gold: #D97706;
+  --cp-gold-bright: #F59E0B;
+  --cp-gold-text: #92400E;
+  --cp-gold-tint: #FFFBEB;
+  --cp-gold-border: #FDE68A;
+
+  /* --- Neutrals & Surfaces --- */
+  --cp-canvas: #FFFFFF;
+  --cp-surface-subtle: #F8FAFC;
+  --cp-surface-muted: #F1F5F9;
+  --cp-border-subtle: #E2E8F0;
+  --cp-border-hover: #CBD5E1;
+  --cp-border-strong: #94A3B8;
+
+  /* --- Typography Ink (WCAG AA/AAA Verified) --- */
+  --cp-ink-primary: #0A0F1D;
+  --cp-ink-secondary: #334155;
+  --cp-ink-muted: #475569;
+  --cp-ink-dim: #64748B;
+  --cp-ink-inverse: #FFFFFF;
+
+  /* --- Semantic Status Tokens --- */
+  --cp-success-text: #047857;
+  --cp-success-bg: #ECFDF5;
+  --cp-success-border: #A7F3D0;
+  --cp-warning-text: #92400E;
+  --cp-warning-bg: #FFFBEB;
+  --cp-warning-border: #FDE68A;
+  --cp-error-text: #B91C1C;
+  --cp-error-bg: #FEF2F2;
+  --cp-error-border: #FECACA;
+  --cp-info-text: #0369A1;
+  --cp-info-bg: #F0F9FF;
+  --cp-info-border: #BAE6FD;
+
+  /* --- Typography Families (Strictly 2) --- */
+  --cp-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --cp-font-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', 'Courier New', monospace;
+
+  /* --- Spatial Scale (4px / 8pt Grid) --- */
+  --cp-space-1: 4px;
+  --cp-space-2: 8px;
+  --cp-space-3: 12px;
+  --cp-space-4: 16px;
+  --cp-space-5: 20px;
+  --cp-space-6: 24px;
+  --cp-space-8: 32px;
+  --cp-space-10: 40px;
+  --cp-space-12: 48px;
+  --cp-space-16: 64px;
+
+  /* --- Geometry & Nested Radius System --- */
+  --cp-radius-xs: 6px;
+  --cp-radius-sm: 8px;
+  --cp-radius-md: 12px;
+  --cp-radius-lg: 16px;
+  --cp-radius-xl: 20px;
+  --cp-radius-pill: 9999px;
+
+  /* --- Elevation Shadows --- */
+  --cp-shadow-xs: 0 1px 2px rgba(10, 15, 29, 0.04);
+  --cp-shadow-sm: 0 1px 3px rgba(10, 15, 29, 0.06), 0 1px 2px rgba(10, 15, 29, 0.04);
+  --cp-shadow-md: 0 8px 20px -4px rgba(10, 15, 29, 0.08), 0 2px 6px -2px rgba(10, 15, 29, 0.04);
+  --cp-shadow-lg: 0 18px 36px -8px rgba(10, 15, 29, 0.12), 0 4px 10px -2px rgba(10, 15, 29, 0.05);
+  --cp-shadow-brand: 0 10px 24px -6px rgba(15, 118, 110, 0.28);
+
+  /* --- Motion Physics (Punchy ease-out, zero sluggish ease-in) --- */
+  --cp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cp-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --cp-dur-fast: 140ms;
+  --cp-dur-normal: 200ms;
+  --cp-dur-slow: 300ms;
+}

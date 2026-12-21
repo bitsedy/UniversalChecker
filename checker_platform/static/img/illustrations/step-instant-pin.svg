@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 88" width="120" height="88" fill="none" role="img" aria-label="Get your PIN instantly illustration">
+  <title>Step 03: Get Your PIN Right Away</title>
+  <rect x="4" y="6" width="112" height="76" rx="14" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Voucher receipt card -->
+  <path d="M24,20 H84 L96,32 V66 A6,6 0 0 1 90,72 H24 A6,6 0 0 1 18,66 V26 A6,6 0 0 1 24,20 Z" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  <path d="M87,20 H92 A4,4 0 0 1 96,24 V29 Z" fill="#F59E0B"/>
+  <!-- Header label -->
+  <rect x="28" y="30" width="32" height="4.5" rx="2.25" fill="#0A0F1D"/>
+  <!-- Monospace PIN strip -->
+  <rect x="28" y="42" width="58" height="18" rx="4" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <circle cx="38" cy="51" r="2.2" fill="#0F766E"/>
+  <circle cx="46" cy="51" r="2.2" fill="#0F766E"/>
+  <circle cx="54" cy="51" r="2.2" fill="#0F766E"/>
+  <circle cx="62" cy="51" r="2.2" fill="#0F766E"/>
+  <circle cx="70" cy="51" r="2.2" fill="#0F766E"/>
+  <circle cx="78" cy="51" r="2.2" fill="#0F766E"/>
+  <!-- Floating SMS envelope indicator -->
+  <rect x="74" y="48" width="32" height="22" rx="4" fill="#0A0F1D" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M77 51 L90 60 L103 51" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

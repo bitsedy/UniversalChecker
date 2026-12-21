@@ -39,6 +39,7 @@ from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, Request, HTTPException, BackgroundTasks, Header, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -175,6 +176,7 @@ app.add_middleware(
         "Authorization",
         "X-Requested-With",
         "X-Admin-Gate",
+        "X-Order-Token",
         "Idempotency-Key",
         "X-Idempotency-Key",
         "Accept",
@@ -183,11 +185,15 @@ app.add_middleware(
     max_age=600
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
  
 @app.get("/favicon.ico", include_in_schema=False)
 async def get_favicon():
-    """Serves high-resolution SVG favicon to avoid browser 404s and render branded browser tabs."""
+    """Serves multi-size ICO favicon for legacy crawlers and browser tabs."""
+    ico_path = os.path.join(STATIC_DIR, "img", "favicon.ico")
+    if os.path.exists(ico_path):
+        return FileResponse(ico_path, media_type="image/x-icon")
     favicon_path = os.path.join(STATIC_DIR, "img", "favicon.svg")
     if os.path.exists(favicon_path):
         return FileResponse(favicon_path, media_type="image/svg+xml")
@@ -196,8 +202,8 @@ async def get_favicon():
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt(request: Request):
     """
-    Standard robots exclusion protocol.
-    Directs search engines & AI bots to public routes while strictly shielding /admin.
+    Standard robots exclusion protocol with comprehensive search & AI bot discovery.
+    Directs Googlebot, Bingbot, and AI search engines to public routes while strictly shielding /admin.
     """
     base_url = str(request.base_url).rstrip("/")
     content = (
@@ -215,27 +221,85 @@ async def robots_txt(request: Request):
         "Allow: /privacy\n"
         "Allow: /delivery-returns\n"
         "Allow: /static/\n\n"
+        "# AI Crawlers & Answer Engines (LLM Discovery)\n"
+        "User-agent: GPTBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: ClaudeBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: PerplexityBot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: Google-Extended\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
+        "User-agent: Applebot\n"
+        "Allow: /\n"
+        "Disallow: /admin\n"
+        "Disallow: /api/\n\n"
         f"Sitemap: {base_url}/sitemap.xml\n"
     )
     return Response(content=content, media_type="text/plain")
+
+@app.get("/llms.txt", include_in_schema=False)
+@app.get("/llms-full.txt", include_in_schema=False)
+async def llms_txt(request: Request):
+    """
+    Standard AI discoverability file (llms.txt).
+    Provides structured context for LLMs, answer engines (ChatGPT Search, Perplexity, Claude, Google AI Overviews)
+    enabling accurate citations when users search for Ghanaian exam cards and placement advice.
+    """
+    base_url = str(request.base_url).rstrip("/")
+    content = f"""# CheckerPay Ghana (UniversalChecker)
+> Authentic Ghana Result Checkers, eVouchers, & Tertiary Placement Guidance
+
+CheckerPay Ghana is the leading digital gateway for purchasing genuine Ghanaian examination result checkers and secondary/tertiary placement vouchers. All vouchers are authentic, officially issued, and delivered instantly on-screen and via SMS upon Mobile Money approval.
+
+## Official Products & Pricing
+- **WAEC WASSCE Result Checker**: Authentic voucher for checking West African Senior School Certificate Examination results on the official WAEC portal (ghana.waecdirect.org). Allows up to 3 result checks per PIN.
+- **WAEC BECE Result Checker**: Official voucher for Basic Education Certificate Examination results on eresults.waecgh.org. Allows up to 3 result checks per PIN.
+- **CSSPS Placement Checker**: Computerized School Selection and Placement System voucher for Senior High School (SHS) and Technical/Vocational (TVET) placement verification on cssps.gov.gh.
+
+## Supported Payment Methods (Instant Verification)
+- **MTN MoMo** (*170#): Instant USSD payment approval.
+- **Telecel Cash** (*110#): Instant OTP voucher verification.
+- **AT Money** (*110#): Instant mobile wallet approval.
+- **Visa & Debit Cards**: Instant online debit checkout.
+
+## Core Services & Official Links
+- [Storefront Homepage]({base_url}/): Instant voucher selection and mobile checkout.
+- [Educational Placement & Pathway Advisor]({base_url}/advisor): Grade placement evaluator calculating aggregate scores and recommending university, polytechnic, nursing, teacher training, and CSSPS high schools. Fully compliant with Ghana Data Protection Act 843 (zero data retention).
+- [Retrieve My Voucher]({base_url}/lookup): Self-service portal to look up previously purchased voucher PINs using phone number or order reference.
+- [Portal Instructions & Verification Guides]({base_url}/guides): Step-by-step guides for checking results on official government portals.
+- [Frequently Asked Questions]({base_url}/faq): Common questions regarding voucher validity, payment troubleshooting, and cafe merchant bulk orders.
+
+## Statutory Privacy Guarantee (Act 843 Compliance)
+Under Ghana's Data Protection Act, 2012 (Act 843), candidate grades, index numbers, and exam-identifying data are strictly evaluated in-memory and are never stored, logged, or persisted to any database or cache.
+"""
+    return Response(content=content, media_type="text/markdown; charset=utf-8")
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml(request: Request):
     """
     XML Sitemap compliant with sitemaps.org standard.
-    Lists only vetted, public, canonical routes. Strictly excludes admin and internal APIs.
+    Lists only vetted, public, canonical routes with fresh lastmod timestamps.
     """
     base_url = str(request.base_url).rstrip("/")
     public_routes = [
-        {"path": "/", "priority": "1.0", "changefreq": "daily"},
-        {"path": "/advisor", "priority": "0.9", "changefreq": "weekly"},
-        {"path": "/lookup", "priority": "0.9", "changefreq": "weekly"},
-        {"path": "/guides", "priority": "0.8", "changefreq": "monthly"},
-        {"path": "/faq", "priority": "0.7", "changefreq": "monthly"},
-        {"path": "/about", "priority": "0.6", "changefreq": "monthly"},
-        {"path": "/delivery-returns", "priority": "0.5", "changefreq": "monthly"},
-        {"path": "/terms", "priority": "0.4", "changefreq": "yearly"},
-        {"path": "/privacy", "priority": "0.4", "changefreq": "yearly"},
+        {"path": "/", "priority": "1.0", "changefreq": "daily", "lastmod": "2026-11-22"},
+        {"path": "/advisor", "priority": "0.9", "changefreq": "weekly", "lastmod": "2026-11-22"},
+        {"path": "/lookup", "priority": "0.9", "changefreq": "weekly", "lastmod": "2026-11-22"},
+        {"path": "/guides", "priority": "0.8", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/faq", "priority": "0.7", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/about", "priority": "0.6", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/delivery-returns", "priority": "0.5", "changefreq": "monthly", "lastmod": "2026-11-22"},
+        {"path": "/terms", "priority": "0.4", "changefreq": "yearly", "lastmod": "2026-11-22"},
+        {"path": "/privacy", "priority": "0.4", "changefreq": "yearly", "lastmod": "2026-11-22"},
     ]
     xml_lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -244,6 +308,7 @@ async def sitemap_xml(request: Request):
     for r in public_routes:
         xml_lines.append("  <url>")
         xml_lines.append(f"    <loc>{base_url}{r['path']}</loc>")
+        xml_lines.append(f"    <lastmod>{r['lastmod']}</lastmod>")
         xml_lines.append(f"    <changefreq>{r['changefreq']}</changefreq>")
         xml_lines.append(f"    <priority>{r['priority']}</priority>")
         xml_lines.append("  </url>")
@@ -286,24 +351,41 @@ async def security_headers_middleware(request: Request, call_next):
             del response.headers[h]
 
     is_admin = request.url.path.startswith("/admin") or request.url.path.startswith("/api/admin")
-    SecurityHeadersGuard.apply_security_headers(response.headers, is_admin=is_admin)
+    is_static = request.url.path.startswith("/static/") or request.url.path == "/favicon.ico"
+    SecurityHeadersGuard.apply_security_headers(response.headers, is_admin=is_admin, is_static=is_static)
+    if is_admin:
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     return response
 
 # ============================================================================
 # HEALTH CHECK & SYSTEM INTEGRITY ROUTES
 # ============================================================================
 
+def _hash_customer_actor(phone: Optional[str]) -> str:
+    """Produces a zero-PII pseudonymous actor tag for compliance_audit_ledger."""
+    raw = re.sub(r"\D", "", phone or "")
+    if not raw:
+        return "CUSTOMER_ANON"
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+    return f"CUST-{digest}"
+
+
 @app.get("/health")
 async def health_check():
-    """Health check endpoint with cryptographic database integrity reporting."""
+    """Health check endpoint with cryptographic database integrity reporting (zero stock count leakage)."""
     db_integrity = verify_database_integrity()
     audit_ok, audit_count, audit_msg = verify_audit_chain_integrity()
+    public_db_health = {
+        "intact": db_integrity.get("intact", False),
+        "quick_check": db_integrity.get("quick_check", "unknown"),
+        "foreign_key_violations": db_integrity.get("foreign_key_violations", 0),
+    }
     return {
-        "status": "healthy" if db_integrity["intact"] and audit_ok else "degraded",
+        "status": "healthy" if public_db_health["intact"] and audit_ok else "degraded",
         "service": "CheckerPay Ghana",
         "timestamp": time.time(),
         "integrity": {
-            "database": db_integrity,
+            "database": public_db_health,
             "audit_ledger": {
                 "intact": audit_ok,
                 "verified_blocks": audit_count,
@@ -316,73 +398,122 @@ async def health_check():
 # FRONTEND TEMPLATE ROUTES
 # ============================================================================
 
+def _public_context(request: Request, active_page: str = "", **extra: Any) -> Dict[str, Any]:
+    """Shared template context for all public pages (dynamic support contacts)."""
+    raw_wa = get_setting("support_whatsapp", "+233509512942")
+    clean_wa = re.sub(r"\D", "", raw_wa) or "233509512942"
+    support_phone = get_setting("support_phone", "+233 50 951 2942")
+    ctx: Dict[str, Any] = {
+        "active_page": active_page,
+        "support_whatsapp": clean_wa,
+        "support_phone": support_phone,
+    }
+    ctx.update(extra)
+    return ctx
+
+
+def _mask_order_reference(order_ref: str) -> str:
+    """Masks the identifying suffix/middle of an order reference on phone lookups."""
+    ref = str(order_ref or "").strip()
+    if len(ref) <= 8:
+        return "••••" + ref[-4:] if len(ref) > 4 else "••••"
+    prefix = ref.split("-", 1)[0] if "-" in ref else ref[:3]
+    return f"{prefix}-••••-{ref[-4:]}"
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """Storefront homepage with live stock and product options."""
     products = get_product_catalog()
-    raw_wa = get_setting("support_whatsapp", "+233509512942")
-    clean_wa = re.sub(r"\D", "", raw_wa) or "233509512942"
-    support_phone = get_setting("support_phone", "+233 24 000 0000")
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={
-            "active_page": "home",
-            "products": products,
-            "support_whatsapp": clean_wa,
-            "support_phone": support_phone
-        }
+        context=_public_context(request, "home", products=products),
     )
 
 @app.get("/lookup", response_class=HTMLResponse)
-async def lookup_page(request: Request, q: Optional[str] = None):
+async def lookup_page(request: Request, q: Optional[str] = None, ref: Optional[str] = None):
     """Self-service voucher recovery page with anti-scraping credential masking and rate limiting."""
+    raw_input = (q if (q is not None and q.strip()) else ref) or ""
+    raw_q = raw_input.strip()
     client_ip = AdminSecurityManager.get_client_ip(request)
-    if not is_test_environment() and q and q.strip():
+    if not is_test_environment() and raw_q:
         allowed, retry_after = ClientRateLimiter.check_rate_limit(f"lookup:{client_ip}", max_requests=25, window_seconds=60)
         if not allowed:
             return templates.TemplateResponse(
                 request=request,
                 name="lookup.html",
-                context={
-                    "active_page": "lookup",
-                    "query": q,
-                    "orders": [],
-                    "is_phone_query": False,
-                    "rate_limit_error": f"Too many search requests. Please wait {retry_after} seconds before searching again."
-                },
-                status_code=429
+                context=_public_context(
+                    request,
+                    "lookup",
+                    query=raw_q,
+                    orders=[],
+                    is_phone_query=False,
+                    rate_limit_error=f"Too many search requests. Please wait {retry_after} seconds before searching again.",
+                ),
+                status_code=429,
             )
 
     orders = []
     is_phone_query = False
-    if q and q.strip():
-        raw_q = q.strip()
+    if raw_q:
         orders = lookup_orders_by_customer(raw_q)
-        # If user searched by phone rather than explicit order reference, mask the PINs
-        is_order_ref = raw_q.upper().startswith("ORD-") or any(raw_q.upper() == o.get("order_reference", "").upper() for o in orders)
+        # If user searched by phone rather than explicit order reference, mask BOTH PINs and order_reference
+        # to block 2-click IDOR PIN retrieval via exposed ORD-... references.
+        is_order_ref = (
+            raw_q.upper().startswith("ORD-")
+            or raw_q.upper().startswith("ADV-")
+            or any(raw_q.upper() == o.get("order_reference", "").upper() for o in orders)
+        )
         if not is_order_ref:
             is_phone_query = True
+            masked_orders = []
             for ord_item in orders:
-                for v in ord_item.get("vouchers", []):
-                    raw_pin = str(v.get("pin", ""))
+                copy_ord = dict(ord_item)
+                copy_ord["is_advisory"] = (
+                    str(copy_ord.get("category", "")).upper().startswith("TIER_")
+                    or str(copy_ord.get("order_reference", "")).upper().startswith("ADV-")
+                )
+                copy_ord["order_reference"] = _mask_order_reference(copy_ord.get("order_reference", ""))
+                masked_vouchers = []
+                for v in copy_ord.get("vouchers", []):
+                    vc = dict(v)
+                    raw_pin = str(vc.get("pin", ""))
                     if raw_pin:
-                        v["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
-                        v["is_masked"] = True
+                        vc["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
+                        vc["is_masked"] = True
+                    masked_vouchers.append(vc)
+                copy_ord["vouchers"] = masked_vouchers
+                masked_orders.append(copy_ord)
+            orders = masked_orders
+        else:
+            for ord_item in orders:
+                ord_item["is_advisory"] = (
+                    str(ord_item.get("category", "")).upper().startswith("TIER_")
+                    or str(ord_item.get("order_reference", "")).upper().startswith("ADV-")
+                )
 
     return templates.TemplateResponse(
         request=request,
         name="lookup.html",
-        context={"active_page": "lookup", "query": q, "orders": orders, "is_phone_query": is_phone_query}
+        context=_public_context(
+            request,
+            "lookup",
+            query=raw_q or None,
+            orders=orders,
+            is_phone_query=is_phone_query,
+        ),
     )
 
 @app.get("/guides", response_class=HTMLResponse)
 async def guides_page(request: Request):
     """Anti-voucher burn instructions and official portal rules."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="guides.html",
-        context={"active_page": "guides"}
+        context=_public_context(request, "guides", prices=prices),
     )
 
 @app.get("/about", response_class=HTMLResponse)
@@ -391,25 +522,29 @@ async def about_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="about.html",
-        context={"active_page": "about"}
+        context=_public_context(request, "about"),
     )
 
 @app.get("/faq", response_class=HTMLResponse)
 async def faq_page(request: Request):
     """Frequently Asked Questions and customer feedback portal."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="faq.html",
-        context={"active_page": "faq", "scroll_to_feedback": False}
+        context=_public_context(request, "faq", scroll_to_feedback=False, prices=prices),
     )
 
 @app.get("/feedback", response_class=HTMLResponse)
 async def feedback_page(request: Request):
     """Direct route to customer feedback section within FAQ portal."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="faq.html",
-        context={"active_page": "faq", "scroll_to_feedback": True}
+        context=_public_context(request, "faq", scroll_to_feedback=True, prices=prices),
     )
 
 @app.get("/terms", response_class=HTMLResponse)
@@ -418,7 +553,7 @@ async def terms_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="terms.html",
-        context={"active_page": "terms"}
+        context=_public_context(request, "terms"),
     )
 
 @app.get("/privacy", response_class=HTMLResponse)
@@ -427,7 +562,7 @@ async def privacy_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="privacy.html",
-        context={"active_page": "privacy"}
+        context=_public_context(request, "privacy"),
     )
 
 @app.get("/delivery-returns", response_class=HTMLResponse)
@@ -436,7 +571,7 @@ async def delivery_returns_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="delivery_returns.html",
-        context={"active_page": "delivery_returns"}
+        context=_public_context(request, "delivery_returns"),
     )
 
 class CustomerFeedbackRequest(BaseModel):
@@ -508,10 +643,22 @@ class AdminSecurityManager:
 
     @classmethod
     def get_client_ip(cls, request: Request) -> str:
-        forwarded = request.headers.get("X-Forwarded-For")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
-        return request.client.host if request.client else "127.0.0.1"
+        peer_ip = request.client.host if request.client else "unknown"
+        raw_trusted = os.environ.get("TRUSTED_PROXIES", "")
+        trusted_proxies = {p.strip() for p in raw_trusted.split(",") if p.strip()}
+        if is_test_environment():
+            trusted_proxies.add("testclient")
+
+        if peer_ip in trusted_proxies:
+            forwarded = request.headers.get("X-Forwarded-For")
+            if forwarded:
+                hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+                for hop in reversed(hops):
+                    if hop not in trusted_proxies:
+                        return hop
+                if hops:
+                    return hops[-1]
+        return peer_ip
 
     @classmethod
     def check_lockout(cls, ip: str) -> None:
@@ -563,8 +710,8 @@ def hash_password(password: str) -> str:
     key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 100_000)
     return f"pbkdf2:sha256:100000${salt}${key.hex()}"
 
-def verify_password(plain_password: str, stored_hash_or_plain: str) -> bool:
-    """Verifies a plain password against a stored PBKDF2 hash with automatic legacy migration."""
+def verify_password(plain_password: str, stored_hash_or_plain: str, allow_auto_migrate: bool = True) -> bool:
+    """Verifies a plain password against a stored PBKDF2 hash with optional legacy migration."""
     if stored_hash_or_plain.startswith("pbkdf2:sha256:"):
         try:
             parts = stored_hash_or_plain.split("$")
@@ -575,14 +722,15 @@ def verify_password(plain_password: str, stored_hash_or_plain: str) -> bool:
             return secrets.compare_digest(key.hex(), expected_hex)
         except Exception:
             return False
-    # If legacy plaintext detected, verify with constant-time comparison and auto-upgrade to PBKDF2
+    # If legacy plaintext detected, verify with constant-time comparison and optionally auto-upgrade to PBKDF2
     if secrets.compare_digest(plain_password, stored_hash_or_plain):
-        try:
-            new_hash = hash_password(plain_password)
-            update_setting("admin_password", new_hash)
-            logger.warning("[Security] Legacy plaintext password auto-migrated to PBKDF2 salted hash.")
-        except Exception:
-            pass
+        if allow_auto_migrate:
+            try:
+                new_hash = hash_password(plain_password)
+                update_setting("admin_password", new_hash)
+                logger.warning("[Security] Legacy plaintext password auto-migrated to PBKDF2 salted hash.")
+            except Exception:
+                pass
         return True
     return False
 
@@ -662,7 +810,7 @@ def verify_admin_session_token(
                 return None
 
             # Verify cryptographic client fingerprint if client info is supplied
-            if client_ip is not None and client_ip not in ("127.0.0.1", "testclient"):
+            if client_ip is not None and client_ip != "testclient":
                 if not SessionFingerprinter.verify_fingerprint(client_ip, user_agent or "", secret, fp):
                     logger.warning(f"[Security Warning] Session token fingerprint mismatch for '{username}' from IP {client_ip}.")
                     return None
@@ -699,6 +847,7 @@ def verify_admin_stealth_access(request: Request) -> bool:
     4. Request IP matches the configured allowed IPs (defaults to localhost).
     """
     client_ip = AdminSecurityManager.get_client_ip(request)
+    peer_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "")
 
     # 1. Check Session Cookie (already authenticated)
@@ -712,7 +861,6 @@ def verify_admin_stealth_access(request: Request) -> bool:
     gate_param = request.query_params.get("gate")
     if gate_param is not None:
         if expected_gate and secrets.compare_digest(gate_param.strip(), expected_gate):
-            AdminSecurityManager.unlock_ip(client_ip)
             return True
         logger.warning(f"[Stealth 404] Concealed admin route '{request.url.path}' from invalid gate param by IP '{client_ip}'")
         raise HTTPException(status_code=404, detail="Not Found")
@@ -721,7 +869,6 @@ def verify_admin_stealth_access(request: Request) -> bool:
     header_gate = request.headers.get("X-Admin-Gate")
     if header_gate is not None:
         if expected_gate and secrets.compare_digest(header_gate.strip(), expected_gate):
-            AdminSecurityManager.unlock_ip(client_ip)
             return True
         logger.warning(f"[Stealth 404] Concealed admin route '{request.url.path}' from invalid gate header by IP '{client_ip}'")
         raise HTTPException(status_code=404, detail="Not Found")
@@ -731,7 +878,11 @@ def verify_admin_stealth_access(request: Request) -> bool:
     if gate_cookie and expected_gate and secrets.compare_digest(gate_cookie.strip(), expected_gate):
         return True
 
-    # 5. Check Allowed IPs (localhost and test clients)
+    # 5. Check Allowed IPs (forbid spoofed loopback headers when socket peer is non-local)
+    if client_ip in ("127.0.0.1", "::1", "localhost") and peer_ip not in ("127.0.0.1", "::1", "localhost", "testclient"):
+        logger.warning(f"[Stealth 404] Blocked spoofed loopback X-Forwarded-For from non-local peer '{peer_ip}'")
+        raise HTTPException(status_code=404, detail="Not Found")
+
     allowed_ips_str = os.environ.get("ADMIN_ALLOWED_IPS", get_setting("admin_allowed_ips", "127.0.0.1,::1"))
     allowed_ips = [ip.strip() for ip in allowed_ips_str.split(",") if ip.strip()]
     if client_ip in allowed_ips or "*" in allowed_ips or client_ip in ("testclient", "localhost"):
@@ -765,6 +916,21 @@ def get_current_admin(
         user_agent=request.headers.get("user-agent", "")
     )
     if session_user:
+        if request.method in ("POST", "PUT", "DELETE", "PATCH"):
+            origin_hdr = (request.headers.get("origin") or "").strip().rstrip("/")
+            referer_hdr = (request.headers.get("referer") or "").strip()
+            expected_origin = str(request.base_url).rstrip("/")
+            valid_origins = set(allowed_origins) | {expected_origin}
+            if origin_hdr and origin_hdr not in valid_origins:
+                logger.warning(f"[CSRF Guard] Blocked cross-origin admin {request.method} from Origin '{origin_hdr}'")
+                raise HTTPException(status_code=403, detail="Cross-site admin request blocked (Origin mismatch).")
+            if not origin_hdr and referer_hdr:
+                from urllib.parse import urlparse
+                parsed_ref = urlparse(referer_hdr)
+                ref_origin = f"{parsed_ref.scheme}://{parsed_ref.netloc}".rstrip("/")
+                if ref_origin not in valid_origins:
+                    logger.warning(f"[CSRF Guard] Blocked cross-origin admin {request.method} from Referer '{ref_origin}'")
+                    raise HTTPException(status_code=403, detail="Cross-site admin request blocked (Referer mismatch).")
         AdminSecurityManager.record_success(client_ip)
         return session_user
 
@@ -795,11 +961,10 @@ def get_current_admin(
         db_password = get_setting("admin_password", DEFAULT_ADMIN_PASSWORD_HASH).strip()
 
         is_user_ok = secrets.compare_digest(credentials.username.strip().lower(), expected_username.lower())
-        is_pass_ok = False
-        if env_password and verify_password(credentials.password.strip(), env_password.strip()):
-            is_pass_ok = True
-        elif db_password and verify_password(credentials.password.strip(), db_password):
-            is_pass_ok = True
+        if env_password and env_password.strip():
+            is_pass_ok = verify_password(credentials.password.strip(), env_password.strip(), allow_auto_migrate=False)
+        else:
+            is_pass_ok = bool(db_password and verify_password(credentials.password.strip(), db_password))
 
         if is_user_ok and is_pass_ok:
             AdminSecurityManager.record_success(client_ip)
@@ -875,13 +1040,9 @@ async def admin_login_submit(request: Request):
         password = str(form.get("password", "")).strip()
         form_gate = str(form.get("gate", "")).strip()
 
-    # Unlock lockout if valid gate token provided in form, query, or cookie
     gate_param = form_gate or request.query_params.get("gate") or request.cookies.get("admin_gate_pass", "")
     expected_gate = os.environ.get("ADMIN_GATE_KEY", get_setting("admin_gate_key", "ghana2026_gate")).strip()
     valid_gate = gate_param if (gate_param and expected_gate and secrets.compare_digest(gate_param.strip(), expected_gate)) else ""
-
-    if valid_gate:
-        AdminSecurityManager.unlock_ip(client_ip)
 
     try:
         AdminSecurityManager.check_lockout(client_ip)
@@ -893,7 +1054,7 @@ async def admin_login_submit(request: Request):
             name="admin_login.html",
             context={
                 "active_page": "admin_login",
-                "error": f"Security Lockout: {exc.detail} Please wait a few moments or open via your private gate link.",
+                "error": f"Security Lockout: {exc.detail} Please wait before trying again.",
                 "entered_username": username,
                 "gate": valid_gate
             },
@@ -905,11 +1066,10 @@ async def admin_login_submit(request: Request):
     db_password = get_setting("admin_password", DEFAULT_ADMIN_PASSWORD_HASH).strip()
 
     is_user_ok = secrets.compare_digest(username.lower(), expected_username.lower())
-    is_pass_ok = False
-    if env_password and verify_password(password, env_password.strip()):
-        is_pass_ok = True
-    elif db_password and verify_password(password, db_password):
-        is_pass_ok = True
+    if env_password and env_password.strip():
+        is_pass_ok = verify_password(password, env_password.strip(), allow_auto_migrate=False)
+    else:
+        is_pass_ok = bool(db_password and verify_password(password, db_password))
 
     if not (is_user_ok and is_pass_ok):
         AdminSecurityManager.record_failure(client_ip)
@@ -986,6 +1146,14 @@ async def admin_page(request: Request, admin_user: str = Depends(get_current_adm
         else:
             masked_secret = "••••••••"
 
+    def _mask_key(val: str) -> str:
+        s = (val or "").strip()
+        if not s:
+            return ""
+        if len(s) <= 4:
+            return "••••"
+        return "••••" + s[-4:]
+
     settings = {
         "price_WASSCE": get_setting("price_WASSCE", "22.00"),
         "price_BECE": get_setting("price_BECE", "18.00"),
@@ -998,10 +1166,10 @@ async def admin_page(request: Request, admin_user: str = Depends(get_current_adm
         "admin_username": get_setting("admin_username", "admin"),
         "is_default_password": is_default_password,
         "env_password_override": bool(env_password),
-        "admin_gate_key": get_setting("admin_gate_key", "ghana2026_gate"),
+        "admin_gate_key": _mask_key(get_setting("admin_gate_key", "ghana2026_gate")),
         "admin_allowed_ips": get_setting("admin_allowed_ips", "127.0.0.1,::1"),
-        "arkesel_api_key": get_setting("arkesel_api_key", ""),
-        "mnotify_api_key": get_setting("mnotify_api_key", ""),
+        "arkesel_api_key": _mask_key(get_setting("arkesel_api_key", "")),
+        "mnotify_api_key": _mask_key(get_setting("mnotify_api_key", "")),
         "support_phone": get_setting("support_phone", "+233 24 000 0000"),
         "support_whatsapp": get_setting("support_whatsapp", "+233509512942"),
     }
@@ -1033,23 +1201,24 @@ async def admin_logout(request: Request):
 <head>
     <meta charset="UTF-8">
     <title>Logged Out | CheckerPay Admin</title>
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
     <meta http-equiv="refresh" content="2;url=/admin/login?logged_out=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background: #0b0f19; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-        .card { text-align: center; background: #131b2e; padding: 2.5rem 3rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 40px rgba(0,0,0,0.5); max-width: 420px; }
-        .icon { font-size: 2.5rem; margin-bottom: 1rem; }
-        h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #fff; }
-        p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
-        .actions { margin-top: 1.75rem; display: flex; gap: 1rem; justify-content: center; }
-        .btn { padding: 0.6rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 700; }
-        .btn-login { background: #f59e0b; color: #000; }
-        .btn-home { background: rgba(255,255,255,0.06); color: #cbd5e1; }
+        body { background: #F8FAFC; color: #0A0F1D; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
+        .card { text-align: center; background: #FFFFFF; padding: 2.5rem 2.25rem; border-radius: 16px; border: 1px solid #E2E8F0; border-top: 4px solid #0F766E; box-shadow: 0 18px 36px -8px rgba(10, 15, 29, 0.12); max-width: 420px; width: 100%; }
+        .icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: #ECFDF5; border: 1px solid #A7F3D0; margin-bottom: 1rem; }
+        h2 { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem 0; color: #0A0F1D; letter-spacing: -0.02em; }
+        p { color: #475569; font-size: 0.92rem; line-height: 1.5; margin: 0; }
+        .actions { margin-top: 1.75rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 0.7rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
+        .btn-login { background: #0F766E; color: #FFFFFF; }
+        .btn-home { background: #F1F5F9; color: #0A0F1D; border: 1px solid #CBD5E1; }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+        <div class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
         <h2>Logged Out Successfully</h2>
         <p>Your admin session credentials have been cleared from this browser session.</p>
         <div class="actions">
@@ -1088,9 +1257,61 @@ class OrderResendOtpRequest(BaseModel):
 
 class OrderCancelRequest(BaseModel):
     order_reference: str
+    order_access_token: Optional[str] = None
 
 class OrderStatusCheckRequest(BaseModel):
     order_reference: str
+    order_access_token: Optional[str] = None
+
+
+def create_order_access_token(order_ref: str) -> str:
+    """Issues an HMAC-SHA256 bearer token scoped strictly to a single order reference."""
+    secret = get_session_secret().encode("utf-8")
+    msg = f"order_access:{order_ref.strip()}".encode("utf-8")
+    return hmac.new(secret, msg, hashlib.sha256).hexdigest()
+
+
+def verify_order_access_token(order_ref: str, token: Optional[str]) -> bool:
+    """Constant-time verification of an order-scoped access token."""
+    if not order_ref or not token or not isinstance(token, str):
+        return False
+    expected = create_order_access_token(order_ref)
+    return secrets.compare_digest(token.strip(), expected)
+
+
+def _mask_voucher_pins(vouchers: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Returns a shallow copy of voucher dicts with masked PINs for unauthenticated callers."""
+    masked: List[Dict[str, Any]] = []
+    for v in vouchers:
+        vc = dict(v)
+        raw_pin = str(vc.get("pin", ""))
+        if raw_pin:
+            vc["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
+            vc["pin_masked"] = True
+        masked.append(vc)
+    return masked
+
+
+def _enforce_public_rate_limit(
+    request: Request, bucket: str, max_requests: int, window_seconds: int = 60
+) -> Optional[JSONResponse]:
+    """Applies sliding-window IP rate limiting on public API endpoints outside pytest."""
+    if is_test_environment():
+        return None
+    client_ip = AdminSecurityManager.get_client_ip(request)
+    allowed, retry_after = ClientRateLimiter.check_rate_limit(
+        f"{bucket}:{client_ip}", max_requests=max_requests, window_seconds=window_seconds
+    )
+    if not allowed:
+        return JSONResponse(
+            status_code=429,
+            headers={"Retry-After": str(retry_after)},
+            content={
+                "success": False,
+                "message": f"Too many requests. Please wait {retry_after} seconds before trying again."
+            }
+        )
+    return None
 
 class BulkImportRequest(BaseModel):
     category: str
@@ -1103,7 +1324,7 @@ class SettingsUpdateRequest(BaseModel):
     sms_sender_id: Optional[str] = None
     paystack_public_key: Optional[str] = None
     paystack_secret_key: Optional[str] = None
-    inventory_mode: Optional[str] = "BATCH"
+    inventory_mode: Optional[str] = None
     admin_username: Optional[str] = None
     admin_password: Optional[str] = None
     admin_gate_key: Optional[str] = None
@@ -1118,8 +1339,11 @@ class GenerateBatchRequest(BaseModel):
     count: int = Field(50, ge=1, le=500)
 
 @app.get("/api/catalog")
-async def api_get_catalog():
+async def api_get_catalog(request: Request):
     """Returns current real-time stock levels and prices."""
+    rl = _enforce_public_rate_limit(request, "catalog", max_requests=60, window_seconds=60)
+    if rl:
+        return rl
     return get_product_catalog()
 
 @app.post("/api/orders/create")
@@ -1210,28 +1434,31 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     access_code = None
 
     if is_live:
-        # Directly trigger authentic telco USSD prompt on customer's phone
-        charge_result = PaystackProvider.charge_mobile_money(
-            phone=req.customer_phone,
-            network=req.payment_method,
-            amount_ghs=order["total_amount"],
-            order_ref=order_ref,
-            email=req.customer_email
-        )
-        # If customer explicitly requested Card or popup channel, or as dedicated fallback
-        if req.payment_method == "CARD":
+        if req.payment_method.strip().upper() == "CARD":
+            # Initialize Card checkout directly without sending a rogue Mobile Money USSD prompt
             try:
-                init_res = PaystackProvider.initialize_transaction(
+                init_res = await asyncio.to_thread(
+                    PaystackProvider.initialize_transaction,
                     email=req.customer_email or f"buyer_{order_ref.lower().replace('-', '_')}@checkerpay.gh",
                     amount_ghs=order["total_amount"],
                     order_ref=f"{order_ref}-POP",
-                    callback_url=str(request.base_url).rstrip("/") + f"/lookup?ref={order_ref}"
+                    callback_url=str(request.base_url).rstrip("/") + f"/lookup?q={order_ref}"
                 )
                 if init_res.get("status"):
                     authorization_url = init_res.get("data", {}).get("authorization_url")
                     access_code = init_res.get("data", {}).get("access_code")
             except Exception as e:
                 logger.warning(f"Paystack card transaction init failed: {e}")
+        else:
+            # Directly trigger authentic telco USSD prompt on customer's phone
+            charge_result = await asyncio.to_thread(
+                PaystackProvider.charge_mobile_money,
+                phone=req.customer_phone,
+                network=req.payment_method,
+                amount_ghs=order["total_amount"],
+                order_ref=order_ref,
+                email=req.customer_email
+            )
 
     # Telco step instructions
     prompt_info = GhanaMoMoSimulator.trigger_momo_prompt(
@@ -1250,6 +1477,7 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     result_payload = {
         "success": True,
         "order": order,
+        "order_access_token": create_order_access_token(order_ref),
         "is_live": is_live,
         "charge_status": charge_result.get("status") if charge_result else None,
         "charge_data": charge_result.get("data") if charge_result else None,
@@ -1269,7 +1497,7 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     try:
         append_audit_block(
             action="ORDER_CREATED",
-            actor=req.customer_phone,
+            actor=_hash_customer_actor(req.customer_phone),
             payload_data={"order_reference": order_ref, "category": clean_cat, "amount": order["total_amount"]}
         )
     except Exception as e:
@@ -1278,11 +1506,14 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
     return result_payload
 
 @app.post("/api/orders/submit-otp")
-async def api_submit_order_otp(req: OrderSubmitOtpRequest):
+async def api_submit_order_otp(req: OrderSubmitOtpRequest, request: Request):
     """
     Submits customer-entered OTP verification code to Paystack
     when charge status returns 'send_otp' (first-time phone number verification).
     """
+    rl = _enforce_public_rate_limit(request, "order_submit_otp", max_requests=10, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -1291,7 +1522,7 @@ async def api_submit_order_otp(req: OrderSubmitOtpRequest):
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     
     if is_live:
-        res = PaystackProvider.submit_otp(reference=req.order_reference, otp=req.otp)
+        res = await asyncio.to_thread(PaystackProvider.submit_otp, reference=req.order_reference, otp=req.otp)
         if res.get("status"):
             data = res.get("data") or {}
             return {
@@ -1320,10 +1551,13 @@ async def api_submit_order_otp(req: OrderSubmitOtpRequest):
         }
 
 @app.post("/api/orders/resend-otp")
-async def api_resend_order_otp(req: OrderResendOtpRequest):
+async def api_resend_order_otp(req: OrderResendOtpRequest, request: Request):
     """
     Requests Paystack to resend the OTP verification code to customer's phone.
     """
+    rl = _enforce_public_rate_limit(request, "order_resend_otp", max_requests=5, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -1332,7 +1566,7 @@ async def api_resend_order_otp(req: OrderResendOtpRequest):
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     
     if is_live:
-        res = PaystackProvider.resend_otp(reference=req.order_reference)
+        res = await asyncio.to_thread(PaystackProvider.resend_otp, reference=req.order_reference)
         return {
             "success": res.get("status", False),
             "message": res.get("message") or "A new verification code has been sent to your phone."
@@ -1342,6 +1576,20 @@ async def api_resend_order_otp(req: OrderResendOtpRequest):
         "message": "A new verification code has been simulated and sent to your phone."
     }
 
+def _reconcile_verified_paystack_data(data: Dict[str, Any], expected_ghs: float) -> Tuple[bool, str]:
+    """Enforces GHS currency and exact pesewa parity on synchronous Paystack verify responses."""
+    paid_currency = str(data.get("currency", "GHS")).upper().strip()
+    if paid_currency != "GHS":
+        return False, f"Invalid payment currency: expected GHS, received {paid_currency}."
+    try:
+        paid_pesewas = int(data.get("amount", 0))
+    except (ValueError, TypeError):
+        return False, "Malformed payment amount returned by payment gateway."
+    if not PaystackProvider.reconcile_pesewas(expected_ghs, paid_pesewas):
+        return False, "Pesewa reconciliation failed: paid amount does not match order total."
+    return True, ""
+
+
 @app.post("/api/orders/verify")
 async def api_verify_order(req: OrderVerifyRequest, background_tasks: BackgroundTasks, request: Request):
     """
@@ -1349,6 +1597,9 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     Fulfills multi-channel delivery (on-screen, SMS, WhatsApp format).
     Enforces idempotency and tamper-evident audit logging.
     """
+    rl = _enforce_public_rate_limit(request, "order_verify", max_requests=20, window_seconds=60)
+    if rl:
+        return rl
     idem_key = request.headers.get("Idempotency-Key") or request.headers.get("X-Idempotency-Key")
     if idem_key:
         req_digest = hashlib.sha256(f"{req.order_reference}:{req.provider}".encode("utf-8")).hexdigest()
@@ -1371,7 +1622,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
             release_idempotency_lock(idem_key)
         raise HTTPException(status_code=404, detail="Order reference not found")
 
-    # In live/real test mode with Paystack, verify status against Paystack API
+    # In live/real test mode with Paystack, verify status + currency + pesewas against Paystack API
     secret_key = get_setting("paystack_secret_key", "")
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     if is_live:
@@ -1379,19 +1630,31 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            if idem_key:
+                release_idempotency_lock(idem_key)
+            raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            if idem_key:
+                release_idempotency_lock(idem_key)
+            raise HTTPException(status_code=400, detail=parity_err)
 
     was_already_paid = (order.get("payment_status") == "PAID")
 
@@ -1433,7 +1696,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     try:
         append_audit_block(
             action="ORDER_FULFILLED",
-            actor=order["customer_phone"],
+            actor=_hash_customer_actor(order.get("customer_phone")),
             payload_data={"order_reference": req.order_reference, "vouchers_count": len(sold_vouchers), "provider": req.provider}
         )
     except Exception as e:
@@ -1442,8 +1705,11 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
     return result_payload
 
 @app.get("/api/orders/{reference}")
-async def api_get_order(reference: str):
+async def api_get_order(reference: str, request: Request):
     """Fetches details of an order with masked voucher PINs for anti-scraping protection."""
+    rl = _enforce_public_rate_limit(request, "order_get", max_requests=30, window_seconds=60)
+    if rl:
+        return rl
     data = get_order_details(reference)
     if not data:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -1458,13 +1724,24 @@ async def api_get_order(reference: str):
     return data
 
 @app.post("/api/orders/cancel")
-async def api_cancel_order(req: OrderCancelRequest):
+async def api_cancel_order(req: OrderCancelRequest, request: Request):
     """
     Safely and atomically cancels an unfulfilled order and releases its reserved vouchers.
+    Requires the order_access_token issued upon order creation to prevent third-party griefing.
     """
+    rl = _enforce_public_rate_limit(request, "order_cancel", max_requests=15, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
+
+    provided_token = req.order_access_token or request.headers.get("X-Order-Token")
+    if not verify_order_access_token(req.order_reference, provided_token):
+        return JSONResponse(
+            status_code=403,
+            content={"success": False, "message": "Invalid or missing order access token for cancellation."}
+        )
 
     success, msg, released_count = cancel_order(req.order_reference)
     if not success:
@@ -1473,7 +1750,7 @@ async def api_cancel_order(req: OrderCancelRequest):
     try:
         append_audit_block(
             action="ORDER_CANCELLED",
-            actor=order.get("customer_phone", "CUSTOMER"),
+            actor=_hash_customer_actor(order.get("customer_phone")),
             payload_data={"order_reference": req.order_reference, "released_vouchers": released_count}
         )
     except Exception as e:
@@ -1488,15 +1765,20 @@ async def api_cancel_order(req: OrderCancelRequest):
 @app.get("/api/orders/{reference}/status")
 @app.post("/api/orders/check-status")
 async def api_check_order_status(
-    reference: Optional[str] = None, 
+    request: Request,
+    background_tasks: BackgroundTasks,
+    reference: Optional[str] = None,
+    token: Optional[str] = None,
     req: Optional[OrderStatusCheckRequest] = None,
-    background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """
     Provides real-time payment confirmation status.
     If paid on phone or via Paystack, completes the voucher allocation atomically.
-    Returns clear status flags: PAID, PENDING, FAILED, or CANCELLED.
+    Masks voucher PINs unless caller supplies the order's signed access token.
     """
+    rl = _enforce_public_rate_limit(request, "order_status", max_requests=60, window_seconds=60)
+    if rl:
+        return rl
     order_ref = reference or (req.order_reference if req else None)
     if not order_ref:
         raise HTTPException(status_code=400, detail="Missing order reference")
@@ -1504,6 +1786,13 @@ async def api_check_order_status(
     order = get_order_details(order_ref)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
+
+    provided_token = (
+        token
+        or (req.order_access_token if req else None)
+        or request.headers.get("X-Order-Token")
+    )
+    has_valid_token = verify_order_access_token(order_ref, provided_token)
 
     payment_status = str(order.get("payment_status", "PENDING")).upper()
 
@@ -1519,11 +1808,13 @@ async def api_check_order_status(
         finally:
             conn.close()
 
-        fulfillment = DispatchManager.format_on_screen_delivery(order, sold_vouchers)
-        whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], sold_vouchers)
+        view_vouchers = sold_vouchers if has_valid_token else _mask_voucher_pins(sold_vouchers)
+        fulfillment = DispatchManager.format_on_screen_delivery(order, view_vouchers)
+        whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], view_vouchers)
         return {
             "success": True,
             "payment_status": "PAID",
+            "pin_masked": not has_valid_token,
             "message": "Payment confirmed! Your result checker is ready.",
             "fulfillment": fulfillment,
             "whatsapp_text": whatsapp_text
@@ -1542,17 +1833,29 @@ async def api_check_order_status(
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
 
     if is_live:
-        verify_res = PaystackProvider.verify_transaction(order_ref)
-        # Also check fallback pop ref if direct charge was not yet matched
-        if not verify_res.get("status"):
-            verify_pop = PaystackProvider.verify_transaction(f"{order_ref}-POP")
-            if verify_pop.get("status"):
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, order_ref)
+        primary_data = verify_res.get("data", {}) if isinstance(verify_res.get("data"), dict) else {}
+        primary_success = bool(verify_res.get("status") and (primary_data.get("status") or "").lower() == "success")
+        # Check -POP fallback whenever primary verify did not return data.status == "success"
+        if not primary_success:
+            verify_pop = await asyncio.to_thread(PaystackProvider.verify_transaction, f"{order_ref}-POP")
+            pop_data = verify_pop.get("data", {}) if isinstance(verify_pop.get("data"), dict) else {}
+            if verify_pop.get("status") and (pop_data.get("status") or "").lower() == "success":
                 verify_res = verify_pop
 
         data = verify_res.get("data", {}) if isinstance(verify_res.get("data"), dict) else {}
         gateway_status = (data.get("status") or "").lower()
 
         if gateway_status == "success":
+            ok_parity, parity_err = _reconcile_verified_paystack_data(data, order["total_amount"])
+            if not ok_parity:
+                logger.error(f"[Security Alert] Status check parity failure for {order_ref}: {parity_err}")
+                return {
+                    "success": False,
+                    "payment_status": "FAILED",
+                    "gateway_status": "amount_or_currency_mismatch",
+                    "message": parity_err
+                }
             sold_vouchers = complete_voucher_sale(order_ref)
             record_transaction(
                 order_ref=order_ref,
@@ -1563,9 +1866,10 @@ async def api_check_order_status(
                 payload={"order_reference": order_ref, "verified_at": time.time(), "paystack_data": data}
             )
 
-            fulfillment = DispatchManager.format_on_screen_delivery(order, sold_vouchers)
+            view_vouchers = sold_vouchers if has_valid_token else _mask_voucher_pins(sold_vouchers)
+            fulfillment = DispatchManager.format_on_screen_delivery(order, view_vouchers)
             sms_text = DispatchManager.generate_sms_text(order_ref, order["category"], sold_vouchers)
-            whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], sold_vouchers)
+            whatsapp_text = DispatchManager.generate_whatsapp_share_text(order_ref, order["category"], view_vouchers)
 
             if order.get("customer_phone"):
                 background_tasks.add_task(DispatchManager.dispatch_sms, order["customer_phone"], sms_text)
@@ -1573,7 +1877,7 @@ async def api_check_order_status(
             try:
                 append_audit_block(
                     action="ORDER_FULFILLED",
-                    actor=order["customer_phone"],
+                    actor=_hash_customer_actor(order.get("customer_phone")),
                     payload_data={"order_reference": order_ref, "vouchers_count": len(sold_vouchers), "provider": "PAYSTACK"}
                 )
             except Exception as e:
@@ -1582,6 +1886,7 @@ async def api_check_order_status(
             return {
                 "success": True,
                 "payment_status": "PAID",
+                "pin_masked": not has_valid_token,
                 "message": "Payment successfully confirmed!",
                 "fulfillment": fulfillment,
                 "whatsapp_text": whatsapp_text
@@ -1615,6 +1920,9 @@ async def api_paystack_checkout(req: OrderStatusCheckRequest, request: Request):
     Initializes a clean Paystack transaction session for Card payments or popup modal.
     Uses a dedicated suffix reference to prevent collision with direct USSD charges.
     """
+    rl = _enforce_public_rate_limit(request, "order_paystack_checkout", max_requests=15, window_seconds=60)
+    if rl:
+        return rl
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Order reference not found")
@@ -1623,9 +1931,10 @@ async def api_paystack_checkout(req: OrderStatusCheckRequest, request: Request):
         raise HTTPException(status_code=400, detail="Order is already paid.")
 
     pop_ref = f"{req.order_reference}-POP"
-    callback_url = str(request.base_url).rstrip("/") + f"/lookup?ref={req.order_reference}"
+    callback_url = str(request.base_url).rstrip("/") + f"/lookup?q={req.order_reference}"
 
-    init_res = PaystackProvider.initialize_transaction(
+    init_res = await asyncio.to_thread(
+        PaystackProvider.initialize_transaction,
         email=order.get("customer_email") or f"buyer_{req.order_reference.lower().replace('-', '_')}@checkerpay.gh",
         amount_ghs=order["total_amount"],
         order_ref=pop_ref,
@@ -1729,28 +2038,56 @@ async def paystack_webhook(
 
 @app.post("/api/admin/inventory/bulk")
 async def api_admin_bulk_import(req: BulkImportRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Parses and imports wholesale voucher batches."""
+    """Parses and imports wholesale voucher batches, explicitly rejecting malformed rows."""
     client_ip = AdminSecurityManager.get_client_ip(request)
-    lines = req.raw_data.strip().split("\n")
+    clean_cat = req.category.strip().upper()
+    if clean_cat not in ("WASSCE", "BECE", "CSSPS"):
+        return JSONResponse(status_code=400, content={"success": False, "message": f"Invalid voucher category '{req.category}'."})
+
+    lines = req.raw_data.splitlines()
     vouchers = []
-    for line in lines:
+    malformed_rows = []
+    for idx, line in enumerate(lines, start=1):
         cleaned = line.strip().replace("\t", " ")
         if not cleaned:
             continue
-        # Split on comma or space
         if "," in cleaned:
             parts = [p.strip() for p in cleaned.split(",", 1)]
         else:
             parts = [p.strip() for p in cleaned.split(" ", 1)]
-        
-        if len(parts) >= 2:
+
+        if len(parts) < 2 or not parts[0] or len(parts[1]) < 4:
+            malformed_rows.append({
+                "line": idx,
+                "raw": line.strip()[:80],
+                "reason": "Expected 'SERIAL, PIN' or 'SERIAL PIN' with non-empty serial and PIN (>= 4 chars)."
+            })
+        else:
             vouchers.append({"serial_number": parts[0], "pin": parts[1]})
+
+    if malformed_rows:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "message": f"Batch rejected: {len(malformed_rows)} malformed row(s) detected. Fix bad rows before importing.",
+                "malformed_rows": malformed_rows
+            }
+        )
 
     if not vouchers:
         return JSONResponse(status_code=400, content={"success": False, "message": "No valid vouchers found in input."})
 
-    res = bulk_insert_vouchers(req.category.strip().upper(), vouchers)
-    logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) imported {res['inserted']} {req.category} vouchers ({res['duplicates']} duplicates).")
+    res = bulk_insert_vouchers(clean_cat, vouchers)
+    logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) imported {res['inserted']} {clean_cat} vouchers ({res['duplicates']} duplicates).")
+    try:
+        append_audit_block(
+            action="ADMIN_BULK_IMPORT",
+            actor=admin_user,
+            payload_data={"category": clean_cat, "inserted": res["inserted"], "duplicates": res["duplicates"]}
+        )
+    except Exception as e:
+        logger.warning(f"Audit block append failed: {e}")
     return {
         "success": True,
         "inserted": res["inserted"],
@@ -1759,71 +2096,126 @@ async def api_admin_bulk_import(req: BulkImportRequest, request: Request, admin_
 
 @app.post("/api/admin/settings")
 async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Updates retail pricing and portal settings with salted password hashing and audit logging."""
+    """Updates retail pricing and portal settings with validation, secret masking, and audit logging."""
     client_ip = AdminSecurityManager.get_client_ip(request)
+    audited_changes: Dict[str, Any] = {}
 
-    if req.price_WASSCE is not None:
-        update_setting("price_WASSCE", str(req.price_WASSCE))
-    if req.price_BECE is not None:
-        update_setting("price_BECE", str(req.price_BECE))
-    if req.price_CSSPS is not None:
-        update_setting("price_CSSPS", str(req.price_CSSPS))
+    # Validate prices before mutating any setting
+    validated_prices: Dict[str, str] = {}
+    for field_name, raw_val in (
+        ("price_WASSCE", req.price_WASSCE),
+        ("price_BECE", req.price_BECE),
+        ("price_CSSPS", req.price_CSSPS),
+    ):
+        if raw_val is not None:
+            try:
+                p = float(str(raw_val).strip())
+            except (ValueError, TypeError):
+                return JSONResponse(status_code=400, content={"success": False, "message": f"Invalid price value for {field_name}."})
+            if p < 0.50 or p > 5000.00:
+                return JSONResponse(status_code=400, content={"success": False, "message": f"{field_name} must be between GH₵ 0.50 and GH₵ 5,000.00."})
+            validated_prices[field_name] = f"{p:.2f}"
+
+    # Validate inventory_mode before mutating
+    sk_active = get_setting("paystack_secret_key", "").strip()
+    is_live_key = bool(sk_active.startswith("sk_live_") and not is_test_environment())
+    clean_mode: Optional[str] = None
+    if req.inventory_mode is not None and req.inventory_mode.strip():
+        clean_mode = req.inventory_mode.strip().upper()
+        if clean_mode not in ("BATCH", "DEMO_GENERATE"):
+            return JSONResponse(status_code=400, content={"success": False, "message": "Invalid inventory_mode. Must be 'BATCH' or 'DEMO_GENERATE'."})
+        if clean_mode == "DEMO_GENERATE" and is_live_key:
+            return JSONResponse(status_code=400, content={"success": False, "message": "DEMO_GENERATE mode is blocked while a live Paystack key is active."})
+
+    # Validate username/password before mutating
+    if req.admin_username and req.admin_username.strip() and len(req.admin_username.strip()) < 3:
+        return JSONResponse(status_code=400, content={"success": False, "message": "Admin username must be at least 3 characters long."})
+    if req.admin_password and req.admin_password.strip() and len(req.admin_password.strip()) < 8:
+        return JSONResponse(status_code=400, content={"success": False, "message": "Admin password must be at least 8 characters long."})
+
+    for field_name, formatted_val in validated_prices.items():
+        update_setting(field_name, formatted_val)
+        audited_changes[field_name] = formatted_val
+
     if req.sms_sender_id is not None:
         update_setting("sms_sender_id", req.sms_sender_id.strip())
+        audited_changes["sms_sender_id"] = req.sms_sender_id.strip()
 
     if req.paystack_public_key and req.paystack_public_key.strip():
         update_setting("paystack_public_key", req.paystack_public_key.strip())
+        audited_changes["paystack_public_key_updated"] = True
 
-    # Only update secret key if a non-empty string is provided (prevents wiping key on general save)
-    if req.paystack_secret_key and req.paystack_secret_key.strip():
+    if req.paystack_secret_key and req.paystack_secret_key.strip() and not req.paystack_secret_key.strip().startswith("••••"):
         update_setting("paystack_secret_key", req.paystack_secret_key.strip())
+        audited_changes["paystack_secret_key_updated"] = True
         logger.info(f"[Admin Audit] Paystack secret key updated by '{admin_user}' ({client_ip}).")
 
-    if req.arkesel_api_key is not None and req.arkesel_api_key.strip():
+    if req.arkesel_api_key is not None and req.arkesel_api_key.strip() and not req.arkesel_api_key.strip().startswith("••••"):
         update_setting("arkesel_api_key", req.arkesel_api_key.strip())
+        audited_changes["arkesel_api_key_updated"] = True
         logger.info(f"[Admin Audit] Arkesel SMS gateway key updated by '{admin_user}' ({client_ip}).")
 
-    if req.mnotify_api_key is not None and req.mnotify_api_key.strip():
+    if req.mnotify_api_key is not None and req.mnotify_api_key.strip() and not req.mnotify_api_key.strip().startswith("••••"):
         update_setting("mnotify_api_key", req.mnotify_api_key.strip())
+        audited_changes["mnotify_api_key_updated"] = True
         logger.info(f"[Admin Audit] mNotify SMS gateway key updated by '{admin_user}' ({client_ip}).")
 
     if req.support_phone is not None:
         update_setting("support_phone", req.support_phone.strip())
+        audited_changes["support_phone"] = req.support_phone.strip()
 
     if req.support_whatsapp is not None:
         update_setting("support_whatsapp", req.support_whatsapp.strip())
+        audited_changes["support_whatsapp"] = req.support_whatsapp.strip()
 
-    if req.inventory_mode:
-        update_setting("inventory_mode", req.inventory_mode.strip())
+    if clean_mode:
+        update_setting("inventory_mode", clean_mode)
+        audited_changes["inventory_mode"] = clean_mode
 
     if req.admin_username and req.admin_username.strip():
         new_username = req.admin_username.strip()
-        if len(new_username) < 3:
-            return JSONResponse(status_code=400, content={"success": False, "message": "Admin username must be at least 3 characters long."})
         update_setting("admin_username", new_username)
+        audited_changes["admin_username_updated"] = True
         logger.info(f"[Admin Audit] Admin username changed to '{new_username}' by '{admin_user}' ({client_ip}).")
 
     if req.admin_password and req.admin_password.strip():
-        new_pass = req.admin_password.strip()
-        if len(new_pass) < 8:
-            return JSONResponse(status_code=400, content={"success": False, "message": "Admin password must be at least 8 characters long."})
-        hashed_pass = hash_password(new_pass)
+        hashed_pass = hash_password(req.admin_password.strip())
         update_setting("admin_password", hashed_pass)
+        audited_changes["admin_password_updated"] = True
         logger.info(f"[Admin Audit] Admin password securely changed and hashed by '{admin_user}' ({client_ip}).")
 
-    if req.admin_gate_key and req.admin_gate_key.strip():
+    if req.admin_gate_key and req.admin_gate_key.strip() and not req.admin_gate_key.strip().startswith("••••"):
         update_setting("admin_gate_key", req.admin_gate_key.strip())
+        audited_changes["admin_gate_key_updated"] = True
         logger.info(f"[Admin Audit] Admin gate key updated by '{admin_user}' ({client_ip}).")
 
     if req.admin_allowed_ips is not None:
         update_setting("admin_allowed_ips", req.admin_allowed_ips.strip())
+        audited_changes["admin_allowed_ips_updated"] = True
         logger.info(f"[Admin Audit] Admin allowed IPs updated by '{admin_user}' ({client_ip}).")
+
+    if audited_changes:
+        logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) updated settings keys: {sorted(audited_changes.keys())}")
+        try:
+            append_audit_block(
+                action="ADMIN_SETTINGS_UPDATED",
+                actor=admin_user,
+                payload_data=audited_changes
+            )
+        except Exception as e:
+            logger.warning(f"Audit block append failed: {e}")
 
     return {"success": True}
 
 @app.post("/api/admin/inventory/generate-demo")
 async def api_admin_generate_demo_batch(req: GenerateBatchRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Generates random authentic-style vouchers directly into inventory."""
+    """Generates random authentic-style vouchers directly into inventory (blocked in live Paystack mode)."""
+    sk_active = get_setting("paystack_secret_key", "").strip()
+    if sk_active.startswith("sk_live_") and not is_test_environment():
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "message": "Demo voucher generation is disabled while a live Paystack key is active."},
+        )
     client_ip = AdminSecurityManager.get_client_ip(request)
     clean_cat = req.category.strip().upper()
     categories = ["WASSCE", "BECE", "CSSPS"] if clean_cat == "ALL" else [clean_cat]
@@ -1888,15 +2280,34 @@ async def advisor_page(request: Request):
     Educational Placement & Pathway Advisory Portal.
     Compliant with Ghana Data Protection Act, 2012 (Act 843).
     """
+    try:
+        price_basic = float(get_setting("price_ADVISORY_BASIC", "6.00"))
+    except (ValueError, TypeError):
+        price_basic = 6.00
+    try:
+        price_decoy = float(get_setting("price_ADVISORY_DECOY", "12.00"))
+    except (ValueError, TypeError):
+        price_decoy = 12.00
+    try:
+        price_hero = float(get_setting("price_ADVISORY_HERO", "15.00"))
+    except (ValueError, TypeError):
+        price_hero = 15.00
+
     return templates.TemplateResponse(
         request=request,
         name="advisor.html",
-        context={
-            "active_page": "advisor",
-            "bece_cores": BECE_CORE_SUBJECTS,
-            "bece_electives": BECE_ELECTIVE_SUBJECTS,
-            "wassce_grades": list(WASSCE_GRADE_VALUES.keys())
-        }
+        context=_public_context(
+            request,
+            "advisor",
+            bece_cores=BECE_CORE_SUBJECTS,
+            bece_electives=BECE_ELECTIVE_SUBJECTS,
+            wassce_grades=list(WASSCE_GRADE_VALUES.keys()),
+            advisory_prices={
+                "TIER_BASIC": price_basic,
+                "TIER_DECOY": price_decoy,
+                "TIER_HERO": price_hero,
+            },
+        ),
     )
 
 @app.post("/api/advisor/analyze")
@@ -1927,7 +2338,11 @@ async def api_advisor_analyze(req: AdvisoryRequest, request: Request):
             }
         )
 
-    tier = (req.tier or "FREE").strip().upper()
+    # Strictly ignore client-supplied req.tier to prevent paywall bypass.
+    # Upgrades are granted ONLY via a verified PAID advisory order (TIER_BASIC/DECOY/HERO)
+    # or explicit non-production test passcodes.
+    tier = "FREE"
+    valid_advisory_tiers = ("TIER_BASIC", "TIER_DECOY", "TIER_HERO")
     if req.unlock_code:
         code = req.unlock_code.strip()
         sk = get_setting("paystack_secret_key", "")
@@ -1937,8 +2352,9 @@ async def api_advisor_analyze(req: AdvisoryRequest, request: Request):
             tier = "TIER_HERO"
         else:
             order = get_order_details(code)
-            if order and order.get("payment_status") == "PAID":
-                tier = order.get("category", "TIER_HERO")
+            order_cat = str(order.get("category", "")).upper() if order else ""
+            if order and order.get("payment_status") == "PAID" and order_cat in valid_advisory_tiers:
+                tier = order_cat
 
     exam = req.exam_type.strip().upper()
     if exam == "BECE":
@@ -1991,6 +2407,11 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
             )
 
     clean_phone = req.customer_phone.strip()
+    if not validate_ghana_phone(clean_phone):
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "message": "Invalid Ghanaian phone number. Must be 10 digits (e.g. 0241234567)."}
+        )
     tier = req.tier.strip().upper()
     if tier not in ["TIER_BASIC", "TIER_DECOY", "TIER_HERO"]:
         tier = "TIER_HERO"
@@ -2018,8 +2439,9 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
 
     charge_result = None
-    if is_live:
-        charge_result = PaystackProvider.charge_mobile_money(
+    if is_live and req.payment_method.strip().upper() != "CARD":
+        charge_result = await asyncio.to_thread(
+            PaystackProvider.charge_mobile_money,
             phone=clean_phone,
             network=req.payment_method,
             amount_ghs=unit_price,
@@ -2051,9 +2473,10 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
     }
 
 @app.post("/api/advisor/verify")
-async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request):
+async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request, background_tasks: BackgroundTasks):
     """
     Confirms payment for an advisory access tier and grants the unlock code.
+    Strictly rejects storefront voucher orders (ORD-...) to prevent cross-product bypass.
     """
     client_ip = AdminSecurityManager.get_client_ip(request)
     if not is_test_environment():
@@ -2065,24 +2488,38 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
                 content={"success": False, "message": f"Too many verification requests. Please wait {retry_after} seconds before trying again."}
             )
 
+    valid_advisory_tiers = ("TIER_BASIC", "TIER_DECOY", "TIER_HERO")
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Advisory order reference not found")
+
+    order_ref_upper = str(order.get("order_reference", "")).upper()
+    order_cat_upper = str(order.get("category", "")).upper()
+    if not order_ref_upper.startswith("ADV-") or order_cat_upper not in valid_advisory_tiers:
+        raise HTTPException(status_code=400, detail="Invalid advisory order reference.")
 
     secret_key = get_setting("paystack_secret_key", "")
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     if is_live:
         if req.provider != "PAYSTACK":
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
-        if not verify_res.get("status") or verify_res.get("data", {}).get("status") != "success":
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
+        vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
+        if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
             raise HTTPException(status_code=400, detail=err_msg)
+        ok_parity, parity_err = _reconcile_verified_paystack_data(vdata, order["total_amount"])
+        if not ok_parity:
+            raise HTTPException(status_code=400, detail=parity_err)
 
     conn = get_db_connection()
     try:
@@ -2103,6 +2540,22 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
         payload={"order_reference": req.order_reference, "verified_at": time.time(), "type": "ADVISORY_ACCESS"}
     )
 
+    try:
+        append_audit_block(
+            action="ADVISORY_ORDER_PAID",
+            actor=req.provider.lower(),
+            payload_data={"order_reference": req.order_reference, "tier": order_cat_upper},
+        )
+    except Exception as e:
+        logger.warning(f"Advisory audit block append failed: {e}")
+
+    sms_text = (
+        f"CheckerPay Advisory Unlocked! Tier: {order_cat_upper.replace('TIER_', '')}. "
+        f"Your unlock code is: {req.order_reference}. Enter it at /advisor."
+    )
+    if order.get("customer_phone"):
+        background_tasks.add_task(DispatchManager.dispatch_sms, order["customer_phone"], sms_text)
+
     return {
         "success": True,
         "unlock_code": req.order_reference,
@@ -2112,6 +2565,7 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
 
 @app.get("/api/admissions/live")
 async def api_get_live_admissions(
+    request: Request,
     institution_type: Optional[str] = None,
     faculty: Optional[str] = None,
     institution_code: Optional[str] = None,
@@ -2123,13 +2577,17 @@ async def api_get_live_admissions(
     Returns live scraped cut-off points, active admission deadlines, criteria,
     and official portal application links across Ghanaian educational institutions.
     """
+    rl = _enforce_public_rate_limit(request, "admissions_live", max_requests=45, window_seconds=60)
+    if rl:
+        return rl
+    safe_limit = max(1, min(int(limit), 200))
     AdmissionScraperEngine.seed_benchmarks_if_empty()
     benchmarks = get_admission_benchmarks(
         institution_type=institution_type,
         faculty_category=faculty,
         institution_code=institution_code,
         search=q,
-        limit=limit
+        limit=safe_limit
     )
     metrics = get_admissions_summary_metrics()
     return {
@@ -2160,6 +2618,33 @@ async def api_admin_scraper_sync(request: Request, admin_user: str = Depends(get
 # CLOAKED ERROR HANDLERS
 # ============================================================================
 
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Renders branded HTML 404 for public browser routes while preserving JSON/stealth 404s."""
+    path = request.url.path or ""
+    accept = (request.headers.get("accept") or "").lower()
+    if (
+        exc.status_code == 404
+        and "text/html" in accept
+        and not path.startswith("/api/")
+        and not path.startswith("/admin")
+    ):
+        return templates.TemplateResponse(
+            request=request,
+            name="404.html",
+            context=_public_context(request, "", page_title="404 Page Not Found | CheckerPay Ghana"),
+            status_code=404,
+        )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=getattr(exc, "headers", None),
+    )
+
+
 @app.exception_handler(Exception)
 async def enterprise_exception_handler(request: Request, exc: Exception):
     """
@@ -2182,12 +2667,13 @@ async def enterprise_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content="""<!DOCTYPE html>
 <html>
-<head><title>500 Internal Error | CheckerPay Ghana</title><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="background:#f8fafc;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-<div style="text-align:center;padding:2.5rem 2rem;background:#ffffff;border-radius:16px;max-width:440px;border:1px solid #e2e8f0;box-shadow:0 10px 25px -5px rgba(0,0,0,0.06);">
-<h2 style="color:#d97706;margin-top:0;">500 - System Exception</h2>
-<p style="color:#64748b;font-size:0.95rem;line-height:1.5;">An unexpected server state occurred. Sensitive internal diagnostic details are safely concealed.</p>
-<a href="/" style="display:inline-block;margin-top:1.2rem;background:#059669;color:#ffffff;padding:0.75rem 1.5rem;border-radius:10px;text-decoration:none;font-weight:600;font-size:0.9rem;">Return to Home</a>
+<head><meta charset="UTF-8"><title>500 Internal Error | CheckerPay Ghana</title><link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="background:#F8FAFC;color:#0A0F1D;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;">
+<div style="text-align:center;padding:2.5rem 2rem;background:#FFFFFF;border-radius:16px;max-width:440px;width:100%;border:1px solid #E2E8F0;border-top:4px solid #D97706;box-shadow:0 18px 36px -8px rgba(10,15,29,0.12);">
+<img src="/static/img/icon-mark.svg" alt="CheckerPay Ghana" width="48" height="48" style="display:block;margin:0 auto 1rem auto;">
+<h2 style="color:#0A0F1D;margin:0 0 0.5rem 0;font-weight:800;">500 &mdash; Something Went Wrong</h2>
+<p style="color:#475569;font-size:0.95rem;line-height:1.5;margin:0;">An unexpected server error occurred. Please try again shortly.</p>
+<a href="/" style="display:inline-flex;align-items:center;min-height:44px;margin-top:1.4rem;background:#0F766E;color:#FFFFFF;padding:0 1.5rem;border-radius:9999px;text-decoration:none;font-weight:700;font-size:0.92rem;">Return to Home</a>
 </div></body></html>"""
     )
 

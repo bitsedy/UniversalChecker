@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 68" width="600" height="68" fill="none">
+  <title>CheckerPay Official Printable Voucher Slip Header</title>
+  <rect width="600" height="68" fill="#FFFFFF"/>
+  <line x1="0" y1="66" x2="600" y2="66" stroke="#0A0F1D" stroke-width="2"/>
+  <g transform="translate(0, 12) scale(0.44)">
+    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0A0F1D"/>
+    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#0A0F1D"/>
+    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <text x="54" y="39" font-family="'Inter', sans-serif" font-weight="800" font-size="22" letter-spacing="-0.03em" fill="#0A0F1D">CheckerPay Ghana</text>
+  <text x="54" y="54" font-family="'Inter', sans-serif" font-weight="600" font-size="10.5" letter-spacing="0.06em" fill="#475569">OFFICIAL DIGITAL RESULT CHECKER RECEIPT</text>
+  <text x="600" y="39" text-anchor="end" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11" fill="#0A0F1D">checkerpay.com.gh</text>
+  <text x="600" y="54" text-anchor="end" font-family="'Inter', sans-serif" font-weight="500" font-size="10" fill="#475569">Keep PIN Private</text>
+</svg>
