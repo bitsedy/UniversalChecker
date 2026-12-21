@@ -1,0 +1,196 @@
+/* Pathway Advisor Styles — Extracted from advisor.html */
+@media (max-width: 768px) {
+  .advisor-step-arrow {
+    display: none !important;
+  }
+}
+
+.locked-institution-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-subtle) !important;
+  border: 1px dashed var(--border-subtle) !important;
+  min-height: 290px;
+}
+
+.locked-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  z-index: 10;
+  border-radius: var(--radius-lg);
+}
+
+.pricing-decoy-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  position: relative;
+}
+
+.pricing-decoy-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.pricing-hero-card {
+  border: 2px solid var(--brand-emerald) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.15) !important;
+  background: #ffffff !important;
+}
+
+.net-btn {
+  padding: 0.6rem 0.4rem;
+  min-height: 44px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.net-btn.selected-net {
+  border-color: var(--brand-emerald);
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--brand-emerald);
+}
+
+.advisor-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.65);
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.advisor-modal-card {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+}
+
+.advisor-modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.advisor-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.advisor-modal-close:hover {
+  background: var(--bg-subtle);
+  color: var(--text-main);
+}
+
+.advisor-tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 0.6rem 1.25rem;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.advisor-tab-btn[aria-selected="true"] {
+  color: var(--brand-emerald);
+  border-bottom-color: var(--brand-emerald);
+}
+
+.print-only-title {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #14213D;
+  margin: 4px 0 2px 0;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  body.printing-modal #dossier_modal,
+  body.printing-modal #dossier_modal * {
+    visibility: visible;
+  }
+  body.printing-modal #dossier_modal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body:not(.printing-modal) #results_section,
+  body:not(.printing-modal) #results_section * {
+    visibility: visible;
+  }
+  body:not(.printing-modal) #results_section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .print-only {
+    display: block !important;
+    visibility: visible !important;
+  }
+  .no-print, button, #suggested_filters, #preview_limit_banner, #pricing_decoy_section, .advisor-process-strip, #advisory_checkout_modal, #unlock_code_bar {
+    display: none !important;
+  }
+  .card-badge, .institution-card, .reality-check-card, .verdict-card {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    box-shadow: none !important;
+  }
+}

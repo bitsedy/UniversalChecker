@@ -765,6 +765,66 @@ class TestStealthAdminAndAdvisory(unittest.TestCase):
         self.assertNotIn("candidate_id", res_wassce.cookies)
         conn.close()
 
+    def test_client_tier_spoof_without_unlock_code_stays_free(self):
+        """Client supplying tier=TIER_HERO without a valid unlock_code must remain FREE."""
+        payload = {
+            "exam_type": "BECE",
+            "consent_given": True,
+            "cores": {"English Language": 2, "Mathematics": 2, "Integrated Science": 2, "Social Studies": 2},
+            "electives": {"BDT / Pre-Technical": 2, "French": 2},
+            "programme": "General Science",
+            "tier": "TIER_HERO",
+        }
+        res = self.client.post("/api/advisor/analyze", json=payload)
+        self.assertEqual(res.status_code, 200)
+        analysis = res.json()["analysis"]
+        self.assertFalse(analysis["is_unlocked"])
+        self.assertEqual(analysis["tier"], "FREE")
+        self.assertEqual(analysis["unlocked_count"], 1)
+
+    def test_storefront_voucher_order_cannot_unlock_advisor(self):
+        """A PAID storefront voucher order (ORD-...) must NOT unlock Pathway Advisor tiers."""
+        from checker_platform.database import bulk_insert_vouchers, reserve_vouchers, create_order, complete_voucher_sale
+        bulk_insert_vouchers("WASSCE", [{"serial_number": "ADV_BYPASS_SN1", "pin": "112233445566"}])
+        ref = "ORD-ADVBYPASS-0001"
+        reserve_vouchers("WASSCE", 1, ref)
+        create_order(ref, "WASSCE", 1, 22.00, "0241112233", None, "MOMO_MTN")
+        complete_voucher_sale(ref)
+
+        payload = {
+            "exam_type": "WASSCE",
+            "consent_given": True,
+            "cores": {"English Language": "B2", "Core Mathematics": "B2", "Integrated Science": "B2", "Social Studies": "A1"},
+            "electives": {"Elective Mathematics": "A1", "Physics": "B2", "Chemistry": "B3"},
+            "programme": "Computer Science & Engineering",
+            "unlock_code": ref,
+        }
+        res = self.client.post("/api/advisor/analyze", json=payload)
+        self.assertEqual(res.status_code, 200)
+        analysis = res.json()["analysis"]
+        self.assertFalse(analysis["is_unlocked"])
+        self.assertEqual(analysis["tier"], "FREE")
+
+    def test_advisor_page_extracted_assets_and_clean_copy(self):
+        """Verifies advisor CSS/JS extraction, unique attestation IDs, and honest copy."""
+        res = self.client.get("/advisor")
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("/static/css/advisor.css", res.text)
+        self.assertIn("/static/js/advisor.js", res.text)
+        self.assertIn('id="advisor_bootstrap"', res.text)
+        self.assertIn('id="res_attestation_hash_top"', res.text)
+        self.assertIn('id="res_attestation_hash_footer"', res.text)
+        self.assertNotIn('id="res_attestation_hash"', res.text)
+        self.assertNotIn("+GH₵ 3 vs Decoy", res.text)
+        self.assertNotIn("89% of Parents", res.text)
+        self.assertNotIn("Mandatory Hard Limit", res.text)
+        self.assertNotIn('href="javascript:void(0)"', res.text)
+        self.assertIn('id="advisor_unlock_code_input"', res.text)
+        # Ensure extracted assets are actually served
+        self.assertEqual(self.client.get("/static/css/advisor.css").status_code, 200)
+        self.assertEqual(self.client.get("/static/js/advisor.js").status_code, 200)
+
+
 
 
 

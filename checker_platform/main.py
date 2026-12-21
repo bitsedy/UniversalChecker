@@ -2239,15 +2239,34 @@ async def advisor_page(request: Request):
     Educational Placement & Pathway Advisory Portal.
     Compliant with Ghana Data Protection Act, 2012 (Act 843).
     """
+    try:
+        price_basic = float(get_setting("price_ADVISORY_BASIC", "6.00"))
+    except (ValueError, TypeError):
+        price_basic = 6.00
+    try:
+        price_decoy = float(get_setting("price_ADVISORY_DECOY", "12.00"))
+    except (ValueError, TypeError):
+        price_decoy = 12.00
+    try:
+        price_hero = float(get_setting("price_ADVISORY_HERO", "15.00"))
+    except (ValueError, TypeError):
+        price_hero = 15.00
+
     return templates.TemplateResponse(
         request=request,
         name="advisor.html",
-        context={
-            "active_page": "advisor",
-            "bece_cores": BECE_CORE_SUBJECTS,
-            "bece_electives": BECE_ELECTIVE_SUBJECTS,
-            "wassce_grades": list(WASSCE_GRADE_VALUES.keys())
-        }
+        context=_public_context(
+            request,
+            "advisor",
+            bece_cores=BECE_CORE_SUBJECTS,
+            bece_electives=BECE_ELECTIVE_SUBJECTS,
+            wassce_grades=list(WASSCE_GRADE_VALUES.keys()),
+            advisory_prices={
+                "TIER_BASIC": price_basic,
+                "TIER_DECOY": price_decoy,
+                "TIER_HERO": price_hero,
+            },
+        ),
     )
 
 @app.post("/api/advisor/analyze")
@@ -2278,7 +2297,11 @@ async def api_advisor_analyze(req: AdvisoryRequest, request: Request):
             }
         )
 
-    tier = (req.tier or "FREE").strip().upper()
+    # Strictly ignore client-supplied req.tier to prevent paywall bypass.
+    # Upgrades are granted ONLY via a verified PAID advisory order (TIER_BASIC/DECOY/HERO)
+    # or explicit non-production test passcodes.
+    tier = "FREE"
+    valid_advisory_tiers = ("TIER_BASIC", "TIER_DECOY", "TIER_HERO")
     if req.unlock_code:
         code = req.unlock_code.strip()
         sk = get_setting("paystack_secret_key", "")
@@ -2288,8 +2311,9 @@ async def api_advisor_analyze(req: AdvisoryRequest, request: Request):
             tier = "TIER_HERO"
         else:
             order = get_order_details(code)
-            if order and order.get("payment_status") == "PAID":
-                tier = order.get("category", "TIER_HERO")
+            order_cat = str(order.get("category", "")).upper() if order else ""
+            if order and order.get("payment_status") == "PAID" and order_cat in valid_advisory_tiers:
+                tier = order_cat
 
     exam = req.exam_type.strip().upper()
     if exam == "BECE":
