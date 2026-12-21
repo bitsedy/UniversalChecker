@@ -759,8 +759,31 @@ class AdmissionScraperEngine:
             return result
 
         try:
-            async with httpx.AsyncClient(timeout=8.0, follow_redirects=True, max_redirects=2, headers=cls.HEADERS) as client:
-                res = await client.get(resolved_url)
+            from urllib.parse import urljoin
+            current_url = resolved_url
+            res = None
+            async with httpx.AsyncClient(timeout=8.0, follow_redirects=False, headers=cls.HEADERS) as client:
+                for _hop in range(3):
+                    res = await client.get(current_url)
+                    if res.status_code in (301, 302, 303, 307, 308):
+                        location = res.headers.get("location", "").strip()
+                        if not location:
+                            break
+                        next_url = urljoin(current_url, location)
+                        try:
+                            SSRFValidator.validate_url(next_url)
+                        except SSRFSecurityViolation as e:
+                            logger.warning(f"[SSRF Firewall] Blocked redirect hop '{next_url}': {e}")
+                            result["status"] = "SSRF_BLOCKED"
+                            result["notes"] = f"Security egress blocked redirect: {e}"
+                            return result
+                        current_url = next_url
+                        continue
+                    break
+                if res is None:
+                    result["status"] = "NETWORK_ERROR"
+                    result["notes"] = "No response received from portal."
+                    return result
                 latency = int((time.time() - start_t) * 1000)
                 result["latency_ms"] = latency
 

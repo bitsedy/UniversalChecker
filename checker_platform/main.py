@@ -709,8 +709,8 @@ def hash_password(password: str) -> str:
     key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 100_000)
     return f"pbkdf2:sha256:100000${salt}${key.hex()}"
 
-def verify_password(plain_password: str, stored_hash_or_plain: str) -> bool:
-    """Verifies a plain password against a stored PBKDF2 hash with automatic legacy migration."""
+def verify_password(plain_password: str, stored_hash_or_plain: str, allow_auto_migrate: bool = True) -> bool:
+    """Verifies a plain password against a stored PBKDF2 hash with optional legacy migration."""
     if stored_hash_or_plain.startswith("pbkdf2:sha256:"):
         try:
             parts = stored_hash_or_plain.split("$")
@@ -721,14 +721,15 @@ def verify_password(plain_password: str, stored_hash_or_plain: str) -> bool:
             return secrets.compare_digest(key.hex(), expected_hex)
         except Exception:
             return False
-    # If legacy plaintext detected, verify with constant-time comparison and auto-upgrade to PBKDF2
+    # If legacy plaintext detected, verify with constant-time comparison and optionally auto-upgrade to PBKDF2
     if secrets.compare_digest(plain_password, stored_hash_or_plain):
-        try:
-            new_hash = hash_password(plain_password)
-            update_setting("admin_password", new_hash)
-            logger.warning("[Security] Legacy plaintext password auto-migrated to PBKDF2 salted hash.")
-        except Exception:
-            pass
+        if allow_auto_migrate:
+            try:
+                new_hash = hash_password(plain_password)
+                update_setting("admin_password", new_hash)
+                logger.warning("[Security] Legacy plaintext password auto-migrated to PBKDF2 salted hash.")
+            except Exception:
+                pass
         return True
     return False
 
@@ -859,7 +860,6 @@ def verify_admin_stealth_access(request: Request) -> bool:
     gate_param = request.query_params.get("gate")
     if gate_param is not None:
         if expected_gate and secrets.compare_digest(gate_param.strip(), expected_gate):
-            AdminSecurityManager.unlock_ip(client_ip)
             return True
         logger.warning(f"[Stealth 404] Concealed admin route '{request.url.path}' from invalid gate param by IP '{client_ip}'")
         raise HTTPException(status_code=404, detail="Not Found")
@@ -868,7 +868,6 @@ def verify_admin_stealth_access(request: Request) -> bool:
     header_gate = request.headers.get("X-Admin-Gate")
     if header_gate is not None:
         if expected_gate and secrets.compare_digest(header_gate.strip(), expected_gate):
-            AdminSecurityManager.unlock_ip(client_ip)
             return True
         logger.warning(f"[Stealth 404] Concealed admin route '{request.url.path}' from invalid gate header by IP '{client_ip}'")
         raise HTTPException(status_code=404, detail="Not Found")
@@ -961,11 +960,10 @@ def get_current_admin(
         db_password = get_setting("admin_password", DEFAULT_ADMIN_PASSWORD_HASH).strip()
 
         is_user_ok = secrets.compare_digest(credentials.username.strip().lower(), expected_username.lower())
-        is_pass_ok = False
-        if env_password and verify_password(credentials.password.strip(), env_password.strip()):
-            is_pass_ok = True
-        elif db_password and verify_password(credentials.password.strip(), db_password):
-            is_pass_ok = True
+        if env_password and env_password.strip():
+            is_pass_ok = verify_password(credentials.password.strip(), env_password.strip(), allow_auto_migrate=False)
+        else:
+            is_pass_ok = bool(db_password and verify_password(credentials.password.strip(), db_password))
 
         if is_user_ok and is_pass_ok:
             AdminSecurityManager.record_success(client_ip)
@@ -1041,13 +1039,9 @@ async def admin_login_submit(request: Request):
         password = str(form.get("password", "")).strip()
         form_gate = str(form.get("gate", "")).strip()
 
-    # Unlock lockout if valid gate token provided in form, query, or cookie
     gate_param = form_gate or request.query_params.get("gate") or request.cookies.get("admin_gate_pass", "")
     expected_gate = os.environ.get("ADMIN_GATE_KEY", get_setting("admin_gate_key", "ghana2026_gate")).strip()
     valid_gate = gate_param if (gate_param and expected_gate and secrets.compare_digest(gate_param.strip(), expected_gate)) else ""
-
-    if valid_gate:
-        AdminSecurityManager.unlock_ip(client_ip)
 
     try:
         AdminSecurityManager.check_lockout(client_ip)
@@ -1059,7 +1053,7 @@ async def admin_login_submit(request: Request):
             name="admin_login.html",
             context={
                 "active_page": "admin_login",
-                "error": f"Security Lockout: {exc.detail} Please wait a few moments or open via your private gate link.",
+                "error": f"Security Lockout: {exc.detail} Please wait before trying again.",
                 "entered_username": username,
                 "gate": valid_gate
             },
@@ -1071,11 +1065,10 @@ async def admin_login_submit(request: Request):
     db_password = get_setting("admin_password", DEFAULT_ADMIN_PASSWORD_HASH).strip()
 
     is_user_ok = secrets.compare_digest(username.lower(), expected_username.lower())
-    is_pass_ok = False
-    if env_password and verify_password(password, env_password.strip()):
-        is_pass_ok = True
-    elif db_password and verify_password(password, db_password):
-        is_pass_ok = True
+    if env_password and env_password.strip():
+        is_pass_ok = verify_password(password, env_password.strip(), allow_auto_migrate=False)
+    else:
+        is_pass_ok = bool(db_password and verify_password(password, db_password))
 
     if not (is_user_ok and is_pass_ok):
         AdminSecurityManager.record_failure(client_ip)
@@ -1152,6 +1145,14 @@ async def admin_page(request: Request, admin_user: str = Depends(get_current_adm
         else:
             masked_secret = "••••••••"
 
+    def _mask_key(val: str) -> str:
+        s = (val or "").strip()
+        if not s:
+            return ""
+        if len(s) <= 4:
+            return "••••"
+        return "••••" + s[-4:]
+
     settings = {
         "price_WASSCE": get_setting("price_WASSCE", "22.00"),
         "price_BECE": get_setting("price_BECE", "18.00"),
@@ -1164,10 +1165,10 @@ async def admin_page(request: Request, admin_user: str = Depends(get_current_adm
         "admin_username": get_setting("admin_username", "admin"),
         "is_default_password": is_default_password,
         "env_password_override": bool(env_password),
-        "admin_gate_key": get_setting("admin_gate_key", "ghana2026_gate"),
+        "admin_gate_key": _mask_key(get_setting("admin_gate_key", "ghana2026_gate")),
         "admin_allowed_ips": get_setting("admin_allowed_ips", "127.0.0.1,::1"),
-        "arkesel_api_key": get_setting("arkesel_api_key", ""),
-        "mnotify_api_key": get_setting("mnotify_api_key", ""),
+        "arkesel_api_key": _mask_key(get_setting("arkesel_api_key", "")),
+        "mnotify_api_key": _mask_key(get_setting("mnotify_api_key", "")),
         "support_phone": get_setting("support_phone", "+233 24 000 0000"),
         "support_whatsapp": get_setting("support_whatsapp", "+233509512942"),
     }
@@ -1202,20 +1203,20 @@ async def admin_logout(request: Request):
     <meta http-equiv="refresh" content="2;url=/admin/login?logged_out=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background: #0b0f19; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-        .card { text-align: center; background: #131b2e; padding: 2.5rem 3rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 20px 40px rgba(0,0,0,0.5); max-width: 420px; }
-        .icon { font-size: 2.5rem; margin-bottom: 1rem; }
-        h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #fff; }
-        p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
-        .actions { margin-top: 1.75rem; display: flex; gap: 1rem; justify-content: center; }
-        .btn { padding: 0.6rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 700; }
-        .btn-login { background: #f59e0b; color: #000; }
-        .btn-home { background: rgba(255,255,255,0.06); color: #cbd5e1; }
+        body { background: #f8fafc; color: #0f172a; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 1rem; }
+        .card { text-align: center; background: #ffffff; padding: 2.5rem 2.25rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); max-width: 420px; width: 100%; }
+        .icon { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 16px; background: #ecfdf5; border: 1px solid #a7f3d0; margin-bottom: 1rem; }
+        h2 { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem 0; color: #0f172a; }
+        p { color: #475569; font-size: 0.92rem; line-height: 1.5; margin: 0; }
+        .actions { margin-top: 1.75rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .btn { padding: 0.7rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.875rem; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
+        .btn-login { background: #0f766e; color: #ffffff; }
+        .btn-home { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
     </style>
 </head>
 <body>
     <div class="card">
-        <div class="icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+        <div class="icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
         <h2>Logged Out Successfully</h2>
         <p>Your admin session credentials have been cleared from this browser session.</p>
         <div class="actions">
@@ -1321,7 +1322,7 @@ class SettingsUpdateRequest(BaseModel):
     sms_sender_id: Optional[str] = None
     paystack_public_key: Optional[str] = None
     paystack_secret_key: Optional[str] = None
-    inventory_mode: Optional[str] = "BATCH"
+    inventory_mode: Optional[str] = None
     admin_username: Optional[str] = None
     admin_password: Optional[str] = None
     admin_gate_key: Optional[str] = None
@@ -2087,19 +2088,47 @@ async def api_admin_bulk_import(req: BulkImportRequest, request: Request, admin_
 
 @app.post("/api/admin/settings")
 async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Updates retail pricing and portal settings with salted password hashing and audit logging."""
+    """Updates retail pricing and portal settings with validation, secret masking, and audit logging."""
     client_ip = AdminSecurityManager.get_client_ip(request)
     audited_changes: Dict[str, Any] = {}
 
-    if req.price_WASSCE is not None:
-        update_setting("price_WASSCE", str(req.price_WASSCE))
-        audited_changes["price_WASSCE"] = str(req.price_WASSCE)
-    if req.price_BECE is not None:
-        update_setting("price_BECE", str(req.price_BECE))
-        audited_changes["price_BECE"] = str(req.price_BECE)
-    if req.price_CSSPS is not None:
-        update_setting("price_CSSPS", str(req.price_CSSPS))
-        audited_changes["price_CSSPS"] = str(req.price_CSSPS)
+    # Validate prices before mutating any setting
+    validated_prices: Dict[str, str] = {}
+    for field_name, raw_val in (
+        ("price_WASSCE", req.price_WASSCE),
+        ("price_BECE", req.price_BECE),
+        ("price_CSSPS", req.price_CSSPS),
+    ):
+        if raw_val is not None:
+            try:
+                p = float(str(raw_val).strip())
+            except (ValueError, TypeError):
+                return JSONResponse(status_code=400, content={"success": False, "message": f"Invalid price value for {field_name}."})
+            if p < 0.50 or p > 5000.00:
+                return JSONResponse(status_code=400, content={"success": False, "message": f"{field_name} must be between GH₵ 0.50 and GH₵ 5,000.00."})
+            validated_prices[field_name] = f"{p:.2f}"
+
+    # Validate inventory_mode before mutating
+    sk_active = get_setting("paystack_secret_key", "").strip()
+    is_live_key = bool(sk_active.startswith("sk_live_") and not is_test_environment())
+    clean_mode: Optional[str] = None
+    if req.inventory_mode is not None and req.inventory_mode.strip():
+        clean_mode = req.inventory_mode.strip().upper()
+        if clean_mode not in ("BATCH", "DEMO_GENERATE"):
+            return JSONResponse(status_code=400, content={"success": False, "message": "Invalid inventory_mode. Must be 'BATCH' or 'DEMO_GENERATE'."})
+        if clean_mode == "DEMO_GENERATE" and is_live_key:
+            return JSONResponse(status_code=400, content={"success": False, "message": "DEMO_GENERATE mode is blocked while a live Paystack key is active."})
+
+    # Validate username/password before mutating
+    if req.admin_username and req.admin_username.strip() and len(req.admin_username.strip()) < 3:
+        return JSONResponse(status_code=400, content={"success": False, "message": "Admin username must be at least 3 characters long."})
+    if req.admin_password and req.admin_password.strip() and len(req.admin_password.strip()) < 8:
+        return JSONResponse(status_code=400, content={"success": False, "message": "Admin password must be at least 8 characters long."})
+
+    for field_name, formatted_val in validated_prices.items():
+        update_setting(field_name, formatted_val)
+        audited_changes[field_name] = formatted_val
+
     if req.sms_sender_id is not None:
         update_setting("sms_sender_id", req.sms_sender_id.strip())
         audited_changes["sms_sender_id"] = req.sms_sender_id.strip()
@@ -2108,18 +2137,17 @@ async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, 
         update_setting("paystack_public_key", req.paystack_public_key.strip())
         audited_changes["paystack_public_key_updated"] = True
 
-    # Only update secret key if a non-empty string is provided (prevents wiping key on general save)
-    if req.paystack_secret_key and req.paystack_secret_key.strip():
+    if req.paystack_secret_key and req.paystack_secret_key.strip() and not req.paystack_secret_key.strip().startswith("••••"):
         update_setting("paystack_secret_key", req.paystack_secret_key.strip())
         audited_changes["paystack_secret_key_updated"] = True
         logger.info(f"[Admin Audit] Paystack secret key updated by '{admin_user}' ({client_ip}).")
 
-    if req.arkesel_api_key is not None and req.arkesel_api_key.strip():
+    if req.arkesel_api_key is not None and req.arkesel_api_key.strip() and not req.arkesel_api_key.strip().startswith("••••"):
         update_setting("arkesel_api_key", req.arkesel_api_key.strip())
         audited_changes["arkesel_api_key_updated"] = True
         logger.info(f"[Admin Audit] Arkesel SMS gateway key updated by '{admin_user}' ({client_ip}).")
 
-    if req.mnotify_api_key is not None and req.mnotify_api_key.strip():
+    if req.mnotify_api_key is not None and req.mnotify_api_key.strip() and not req.mnotify_api_key.strip().startswith("••••"):
         update_setting("mnotify_api_key", req.mnotify_api_key.strip())
         audited_changes["mnotify_api_key_updated"] = True
         logger.info(f"[Admin Audit] mNotify SMS gateway key updated by '{admin_user}' ({client_ip}).")
@@ -2132,12 +2160,34 @@ async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, 
         update_setting("support_whatsapp", req.support_whatsapp.strip())
         audited_changes["support_whatsapp"] = req.support_whatsapp.strip()
 
-    if req.inventory_mode:
-        update_setting("inventory_mode", req.inventory_mode.strip())
-        audited_changes["inventory_mode"] = req.inventory_mode.strip()
+    if clean_mode:
+        update_setting("inventory_mode", clean_mode)
+        audited_changes["inventory_mode"] = clean_mode
+
+    if req.admin_username and req.admin_username.strip():
+        new_username = req.admin_username.strip()
+        update_setting("admin_username", new_username)
+        audited_changes["admin_username_updated"] = True
+        logger.info(f"[Admin Audit] Admin username changed to '{new_username}' by '{admin_user}' ({client_ip}).")
+
+    if req.admin_password and req.admin_password.strip():
+        hashed_pass = hash_password(req.admin_password.strip())
+        update_setting("admin_password", hashed_pass)
+        audited_changes["admin_password_updated"] = True
+        logger.info(f"[Admin Audit] Admin password securely changed and hashed by '{admin_user}' ({client_ip}).")
+
+    if req.admin_gate_key and req.admin_gate_key.strip() and not req.admin_gate_key.strip().startswith("••••"):
+        update_setting("admin_gate_key", req.admin_gate_key.strip())
+        audited_changes["admin_gate_key_updated"] = True
+        logger.info(f"[Admin Audit] Admin gate key updated by '{admin_user}' ({client_ip}).")
+
+    if req.admin_allowed_ips is not None:
+        update_setting("admin_allowed_ips", req.admin_allowed_ips.strip())
+        audited_changes["admin_allowed_ips_updated"] = True
+        logger.info(f"[Admin Audit] Admin allowed IPs updated by '{admin_user}' ({client_ip}).")
 
     if audited_changes:
-        logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) updated settings: {audited_changes}")
+        logger.info(f"[Admin Audit] User '{admin_user}' ({client_ip}) updated settings keys: {sorted(audited_changes.keys())}")
         try:
             append_audit_block(
                 action="ADMIN_SETTINGS_UPDATED",
@@ -2147,34 +2197,17 @@ async def api_admin_save_settings(req: SettingsUpdateRequest, request: Request, 
         except Exception as e:
             logger.warning(f"Audit block append failed: {e}")
 
-    if req.admin_username and req.admin_username.strip():
-        new_username = req.admin_username.strip()
-        if len(new_username) < 3:
-            return JSONResponse(status_code=400, content={"success": False, "message": "Admin username must be at least 3 characters long."})
-        update_setting("admin_username", new_username)
-        logger.info(f"[Admin Audit] Admin username changed to '{new_username}' by '{admin_user}' ({client_ip}).")
-
-    if req.admin_password and req.admin_password.strip():
-        new_pass = req.admin_password.strip()
-        if len(new_pass) < 8:
-            return JSONResponse(status_code=400, content={"success": False, "message": "Admin password must be at least 8 characters long."})
-        hashed_pass = hash_password(new_pass)
-        update_setting("admin_password", hashed_pass)
-        logger.info(f"[Admin Audit] Admin password securely changed and hashed by '{admin_user}' ({client_ip}).")
-
-    if req.admin_gate_key and req.admin_gate_key.strip():
-        update_setting("admin_gate_key", req.admin_gate_key.strip())
-        logger.info(f"[Admin Audit] Admin gate key updated by '{admin_user}' ({client_ip}).")
-
-    if req.admin_allowed_ips is not None:
-        update_setting("admin_allowed_ips", req.admin_allowed_ips.strip())
-        logger.info(f"[Admin Audit] Admin allowed IPs updated by '{admin_user}' ({client_ip}).")
-
     return {"success": True}
 
 @app.post("/api/admin/inventory/generate-demo")
 async def api_admin_generate_demo_batch(req: GenerateBatchRequest, request: Request, admin_user: str = Depends(get_current_admin)):
-    """Generates random authentic-style vouchers directly into inventory."""
+    """Generates random authentic-style vouchers directly into inventory (blocked in live Paystack mode)."""
+    sk_active = get_setting("paystack_secret_key", "").strip()
+    if sk_active.startswith("sk_live_") and not is_test_environment():
+        return JSONResponse(
+            status_code=400,
+            content={"success": False, "message": "Demo voucher generation is disabled while a live Paystack key is active."},
+        )
     client_ip = AdminSecurityManager.get_client_ip(request)
     clean_cat = req.category.strip().upper()
     categories = ["WASSCE", "BECE", "CSSPS"] if clean_cat == "ALL" else [clean_cat]

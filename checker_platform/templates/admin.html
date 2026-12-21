@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}Executive Operational Command & Inventory Control | CheckerPay Ghana{% endblock %}
+{% block meta_robots %}noindex, nofollow, noarchive{% endblock %}
 
 {% block extra_head %}
-<meta name="robots" content="noindex, nofollow, noarchive">
 <!-- Chart.js for Visual Telemetry & Analytics (Subresource Integrity Enforced) -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" integrity="sha384-e6cc9LaIG7xZ3XD5B+jtr1NhTWPQGQdRCh6xiZ+ZFUtWCpg4ycv3Sh+SkZoopvUY" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js" integrity="sha384-e6cc9LaIG7xZ3XD5B+jtr1NhTWPQGQdRCh6xiZ+ZFUtWCpg4ycv3Sh+SkZoopvUY" crossorigin="anonymous" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -43,25 +43,27 @@
     <div>
       <div style="font-weight: 800; color: #b91c1c; font-size: 0.95rem; margin-bottom: 2px;">SECURITY WARNING: Default Admin Password Active!</div>
       <div style="font-size: 0.825rem; color: var(--text-main); line-height: 1.45;">
-        Your platform is currently protected only by the factory default password (<code>ghana2026</code>). 
+        Your platform is currently using the factory default password. Please change it immediately. 
         Click <strong>Settings &amp; Security</strong> below to set a new password, or set <code>ADMIN_PASSWORD</code> in cloud environment variables.
       </div>
     </div>
   </div>
   {% endif %}
 
+  <div id="admin_notice_banner" role="alert" style="display: none;"></div>
+
   <!-- NAVIGATION TABS (Top-Level Command Switcher) -->
-  <div style="display: flex; gap: 8px; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; flex-wrap: wrap;">
-    <button type="button" id="tab_btn_analytics" onclick="switchAdminTab('analytics')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--ghana-gold); border-bottom: 3px solid var(--ghana-gold); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+  <div role="tablist" aria-label="Admin dashboard sections" style="display: flex; gap: 8px; margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem; flex-wrap: wrap;">
+    <button type="button" role="tab" aria-selected="true" id="tab_btn_analytics" onclick="switchAdminTab('analytics')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--ghana-gold); border-bottom: 3px solid var(--ghana-gold); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
       Visual Analytics &amp; Telemetry
     </button>
-    <button type="button" id="tab_btn_inventory" onclick="switchAdminTab('inventory')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_inventory" onclick="switchAdminTab('inventory')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
       Inventory &amp; Batch Management
     </button>
-    <button type="button" id="tab_btn_scraper" onclick="switchAdminTab('scraper')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_scraper" onclick="switchAdminTab('scraper')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
       Admissions Scraper Fleet
     </button>
-    <button type="button" id="tab_btn_settings" onclick="switchAdminTab('settings')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+    <button type="button" role="tab" aria-selected="false" id="tab_btn_settings" onclick="switchAdminTab('settings')" style="background: none; border: none; font-size: 0.95rem; font-weight: 800; color: var(--text-muted); padding: 0.5rem 1.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
       Settings &amp; Security Gateway
     </button>
   </div>
@@ -136,17 +138,17 @@
         </div>
       </div>
 
-      <!-- Card 4: Placement Advisor Telemetry -->
+      <!-- Card 4: Act 843 Zero-Retention Privacy Guarantee -->
       <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Placement Evaluations</div>
-          <div id="kpi_advisory" style="font-size: 1.8rem; font-weight: 900; color: #0369a1; margin-top: 4px;">
-            {{ analytics.placement_intelligence.total_evaluations }}
+          <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Advisor Privacy Guarantee</div>
+          <div id="kpi_advisory" style="font-size: 1.4rem; font-weight: 900; color: #047857; margin-top: 4px;">
+            Zero-Retention
           </div>
         </div>
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; font-size: 0.725rem; color: var(--text-muted);">
-          <span>Scholarships Matched:</span>
-          <strong id="kpi_schol_count" style="color: #b45309;">{{ analytics.placement_intelligence.scholarships_matched }}</strong>
+          <span>Grades Stored:</span>
+          <strong id="kpi_schol_count" style="color: #047857;">0 (Act 843 Active)</strong>
         </div>
       </div>
 
@@ -230,16 +232,16 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
           <div>
             <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">
-              Candidate Academic Aggregate Distribution
+              Order Conversion Funnel
             </h3>
             <p style="font-size: 0.775rem; color: var(--text-muted); margin: 2px 0 0 0;">
-              WASSCE &amp; BECE applicant aggregate score brackets evaluated
+              Initiated vs Paid &amp; Delivered vs Pending / Failed orders
             </p>
           </div>
-          <span class="card-badge card-badge-fast" style="font-size: 0.7rem;">Act 843 In-Memory</span>
+          <span class="card-badge card-badge-fast" style="font-size: 0.7rem;">Live Orders</span>
         </div>
         <div style="position: relative; height: 250px; width: 100%;">
-          <canvas id="chart_aggregate_histogram"></canvas>
+          <canvas id="chart_order_funnel"></canvas>
         </div>
       </div>
 
@@ -263,18 +265,30 @@
         </div>
       </div>
 
-      <!-- Chart F: Demanded Academic Disciplines -->
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem;">
-        <div style="margin-bottom: 1rem;">
+      <!-- Recent Transactions Table (Masked Phones) -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; overflow: hidden;">
+        <div style="margin-bottom: 0.85rem;">
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin: 0;">
-            Top Candidate Placement Disciplines
+            Recent Transactions
           </h3>
           <p style="font-size: 0.775rem; color: var(--text-muted); margin: 2px 0 0 0;">
-            Most sought-after undergraduate &amp; high school faculties
+            Latest orders with privacy-masked phone numbers
           </p>
         </div>
-        <div style="position: relative; height: 240px; width: 100%;">
-          <canvas id="chart_disciplines"></canvas>
+        <div style="overflow-x: auto; max-height: 240px; overflow-y: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
+            <caption class="sr-only">Recent voucher and advisory orders</caption>
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-strong); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase;">
+                <th scope="col" style="padding: 6px 10px;">Reference</th>
+                <th scope="col" style="padding: 6px 10px;">Item</th>
+                <th scope="col" style="padding: 6px 10px;">Phone</th>
+                <th scope="col" style="padding: 6px 10px; text-align: right;">Amount</th>
+                <th scope="col" style="padding: 6px 10px; text-align: right;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent_orders_tbody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -509,7 +523,8 @@
             <textarea id="import_data" class="form-input" rows="5" placeholder="WSC2026881901, 847192847192&#10;WSC2026881902, 381928471920" style="font-family: monospace; font-size: 0.8rem;" required></textarea>
           </div>
 
-          <button type="submit" id="btn_import" class="btn-buy" style="font-size: 0.85rem; padding: 0.75rem 1rem;">
+          <div id="bulk_import_errors" role="alert" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:var(--radius-sm);padding:0.75rem 0.9rem;margin-bottom:0.85rem;font-size:0.82rem;"></div>
+        <button type="submit" id="btn_import" class="btn-buy" style="font-size: 0.85rem; padding: 0.75rem 1rem;">
             Load Batch Into Inventory
           </button>
         </form>
@@ -663,7 +678,7 @@
 
         <div class="form-group" style="margin-bottom: 1rem;">
           <label class="form-label" for="cfg_admin_gate_key">Stealth Admin Gate Key (?gate=...)</label>
-          <input type="text" id="cfg_admin_gate_key" value="{{ settings.admin_gate_key }}" class="form-input" placeholder="ghana2026_gate">
+          <input type="text" id="cfg_admin_gate_key" value="{{ settings.admin_gate_key }}" class="form-input" placeholder="Leave masked to keep current gate key">
         </div>
 
         <div class="form-group" style="margin-bottom: 1.5rem;">
@@ -686,10 +701,10 @@
   font-size: 0.8rem;
   font-weight: 800;
 }
-.health-HEALTHY, .health-healthy { color: #10b981; }
-.health-SUFFICIENT, .health-sufficient { color: #38bdf8; }
-.health-LOW, .health-low { color: #f59e0b; }
-.health-CRITICAL, .health-critical { color: #ef4444; }
+.health-HEALTHY, .health-healthy { color: #047857; }
+.health-SUFFICIENT, .health-sufficient { color: #0369a1; }
+.health-LOW, .health-low { color: #b45309; }
+.health-CRITICAL, .health-critical, .health-DEPLETED, .health-depleted { color: #b91c1c; }
 
 .inventory-mode-card {
   background: #f8fafc;
@@ -731,633 +746,12 @@
 </style>
 
 <!-- INITIAL ANALYTICS DATA (SAFELY EMBEDDED) -->
-<div id="initial_analytics_data" style="display: none;">{{ analytics|tojson }}</div>
+<script type="application/json" id="initial_analytics_data">{{ analytics|tojson }}</script>
+<script type="application/json" id="initial_recent_orders">{{ metrics.recent_orders|default([])|tojson }}</script>
 
 <!-- CHART.JS LOGIC & ASYNC TELEMETRY ENGINE -->
-<script>
-let currentWindow = "7d";
-let charts = {};
-const initialAnalytics = JSON.parse(document.getElementById("initial_analytics_data").textContent || "{}");
+{% endblock %}
 
-// Tab switching
-function switchAdminTab(tabName) {
-  const tabs = ["analytics", "inventory", "scraper", "settings"];
-  tabs.forEach(t => {
-    const btn = document.getElementById(`tab_btn_${t}`);
-    const content = document.getElementById(`tab_content_${t}`);
-    if (btn) {
-      if (t === tabName) {
-        btn.style.color = "var(--ghana-gold)";
-        btn.style.borderBottom = "3px solid var(--ghana-gold)";
-      } else {
-        btn.style.color = "var(--text-muted)";
-        btn.style.borderBottom = "none";
-      }
-    }
-    if (content) {
-      content.style.display = (t === tabName) ? "block" : "none";
-    }
-  });
-
-  // Trigger chart resize when switching back to analytics
-  if (tabName === "analytics") {
-    Object.values(charts).forEach(c => {
-      try { c.resize(); } catch (e) {}
-    });
-  }
-}
-
-function updateModeSelection(mode) {
-  const lDemo = document.getElementById("label_mode_demo");
-  const lBatch = document.getElementById("label_mode_batch");
-  if (lDemo) {
-    lDemo.classList.toggle("active-mode", mode === "DEMO_GENERATE");
-    lDemo.style.borderColor = (mode === "DEMO_GENERATE") ? "var(--ghana-gold)" : "var(--border-subtle)";
-  }
-  if (lBatch) {
-    lBatch.classList.toggle("active-mode", mode === "BATCH");
-    lBatch.style.borderColor = (mode === "BATCH") ? "var(--ghana-gold)" : "var(--border-subtle)";
-  }
-}
-
-async function saveInventoryModeOnly() {
-  const btn = document.getElementById("btn_save_mode");
-  const selectedMode = document.querySelector('input[name="cfg_inventory_mode"]:checked')?.value || "BATCH";
-  btn.innerText = "Saving...";
-  btn.disabled = true;
-
-  try {
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ inventory_mode: selectedMode })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert(`Success: Inventory Mode updated to ${selectedMode === 'DEMO_GENERATE' ? 'Dynamic Demo Generator' : 'Strict Wholesale Batch'}.`);
-      window.location.reload();
-    } else {
-      alert("Error: " + (data.message || "Failed to update mode"));
-    }
-  } catch (err) {
-    alert("Network error: " + err.message);
-  } finally {
-    btn.innerText = "Save Inventory Mode Setting";
-    btn.disabled = false;
-  }
-}
-
-// ============================================================================
-// VISUAL CHART.JS RENDERING ENGINE
-// ============================================================================
-
-function initAllCharts(data) {
-  if (typeof Chart === "undefined") {
-    console.warn("Chart.js failed to load from CDN. Rendering fallback.");
-    return;
-  }
-
-  // Global Chart.js Light Mode Defaults
-  Chart.defaults.color = "#64748b";
-  Chart.defaults.borderColor = "rgba(0, 0, 0, 0.06)";
-  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-
-  // 1. Revenue & Order Velocity Timeline
-  const ctxTimeline = document.getElementById("chart_revenue_timeline")?.getContext("2d");
-  if (ctxTimeline) {
-    const revGradient = ctxTimeline.createLinearGradient(0, 0, 0, 260);
-    revGradient.addColorStop(0, "rgba(245, 158, 11, 0.35)");
-    revGradient.addColorStop(1, "rgba(245, 158, 11, 0.0)");
-
-    charts.timeline = new Chart(ctxTimeline, {
-      type: "line",
-      data: {
-        labels: data.financials.timeline.labels,
-        datasets: [
-          {
-            label: "Revenue (GH₵)",
-            data: data.financials.timeline.revenues,
-            borderColor: "#f59e0b",
-            backgroundColor: revGradient,
-            borderWidth: 2.5,
-            fill: true,
-            tension: 0.35,
-            yAxisID: "y"
-          },
-          {
-            label: "Paid Orders",
-            data: data.financials.timeline.orders,
-            borderColor: "#10b981",
-            backgroundColor: "rgba(16, 185, 129, 0.15)",
-            borderWidth: 2,
-            type: "bar",
-            borderRadius: 4,
-            yAxisID: "y1"
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: "index", intersect: false },
-        scales: {
-          y: {
-            type: "linear",
-            display: true,
-            position: "left",
-            ticks: { callback: v => "GH₵ " + v }
-          },
-          y1: {
-            type: "linear",
-            display: true,
-            position: "right",
-            grid: { drawOnChartArea: false },
-            ticks: { precision: 0 }
-          }
-        }
-      }
-    });
-  }
-
-  // 2. Examination Portal Share (Doughnut)
-  const ctxCategory = document.getElementById("chart_category_doughnut")?.getContext("2d");
-  if (ctxCategory) {
-    const catLabels = data.financials.revenue_by_category.map(c => c.category);
-    const catRevenues = data.financials.revenue_by_category.map(c => c.revenue);
-    charts.category = new Chart(ctxCategory, {
-      type: "doughnut",
-      data: {
-        labels: catLabels,
-        datasets: [{
-          data: catRevenues,
-          backgroundColor: ["#f59e0b", "#10b981", "#0284c7"],
-          borderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "68%",
-        plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 12, padding: 12 } },
-          tooltip: {
-            callbacks: {
-              label: ctx => ` ${ctx.label}: GH₵ ${ctx.raw.toFixed(2)}`
-            }
-          }
-        }
-      }
-    });
-  }
-
-  // 3. Category Inventory Levels (Stacked Bar)
-  const ctxInventory = document.getElementById("chart_inventory_bars")?.getContext("2d");
-  if (ctxInventory) {
-    const invLabels = data.inventory.categories.map(c => c.category);
-    const unsoldData = data.inventory.categories.map(c => c.unsold);
-    const reservedData = data.inventory.categories.map(c => c.reserved);
-    const soldData = data.inventory.categories.map(c => c.sold);
-
-    charts.inventory = new Chart(ctxInventory, {
-      type: "bar",
-      data: {
-        labels: invLabels,
-        datasets: [
-          { label: "Available", data: unsoldData, backgroundColor: "#10b981", borderRadius: 4 },
-          { label: "In Checkout", data: reservedData, backgroundColor: "#f59e0b", borderRadius: 4 },
-          { label: "Fulfilled", data: soldData, backgroundColor: "#64748b", borderRadius: 4 }
-        ]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-          x: { stacked: true },
-          y: { stacked: true }
-        },
-        plugins: {
-          legend: { position: "top", labels: { boxWidth: 10, padding: 10 } }
-        }
-      }
-    });
-  }
-
-  // 4. Candidate Academic Score Histogram
-  const ctxHistogram = document.getElementById("chart_aggregate_histogram")?.getContext("2d");
-  if (ctxHistogram) {
-    const histLabels = data.placement_intelligence.aggregate_distribution.map(d => d.bracket);
-    const histCounts = data.placement_intelligence.aggregate_distribution.map(d => d.count);
-
-    charts.histogram = new Chart(ctxHistogram, {
-      type: "bar",
-      data: {
-        labels: histLabels,
-        datasets: [{
-          label: "Evaluated Candidates",
-          data: histCounts,
-          backgroundColor: ["#10b981", "#38bdf8", "#f59e0b", "#f97316", "#ef4444"],
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { beginAtZero: true, ticks: { precision: 0 } }
-        }
-      }
-    });
-  }
-
-  // 5. Payment Telco Channels (Doughnut / Polar)
-  const ctxPayment = document.getElementById("chart_payment_channels")?.getContext("2d");
-  if (ctxPayment) {
-    const pLabels = data.financials.payment_methods.map(p => p.label);
-    const pCounts = data.financials.payment_methods.map(p => p.count);
-
-    charts.payment = new Chart(ctxPayment, {
-      type: "doughnut",
-      data: {
-        labels: pLabels.length > 0 ? pLabels : ["MTN MoMo", "Telecel Cash", "Paystack"],
-        datasets: [{
-          data: pCounts.length > 0 ? pCounts : [5, 2, 1],
-          backgroundColor: ["#eab308", "#ef4444", "#3b82f6", "#10b981", "#8b5cf6"],
-          borderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: "60%",
-        plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 10, padding: 8 } }
-        }
-      }
-    });
-  }
-
-  // 6. Placement Disciplines
-  const ctxDisciplines = document.getElementById("chart_disciplines")?.getContext("2d");
-  if (ctxDisciplines) {
-    const dLabels = data.placement_intelligence.top_disciplines.map(d => d.discipline);
-    const dCounts = data.placement_intelligence.top_disciplines.map(d => d.count);
-
-    charts.disciplines = new Chart(ctxDisciplines, {
-      type: "bar",
-      data: {
-        labels: dLabels,
-        datasets: [{
-          label: "Inquiries",
-          data: dCounts,
-          backgroundColor: "rgba(56, 189, 248, 0.75)",
-          borderRadius: 4
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { beginAtZero: true, ticks: { precision: 0 } }
-        }
-      }
-    });
-  }
-}
-
-function updateChartsData(data) {
-  // Update KPI Tiles
-  document.getElementById("kpi_revenue").innerText = `GH₵ ${data.financials.window_revenue.toFixed(2)}`;
-  document.getElementById("kpi_aov").innerText = `GH₵ ${data.financials.average_order_value.toFixed(2)}`;
-  document.getElementById("kpi_orders").innerText = data.financials.window_orders;
-  document.getElementById("kpi_conversion").innerText = `${data.financials.conversion_rate_pct}%`;
-  document.getElementById("kpi_unsold").innerText = data.inventory.total_unsold;
-  document.getElementById("kpi_stock_pct").innerText = `${data.inventory.overall_availability_pct}%`;
-  document.getElementById("kpi_advisory").innerText = data.placement_intelligence.total_evaluations;
-  document.getElementById("kpi_schol_count").innerText = data.placement_intelligence.scholarships_matched;
-  document.getElementById("kpi_blocks").innerText = data.security.total_blocks;
-
-  // 1. Update Timeline
-  if (charts.timeline) {
-    charts.timeline.data.labels = data.financials.timeline.labels;
-    charts.timeline.data.datasets[0].data = data.financials.timeline.revenues;
-    charts.timeline.data.datasets[1].data = data.financials.timeline.orders;
-    charts.timeline.update();
-  }
-
-  // 2. Update Category Share
-  if (charts.category) {
-    charts.category.data.labels = data.financials.revenue_by_category.map(c => c.category);
-    charts.category.data.datasets[0].data = data.financials.revenue_by_category.map(c => c.revenue);
-    charts.category.update();
-  }
-
-  // 3. Update Inventory Bars
-  if (charts.inventory) {
-    charts.inventory.data.labels = data.inventory.categories.map(c => c.category);
-    charts.inventory.data.datasets[0].data = data.inventory.categories.map(c => c.unsold);
-    charts.inventory.data.datasets[1].data = data.inventory.categories.map(c => c.reserved);
-    charts.inventory.data.datasets[2].data = data.inventory.categories.map(c => c.sold);
-    charts.inventory.update();
-  }
-
-  // 4. Update Aggregate Histogram
-  if (charts.histogram) {
-    charts.histogram.data.labels = data.placement_intelligence.aggregate_distribution.map(d => d.bracket);
-    charts.histogram.data.datasets[0].data = data.placement_intelligence.aggregate_distribution.map(d => d.count);
-    charts.histogram.update();
-  }
-
-  // 5. Update Payment Channels
-  if (charts.payment) {
-    charts.payment.data.labels = data.financials.payment_methods.map(p => p.label);
-    charts.payment.data.datasets[0].data = data.financials.payment_methods.map(p => p.count);
-    charts.payment.update();
-  }
-
-  // 6. Update Disciplines
-  if (charts.disciplines) {
-    charts.disciplines.data.labels = data.placement_intelligence.top_disciplines.map(d => d.discipline);
-    charts.disciplines.data.datasets[0].data = data.placement_intelligence.top_disciplines.map(d => d.count);
-    charts.disciplines.update();
-  }
-
-  // Update Merkle Blocks — XSS-safe via DOM API (no innerHTML for server-supplied data)
-  const stream = document.getElementById("merkle_blocks_stream");
-  if (stream && data.security.recent_ledger_blocks) {
-    stream.replaceChildren();
-    data.security.recent_ledger_blocks.forEach(blk => {
-      const row = document.createElement("div");
-      row.style.cssText = "background:#f8fafc;border:1px solid var(--border-subtle);padding:8px 12px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;";
-
-      const left = document.createElement("div");
-
-      const blockNum = document.createElement("span");
-      blockNum.style.cssText = "color:var(--ghana-gold);font-weight:800;";
-      blockNum.textContent = `Block #${blk.block_index}`;
-
-      const actionType = document.createElement("span");
-      actionType.style.cssText = "color:#0369a1;margin-left:8px;";
-      actionType.textContent = blk.action_type;
-
-      const actor = document.createElement("span");
-      actor.style.cssText = "color:var(--text-dim);margin-left:8px;";
-      actor.textContent = `by ${blk.actor}`;
-
-      left.appendChild(blockNum);
-      left.appendChild(actionType);
-      left.appendChild(actor);
-
-      const right = document.createElement("div");
-      right.style.cssText = "display:flex;align-items:center;gap:10px;";
-
-      const hashSpan = document.createElement("span");
-      hashSpan.style.cssText = "color:var(--text-main);";
-      const hashLabel = document.createTextNode("Hash: ");
-      const hashCode = document.createElement("code");
-      hashCode.textContent = blk.hash_snippet;
-      hashSpan.appendChild(hashLabel);
-      hashSpan.appendChild(hashCode);
-
-      const tsSpan = document.createElement("span");
-      tsSpan.style.cssText = "color:var(--text-dim);font-size:0.7rem;";
-      tsSpan.textContent = blk.timestamp_str;
-
-      const checkmark = document.createElement("span");
-      checkmark.style.cssText = "color:#059669;font-weight:700;font-size:0.7rem;";
-      checkmark.textContent = "✓";
-
-      right.appendChild(hashSpan);
-      right.appendChild(tsSpan);
-      right.appendChild(checkmark);
-
-      row.appendChild(left);
-      row.appendChild(right);
-      stream.appendChild(row);
-    });
-  }
-}
-
-async function changeAnalyticsWindow(win) {
-  currentWindow = win;
-  ["24h", "7d", "30d", "all"].forEach(w => {
-    const btn = document.getElementById(`btn_win_${w}`);
-    if (btn) {
-      if (w === win) btn.classList.add("active");
-      else btn.classList.remove("active");
-    }
-  });
-
-  await refreshAnalytics(false);
-}
-
-async function refreshAnalytics(isManual = false) {
-  const btn = document.getElementById("btn_telemetry_refresh");
-  const timeLabel = document.getElementById("telemetry_last_updated");
-  if (btn && isManual) {
-    btn.innerHTML = "Refreshing...";
-    btn.disabled = true;
-  }
-
-  try {
-    const res = await fetch(`/api/admin/analytics?window=${currentWindow}`);
-    const data = await res.json();
-    if (res.ok && data.success) {
-      updateChartsData(data);
-      if (timeLabel) {
-        const d = new Date();
-        timeLabel.innerText = `Updated at ${d.toLocaleTimeString()}`;
-      }
-    }
-  } catch (err) {
-    console.error("Failed to refresh telemetry:", err);
-  } finally {
-    if (btn && isManual) {
-      btn.innerHTML = "Refresh Telemetry";
-      btn.disabled = false;
-    }
-  }
-}
-
-// Background auto-refresh every 30 seconds
-setInterval(() => {
-  const analyticsTab = document.getElementById("tab_content_analytics");
-  if (analyticsTab && analyticsTab.style.display !== "none") {
-    refreshAnalytics(false);
-  }
-}, 30000);
-
-// Initialize charts on DOM ready
-document.addEventListener("DOMContentLoaded", () => {
-  initAllCharts(initialAnalytics);
-});
-
-// Existing functions for Batch, Settings and Scraper
-async function handleGenerateDemoBatch(e) {
-  e.preventDefault();
-  const cat = document.getElementById("gen_category").value;
-  const count = parseInt(document.getElementById("gen_count").value, 10);
-  const btn = document.getElementById("btn_gen_demo");
-
-  btn.innerText = "Generating...";
-  btn.disabled = true;
-
-  try {
-    const res = await fetch("/api/admin/inventory/generate-demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category: cat, count: count })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert(`Success: Inserted ${data.total_inserted} demo vouchers into database.`);
-      window.location.reload();
-    } else {
-      alert("Error: " + (data.message || "Failed to generate vouchers."));
-    }
-  } catch (err) {
-    alert("Network error: " + err.message);
-  } finally {
-    btn.innerText = "Inject Batch into Database";
-    btn.disabled = false;
-  }
-}
-
-async function handleBulkImport(e) {
-  e.preventDefault();
-  const category = document.getElementById("import_category").value;
-  const rawData = document.getElementById("import_data").value;
-  const btn = document.getElementById("btn_import");
-
-  btn.innerText = "Importing...";
-  btn.disabled = true;
-
-  try {
-    const res = await fetch("/api/admin/inventory/bulk", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category, raw_data: rawData })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert(`Success: Inserted ${data.inserted} new vouchers (${data.duplicates} duplicates skipped).`);
-      window.location.reload();
-    } else {
-      alert("Error: " + (data.message || "Failed to import"));
-    }
-  } catch (err) {
-    alert("Network error: " + err.message);
-  } finally {
-    btn.innerText = "Load Batch Into Inventory";
-    btn.disabled = false;
-  }
-}
-
-async function handleSaveSettings(e) {
-  e.preventDefault();
-  const settings = {
-    price_WASSCE: document.getElementById("cfg_price_WASSCE").value,
-    price_BECE: document.getElementById("cfg_price_BECE").value,
-    price_CSSPS: document.getElementById("cfg_price_CSSPS").value,
-    sms_sender_id: document.getElementById("cfg_sms_sender_id").value,
-    paystack_public_key: document.getElementById("cfg_paystack_public_key").value
-  };
-
-  const secretKey = document.getElementById("cfg_paystack_secret_key")?.value?.trim();
-  if (secretKey) settings.paystack_secret_key = secretKey;
-
-  const adminUser = document.getElementById("cfg_admin_username")?.value?.trim();
-  const adminPass = document.getElementById("cfg_admin_password")?.value?.trim();
-  if (adminUser) {
-    if (adminUser.length < 3) {
-      alert("Security Error: Admin username must be at least 3 characters long.");
-      return;
-    }
-    settings.admin_username = adminUser;
-  }
-  if (adminPass) {
-    if (adminPass.length < 8) {
-      alert("Security Error: Admin password must be at least 8 characters long.");
-      return;
-    }
-    settings.admin_password = adminPass;
-  }
-
-  const gateKey = document.getElementById("cfg_admin_gate_key")?.value?.trim();
-  if (gateKey) settings.admin_gate_key = gateKey;
-  const allowedIps = document.getElementById("cfg_admin_allowed_ips")?.value?.trim();
-  if (allowedIps !== undefined) settings.admin_allowed_ips = allowedIps;
-
-  const arkeselKey = document.getElementById("cfg_arkesel_api_key")?.value?.trim();
-  if (arkeselKey !== undefined) settings.arkesel_api_key = arkeselKey;
-  const mnotifyKey = document.getElementById("cfg_mnotify_api_key")?.value?.trim();
-  if (mnotifyKey !== undefined) settings.mnotify_api_key = mnotifyKey;
-  const supportPhone = document.getElementById("cfg_support_phone")?.value?.trim();
-  if (supportPhone !== undefined) settings.support_phone = supportPhone;
-  const supportWhatsapp = document.getElementById("cfg_support_whatsapp")?.value?.trim();
-  if (supportWhatsapp !== undefined) settings.support_whatsapp = supportWhatsapp;
-
-  try {
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(settings)
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      alert("Settings and credentials updated successfully!");
-      window.location.reload();
-    } else {
-      alert("Error: " + (data.message || "Failed to update settings."));
-    }
-  } catch (err) {
-    alert("Network error: " + err.message);
-  }
-}
-
-async function triggerLiveScrape() {
-  const btn = document.getElementById("btn_sync_scraper");
-  const logBox = document.getElementById("scrape_log_box");
-  btn.innerHTML = "Scraping Admissions Portals...";
-  btn.disabled = true;
-  logBox.style.display = "block";
-  logBox.innerText = "Connecting to Ghanaian university admissions gateways (UG, KNUST, UCC, UPSA, ATU, CSSPS)...";
-
-  try {
-    const res = await fetch("/api/admin/scraper/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" }
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      const summary = data.summary;
-      const metrics = data.metrics;
-      document.getElementById("stat_total_programmes").innerText = metrics.total_programmes;
-      document.getElementById("stat_open_admissions").innerText = metrics.open_admissions;
-      document.getElementById("stat_institutions").innerText = metrics.institutions_tracked;
-      
-      let lines = `Scrape completed in ${summary.duration_seconds}s.\n`;
-      lines += `Probed: ${summary.institutions_probed} institutions | Active Benchmarks: ${summary.total_programmes_indexed}\n`;
-      for (const [code, info] of Object.entries(summary.details || {})) {
-        lines += `• [${code}] ${info.target_url}: ${info.status} (${info.latency_ms}ms) -> ${info.notes}\n`;
-      }
-      logBox.innerText = lines;
-      alert(`Scraper Sync Completed! Verified ${summary.total_programmes_indexed} cut-offs, criteria, and deadlines across Ghana.`);
-      refreshAnalytics(false);
-    } else {
-      logBox.innerText = "Error: " + (data.message || "Scraper failed.");
-      alert("Scraper error: " + (data.message || "Failed"));
-    }
-  } catch (err) {
-    logBox.innerText = "Network failure: " + err.message;
-    alert("Network error during scrape: " + err.message);
-  } finally {
-    btn.innerHTML = "Trigger Live Scrape &amp; Sync Now";
-    btn.disabled = false;
-  }
-}
-</script>
+{% block extra_scripts %}
+<script src="/static/js/admin.js?v=2026.15" defer></script>
 {% endblock %}
