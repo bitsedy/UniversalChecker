@@ -176,6 +176,7 @@ app.add_middleware(
         "Authorization",
         "X-Requested-With",
         "X-Admin-Gate",
+        "X-Order-Token",
         "Idempotency-Key",
         "X-Idempotency-Key",
         "Accept",
@@ -1435,11 +1436,12 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
         if req.payment_method.strip().upper() == "CARD":
             # Initialize Card checkout directly without sending a rogue Mobile Money USSD prompt
             try:
-                init_res = PaystackProvider.initialize_transaction(
+                init_res = await asyncio.to_thread(
+                    PaystackProvider.initialize_transaction,
                     email=req.customer_email or f"buyer_{order_ref.lower().replace('-', '_')}@checkerpay.gh",
                     amount_ghs=order["total_amount"],
                     order_ref=f"{order_ref}-POP",
-                    callback_url=str(request.base_url).rstrip("/") + f"/lookup?ref={order_ref}"
+                    callback_url=str(request.base_url).rstrip("/") + f"/lookup?q={order_ref}"
                 )
                 if init_res.get("status"):
                     authorization_url = init_res.get("data", {}).get("authorization_url")
@@ -1448,7 +1450,8 @@ async def api_create_order(req: OrderCreateRequest, request: Request):
                 logger.warning(f"Paystack card transaction init failed: {e}")
         else:
             # Directly trigger authentic telco USSD prompt on customer's phone
-            charge_result = PaystackProvider.charge_mobile_money(
+            charge_result = await asyncio.to_thread(
+                PaystackProvider.charge_mobile_money,
                 phone=req.customer_phone,
                 network=req.payment_method,
                 amount_ghs=order["total_amount"],
@@ -1518,7 +1521,7 @@ async def api_submit_order_otp(req: OrderSubmitOtpRequest, request: Request):
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     
     if is_live:
-        res = PaystackProvider.submit_otp(reference=req.order_reference, otp=req.otp)
+        res = await asyncio.to_thread(PaystackProvider.submit_otp, reference=req.order_reference, otp=req.otp)
         if res.get("status"):
             data = res.get("data") or {}
             return {
@@ -1562,7 +1565,7 @@ async def api_resend_order_otp(req: OrderResendOtpRequest, request: Request):
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     
     if is_live:
-        res = PaystackProvider.resend_otp(reference=req.order_reference)
+        res = await asyncio.to_thread(PaystackProvider.resend_otp, reference=req.order_reference)
         return {
             "success": res.get("status", False),
             "message": res.get("message") or "A new verification code has been sent to your phone."
@@ -1626,7 +1629,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
             if idem_key:
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
         vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
         if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
@@ -1639,7 +1642,7 @@ async def api_verify_order(req: OrderVerifyRequest, background_tasks: Background
                 release_idempotency_lock(idem_key)
             raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
         vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
         if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
@@ -1762,10 +1765,10 @@ async def api_cancel_order(req: OrderCancelRequest, request: Request):
 @app.post("/api/orders/check-status")
 async def api_check_order_status(
     request: Request,
-    reference: Optional[str] = None, 
+    background_tasks: BackgroundTasks,
+    reference: Optional[str] = None,
     token: Optional[str] = None,
     req: Optional[OrderStatusCheckRequest] = None,
-    background_tasks: BackgroundTasks = BackgroundTasks()
 ):
     """
     Provides real-time payment confirmation status.
@@ -1829,11 +1832,14 @@ async def api_check_order_status(
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
 
     if is_live:
-        verify_res = PaystackProvider.verify_transaction(order_ref)
-        # Also check fallback pop ref if direct charge was not yet matched
-        if not verify_res.get("status"):
-            verify_pop = PaystackProvider.verify_transaction(f"{order_ref}-POP")
-            if verify_pop.get("status"):
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, order_ref)
+        primary_data = verify_res.get("data", {}) if isinstance(verify_res.get("data"), dict) else {}
+        primary_success = bool(verify_res.get("status") and (primary_data.get("status") or "").lower() == "success")
+        # Check -POP fallback whenever primary verify did not return data.status == "success"
+        if not primary_success:
+            verify_pop = await asyncio.to_thread(PaystackProvider.verify_transaction, f"{order_ref}-POP")
+            pop_data = verify_pop.get("data", {}) if isinstance(verify_pop.get("data"), dict) else {}
+            if verify_pop.get("status") and (pop_data.get("status") or "").lower() == "success":
                 verify_res = verify_pop
 
         data = verify_res.get("data", {}) if isinstance(verify_res.get("data"), dict) else {}
@@ -1924,9 +1930,10 @@ async def api_paystack_checkout(req: OrderStatusCheckRequest, request: Request):
         raise HTTPException(status_code=400, detail="Order is already paid.")
 
     pop_ref = f"{req.order_reference}-POP"
-    callback_url = str(request.base_url).rstrip("/") + f"/lookup?ref={req.order_reference}"
+    callback_url = str(request.base_url).rstrip("/") + f"/lookup?q={req.order_reference}"
 
-    init_res = PaystackProvider.initialize_transaction(
+    init_res = await asyncio.to_thread(
+        PaystackProvider.initialize_transaction,
         email=order.get("customer_email") or f"buyer_{req.order_reference.lower().replace('-', '_')}@checkerpay.gh",
         amount_ghs=order["total_amount"],
         order_ref=pop_ref,
@@ -2432,7 +2439,8 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
 
     charge_result = None
     if is_live and req.payment_method.strip().upper() != "CARD":
-        charge_result = PaystackProvider.charge_mobile_money(
+        charge_result = await asyncio.to_thread(
+            PaystackProvider.charge_mobile_money,
             phone=clean_phone,
             network=req.payment_method,
             amount_ghs=unit_price,
@@ -2464,9 +2472,10 @@ async def api_create_advisory_order(req: AdvisoryOrderRequest, request: Request)
     }
 
 @app.post("/api/advisor/verify")
-async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request):
+async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request, background_tasks: BackgroundTasks):
     """
     Confirms payment for an advisory access tier and grants the unlock code.
+    Strictly rejects storefront voucher orders (ORD-...) to prevent cross-product bypass.
     """
     client_ip = AdminSecurityManager.get_client_ip(request)
     if not is_test_environment():
@@ -2478,16 +2487,22 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
                 content={"success": False, "message": f"Too many verification requests. Please wait {retry_after} seconds before trying again."}
             )
 
+    valid_advisory_tiers = ("TIER_BASIC", "TIER_DECOY", "TIER_HERO")
     order = get_order_details(req.order_reference)
     if not order:
         raise HTTPException(status_code=404, detail="Advisory order reference not found")
+
+    order_ref_upper = str(order.get("order_reference", "")).upper()
+    order_cat_upper = str(order.get("category", "")).upper()
+    if not order_ref_upper.startswith("ADV-") or order_cat_upper not in valid_advisory_tiers:
+        raise HTTPException(status_code=400, detail="Invalid advisory order reference.")
 
     secret_key = get_setting("paystack_secret_key", "")
     is_live = bool(secret_key and not secret_key.startswith("sk_test_sample") and not is_test_environment())
     if is_live:
         if req.provider != "PAYSTACK":
             raise HTTPException(status_code=403, detail="Simulated payments are disabled in live production mode.")
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
         vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
         if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
@@ -2496,7 +2511,7 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
         if not ok_parity:
             raise HTTPException(status_code=400, detail=parity_err)
     elif req.provider == "PAYSTACK" and secret_key:
-        verify_res = PaystackProvider.verify_transaction(req.order_reference)
+        verify_res = await asyncio.to_thread(PaystackProvider.verify_transaction, req.order_reference)
         vdata = verify_res.get("data") if isinstance(verify_res.get("data"), dict) else {}
         if not verify_res.get("status") or vdata.get("status") != "success":
             err_msg = verify_res.get("message") or "Payment has not been confirmed by Paystack."
@@ -2523,6 +2538,22 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
         status="SUCCESS",
         payload={"order_reference": req.order_reference, "verified_at": time.time(), "type": "ADVISORY_ACCESS"}
     )
+
+    try:
+        append_audit_block(
+            action="ADVISORY_ORDER_PAID",
+            actor=req.provider.lower(),
+            payload_data={"order_reference": req.order_reference, "tier": order_cat_upper},
+        )
+    except Exception as e:
+        logger.warning(f"Advisory audit block append failed: {e}")
+
+    sms_text = (
+        f"CheckerPay Advisory Unlocked! Tier: {order_cat_upper.replace('TIER_', '')}. "
+        f"Your unlock code is: {req.order_reference}. Enter it at /advisor."
+    )
+    if order.get("customer_phone"):
+        background_tasks.add_task(DispatchManager.dispatch_sms, order["customer_phone"], sms_text)
 
     return {
         "success": True,

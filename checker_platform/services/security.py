@@ -277,6 +277,8 @@ class SecurityHeadersGuard:
 # 6. IN-MEMORY SLIDING-WINDOW RATE LIMITER & ANTI-ABUSE
 # ============================================================================
 
+import threading
+
 class ClientRateLimiter:
     """
     Thread-safe, in-memory sliding-window rate limiter for high-traffic public endpoints.
@@ -284,6 +286,18 @@ class ClientRateLimiter:
     and automated scraping.
     """
     _requests: Dict[str, List[float]] = {}
+    _lock = threading.Lock()
+    _last_prune: float = 0.0
+
+    @classmethod
+    def _prune_stale_locked(cls, now: float, max_age: float = 300.0) -> None:
+        stale_keys = [
+            k for k, ts in cls._requests.items()
+            if not ts or (now - ts[-1]) > max_age
+        ]
+        for k in stale_keys:
+            cls._requests.pop(k, None)
+        cls._last_prune = now
 
     @classmethod
     def check_rate_limit(cls, key: str, max_requests: int, window_seconds: int = 60) -> Tuple[bool, int]:
@@ -293,19 +307,23 @@ class ClientRateLimiter:
             (is_allowed: bool, retry_after_seconds: int)
         """
         now = time.time()
-        timestamps = cls._requests.get(key, [])
-        # Prune old timestamps outside the window
-        valid = [t for t in timestamps if now - t < window_seconds]
-        if len(valid) >= max_requests:
-            retry_after = int(window_seconds - (now - valid[0])) + 1
-            cls._requests[key] = valid
-            return False, max(1, retry_after)
+        with cls._lock:
+            if len(cls._requests) > 500 or (now - cls._last_prune) > 300.0:
+                cls._prune_stale_locked(now, max_age=max(300.0, float(window_seconds)))
+            timestamps = cls._requests.get(key, [])
+            valid = [t for t in timestamps if now - t < window_seconds]
+            if len(valid) >= max_requests:
+                retry_after = int(window_seconds - (now - valid[0])) + 1
+                cls._requests[key] = valid
+                return False, max(1, retry_after)
 
-        valid.append(now)
-        cls._requests[key] = valid
-        return True, 0
+            valid.append(now)
+            cls._requests[key] = valid
+            return True, 0
 
     @classmethod
     def reset(cls) -> None:
         """Resets all recorded rate limit windows (for test harness cleanliness)."""
-        cls._requests.clear()
+        with cls._lock:
+            cls._requests.clear()
+            cls._last_prune = 0.0

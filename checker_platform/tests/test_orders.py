@@ -269,5 +269,108 @@ class TestOrderLifecycle(unittest.TestCase):
         })
         self.assertEqual(bad_adv.status_code, 400)
 
+    def test_advisor_verify_rejects_storefront_voucher_order(self):
+        """POST /api/advisor/verify must reject storefront ORD-... voucher orders with HTTP 400."""
+        from fastapi.testclient import TestClient
+        from checker_platform.main import app
+        bulk_insert_vouchers("WASSCE", [{"serial_number": "TST_ADV_REJ_01", "pin": "998877665544"}])
+        client = TestClient(app)
+        create_res = client.post("/api/orders/create", json={
+            "category": "WASSCE",
+            "quantity": 1,
+            "customer_phone": "0241234567",
+            "payment_method": "MOMO_MTN",
+        })
+        self.assertEqual(create_res.status_code, 200)
+        ord_ref = create_res.json()["order"]["order_reference"]
+
+        adv_verify = client.post("/api/advisor/verify", json={
+            "order_reference": ord_ref,
+            "provider": "MOMO_SIMULATOR",
+        })
+        self.assertEqual(adv_verify.status_code, 400)
+        self.assertEqual(get_order_details(ord_ref)["payment_status"], "PENDING")
+
+    def test_status_check_pop_fallback_and_sms_dispatch(self):
+        """When primary verify returns abandoned, status check falls back to -POP and dispatches SMS."""
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from checker_platform.main import app
+        bulk_insert_vouchers("CSSPS", [{"serial_number": "TST_POP_01", "pin": "556677889900"}])
+        client = TestClient(app)
+        create_res = client.post("/api/orders/create", json={
+            "category": "CSSPS",
+            "quantity": 1,
+            "customer_phone": "0251234567",
+            "payment_method": "MOMO_MTN",
+        })
+        self.assertEqual(create_res.status_code, 200)
+        order_body = create_res.json()["order"]
+        ord_ref = order_body["order_reference"]
+        tok = create_res.json().get("order_access_token")
+        expected_pesewas = int(round(order_body["total_amount"] * 100))
+
+        def fake_verify(ref):
+            if ref.endswith("-POP"):
+                return {"status": True, "data": {"status": "success", "amount": expected_pesewas, "currency": "GHS", "id": 777}}
+            return {"status": True, "data": {"status": "abandoned", "amount": expected_pesewas, "currency": "GHS", "id": 776}}
+
+        with patch("checker_platform.main.is_test_environment", return_value=False), \
+             patch("checker_platform.main.get_setting", side_effect=lambda k, d="": "sk_live_mock_test" if k == "paystack_secret_key" else d), \
+             patch("checker_platform.services.payment.PaystackProvider.verify_transaction", side_effect=fake_verify), \
+             patch("checker_platform.main.DispatchManager.dispatch_sms") as mock_sms:
+            st_res = client.post("/api/orders/check-status", json={"order_reference": ord_ref, "order_access_token": tok})
+            self.assertEqual(st_res.status_code, 200)
+            self.assertEqual(st_res.json()["payment_status"], "PAID")
+            mock_sms.assert_called_once()
+
+    def test_ghana_telco_prefixes_and_immutable_record_transaction(self):
+        """Verifies 025 (MTN) and 056 (AT) prefixes and INSERT OR IGNORE immutability on record_transaction."""
+        from checker_platform.services.payment import detect_ghana_telco, record_transaction
+        from checker_platform.database import get_db_connection, create_order
+        self.assertEqual(detect_ghana_telco("0251234567"), "MTN")
+        self.assertEqual(detect_ghana_telco("0561234567"), "AT")
+
+        create_order("ORD-IMMUT-1", "WASSCE", 1, 22.00, "0251234567", None, "MOMO_MTN")
+        record_transaction("ORD-IMMUT-1", "PAYSTACK", "PREF-IMMUT-1", 22.00, "SUCCESS", {"attempt": 1})
+        record_transaction("ORD-IMMUT-1", "PAYSTACK", "PREF-IMMUT-1", 99.00, "FAILED", {"attempt": 2})
+        conn = get_db_connection()
+        row = conn.execute("SELECT amount, status FROM transactions WHERE provider_reference = ?", ("PREF-IMMUT-1",)).fetchone()
+        conn.close()
+        self.assertIsNotNone(row)
+        self.assertEqual(float(row["amount"]), 22.00)
+        self.assertEqual(row["status"], "SUCCESS")
+
+    def test_client_rate_limiter_thread_safety_and_pruning(self):
+        """ClientRateLimiter must be safe under concurrent threads and prune expired keys."""
+        import threading
+        import time
+        from checker_platform.services.security import ClientRateLimiter
+        ClientRateLimiter.reset()
+        allowed_count = 0
+        lock = threading.Lock()
+
+        def hit():
+            nonlocal allowed_count
+            ok, _ = ClientRateLimiter.check_rate_limit("burst:ip", max_requests=5, window_seconds=60)
+            if ok:
+                with lock:
+                    allowed_count += 1
+
+        threads = [threading.Thread(target=hit) for _ in range(25)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(allowed_count, 5)
+
+        # Inject stale entry and trigger prune
+        with ClientRateLimiter._lock:
+            ClientRateLimiter._requests["stale:old"] = [time.time() - 999.0]
+            ClientRateLimiter._last_prune = 0.0
+        ClientRateLimiter.check_rate_limit("fresh:ip", max_requests=5, window_seconds=60)
+        self.assertNotIn("stale:old", ClientRateLimiter._requests)
+        ClientRateLimiter.reset()
+
 if __name__ == "__main__":
     unittest.main()
