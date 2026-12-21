@@ -129,6 +129,52 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
                 f"Forbidden pill/banner class found on {route}",
             )
 
+    def test_python_311_eager_type_annotations(self):
+        """Guards against Python 3.14 PEP 649 hiding missing imports on Python 3.11 (Render Dockerfile)."""
+        import ast
+        import builtins
+
+        builtin_names = set(dir(builtins))
+        missing = []
+        for path in sorted(APP_DIR.rglob("*.py")):
+            if "tests" in path.parts:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path), feature_version=(3, 11))
+            has_future = any(
+                isinstance(n, ast.ImportFrom) and n.module == "__future__" and any(a.name == "annotations" for a in n.names)
+                for n in tree.body
+            )
+            if has_future:
+                continue
+            defined = set(builtin_names)
+            for node in tree.body:
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    for alias in node.names:
+                        defined.add(alias.asname or alias.name.split(".")[0])
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    defined.add(node.name)
+                elif isinstance(node, ast.Assign):
+                    for t in node.targets:
+                        if isinstance(t, ast.Name):
+                            defined.add(t.id)
+                elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    defined.add(node.target.id)
+            for node in ast.walk(tree):
+                ann_nodes = []
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if node.returns:
+                        ann_nodes.append((node.lineno, node.returns))
+                    for arg in node.args.args + node.args.kwonlyargs + node.args.posonlyargs:
+                        if arg.annotation:
+                            ann_nodes.append((arg.lineno, arg.annotation))
+                elif isinstance(node, ast.AnnAssign) and node.annotation:
+                    ann_nodes.append((node.lineno, node.annotation))
+                for ln, ann in ann_nodes:
+                    for sub in ast.walk(ann):
+                        if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Load) and sub.id not in defined:
+                            missing.append(f"{path.relative_to(ROOT)}:{ln} -> {sub.id}")
+        self.assertEqual(missing, [], f"Undefined annotations under Python 3.11: {missing}")
+
 
 if __name__ == "__main__":
     unittest.main()
