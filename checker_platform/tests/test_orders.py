@@ -1,5 +1,5 @@
 """
-Unit tests for CheckerPay Ghana - Database, Phone Validation & Order Flow
+Unit tests for Aggregate Ghana - Database, Phone Validation & Order Flow
 """
 
 import unittest

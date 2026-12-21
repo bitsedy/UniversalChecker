@@ -1,27 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" width="360" height="92" fill="none" role="img" aria-label="WAEC BECE Result Checker Card Visual">
   <title>WAEC BECE Card Visual</title>
   <defs>
-    <linearGradient id="cpCardBeceGrad" x1="0" y1="0" x2="360" y2="92" gradientUnits="userSpaceOnUse">
+    <linearGradient id="aggCardBece" x1="0" y1="0" x2="360" y2="92" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0A0F1D"/>
-      <stop offset="65%" stop-color="#0F172A"/>
+      <stop offset="68%" stop-color="#0F172A"/>
       <stop offset="100%" stop-color="#1E293B"/>
     </linearGradient>
-    <clipPath id="cpCardBeceClip">
-      <rect x="0" y="0" width="360" height="92" rx="12"/>
-    </clipPath>
+    <clipPath id="aggCardBeceClip"><rect x="0" y="0" width="360" height="92" rx="12"/></clipPath>
   </defs>
-  <g clip-path="url(#cpCardBeceClip)">
-    <rect width="360" height="92" fill="url(#cpCardBeceGrad)"/>
+  <g clip-path="url(#aggCardBeceClip)">
+    <rect width="360" height="92" fill="url(#aggCardBece)"/>
     <circle cx="316" cy="46" r="56" stroke="#10B981" stroke-opacity="0.14" stroke-width="14"/>
     <circle cx="316" cy="46" r="28" stroke="#F59E0B" stroke-opacity="0.16" stroke-width="6"/>
-    <!-- Emerald corner stamp -->
     <path d="M332 0 H360 V28 Z" fill="#10B981"/>
-    <g transform="translate(18, 22) scale(0.48)">
-      <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0F766E"/>
-      <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#F59E0B"/>
-      <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="18" y="23" width="46" height="46" rx="12" fill="#0F766E" fill-opacity="0.9"/>
+    <g transform="translate(23, 28) scale(0.36)">
+    <path d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#FFFFFF"/>
+    <path d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z" fill="rgba(255,255,255,0.8)"/>
+    <path d="M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="rgba(255,255,255,0.8)"/>
+    <path d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="#FBBF24"/>
     </g>
-    <text x="76" y="41" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="18" letter-spacing="-0.02em" fill="#FFFFFF">BECE</text>
+    <text x="76" y="42" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="18" letter-spacing="-0.02em" fill="#FFFFFF">BECE</text>
     <text x="76" y="61" font-family="'Inter', -apple-system, sans-serif" font-weight="500" font-size="11.5" fill="#CBD5E1">JHS Final Exam eResults</text>
     <text x="278" y="66" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11" letter-spacing="0.08em" fill="#94A3B8">10-DIGIT</text>
   </g>

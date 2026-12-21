@@ -165,7 +165,7 @@ class TestScamperAdvisory(unittest.TestCase):
         self.assertIn("deficits_analysis", res)
         self.assertIn("whatsapp_share_text", res)
         self.assertIn("compliance_attestation_hash", res)
-        self.assertIn("CHECKERPAY GHANA | ADMISSIONS & PLACEMENT DOSSIER", res["whatsapp_share_text"])
+        self.assertIn("AGGREGATE GHANA | ADMISSIONS & PLACEMENT DOSSIER", res["whatsapp_share_text"])
         self.assertIn("Proof Hash:", res["whatsapp_share_text"])
 
     def test_full_bece_evaluation_integration(self):
@@ -183,7 +183,7 @@ class TestScamperAdvisory(unittest.TestCase):
         res = evaluate_bece_results(cores, electives, "General Science")
         self.assertIn("whatsapp_share_text", res)
         self.assertIn("compliance_attestation_hash", res)
-        self.assertIn("CHECKERPAY GHANA | CSSPS PLACEMENT DOSSIER", res["whatsapp_share_text"])
+        self.assertIn("AGGREGATE GHANA | CSSPS PLACEMENT DOSSIER", res["whatsapp_share_text"])
 
     def test_audit_chain_stays_intact_after_advisory(self):
         """Proves every advisory run mints a valid, unbroken block in the Merkle audit chain."""

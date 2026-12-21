@@ -1,5 +1,5 @@
 """
-Integration and Unit Tests for CheckerPay Ghana Operational Analytics & Telemetry Engine.
+Integration and Unit Tests for Aggregate Ghana Operational Analytics & Telemetry Engine.
 Verifies multi-dimensional business telemetry, stock burn rates, stealth 404 access gates,
 Merkle audit chain verification, and strict Act 843 zero-PII compliance.
 """

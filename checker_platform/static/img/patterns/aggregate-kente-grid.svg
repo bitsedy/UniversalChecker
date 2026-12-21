@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" fill="none">
+  <title>Aggregate Kente Architectural Grid Pattern</title>
+  <path d="M0 20 H80 M0 40 H80 M0 60 H80 M20 0 V80 M40 0 V80 M60 0 V80" stroke="#0F766E" stroke-opacity="0.065" stroke-width="1"/>
+  <path d="M10 4 L16 16 H4 Z" stroke="#0F766E" stroke-opacity="0.09" stroke-width="1" fill="none"/>
+  <path d="M50 44 L56 56 H44 Z" stroke="#0F766E" stroke-opacity="0.09" stroke-width="1" fill="none"/>
+  <rect x="60" y="0" width="20" height="20" fill="#D97706" fill-opacity="0.025"/>
+  <rect x="20" y="60" width="20" height="20" fill="#D97706" fill-opacity="0.025"/>
+</svg>

@@ -1,5 +1,5 @@
 """
-Integration tests for CheckerPay Ghana FastAPI application endpoints
+Integration tests for Aggregate Ghana FastAPI application endpoints
 """
 
 import unittest
@@ -34,7 +34,7 @@ class TestApiEndpoints(unittest.TestCase):
     def test_storefront_get(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("CheckerPay Ghana", response.text)
+        self.assertIn("Aggregate Ghana", response.text)
         self.assertIn("WASSCE", response.text)
         self.assertIn("CSSPS", response.text)
 

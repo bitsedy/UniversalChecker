@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 14" width="480" height="14" fill="none">
+  <title>Aggregate Keystone Ledger Divider</title>
+  <line x1="0" y1="7" x2="220" y2="7" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M234 1.5 L240 12 H228 Z" fill="#0F766E"/>
+  <path d="M248 3 L252 10.5 H244 Z" fill="#F59E0B"/>
+  <line x1="260" y1="7" x2="480" y2="7" stroke="#E2E8F0" stroke-width="1.5"/>
+</svg>

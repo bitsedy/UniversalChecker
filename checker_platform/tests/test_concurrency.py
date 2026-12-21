@@ -1,5 +1,5 @@
 """
-Concurrency Stress Test for CheckerPay Ghana
+Concurrency Stress Test for Aggregate Ghana
 Spawns 25 concurrent threads attempting to reserve 5 available vouchers.
 Proves zero double-allocation and atomic locking integrity.
 """

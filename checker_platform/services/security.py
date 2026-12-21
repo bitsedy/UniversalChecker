@@ -1,5 +1,5 @@
 """
-Sovereign Security & Anti-Vibe Defense Core for CheckerPay Ghana
+Sovereign Security & Anti-Vibe Defense Core for Aggregate Ghana
 Enterprise fortification layer: Concurrency CAS, SSRF egress firewall,
 IETF idempotency tracking, Act 843 memory shredder, tamper-evident audit ledger,
 and cryptographic client fingerprinting.

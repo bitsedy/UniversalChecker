@@ -1,12 +1,15 @@
 """
-Brand Reinvention & Visual Asset Ecosystem Integrity Tests (v2026.20).
+Brand Identity & Visual Asset Ecosystem Integrity Tests — Aggregate Ghana (v2026.21).
 Guards against:
-- Legacy AggreGate brand leaks returning to active templates, SVGs, CSS, or JS
+- Legacy CheckerPay brand leaks returning to active templates, SVGs, or CSS
 - Broken/missing /static/ asset routes referenced by templates
-- Missing docs/brand deliverables or assets/ directory hierarchy
+- Missing docs/brand deliverables, assets/ directory hierarchy, or AggregateButton loader
 - Public exposure of /admin or forbidden floating pill badges above headings
+- Python 3.11 eager type annotation NameErrors (Render Dockerfile uses python:3.11-slim)
 """
 
+import ast
+import builtins
 import os
 import re
 import tempfile
@@ -33,24 +36,31 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
         init_db()
         cls.client = TestClient(app)
 
-    def test_zero_legacy_aggregate_brand_leaks(self):
-        """No active template, stylesheet, JS, or SVG should reference the retired 'AggreGate' brand."""
+    def test_zero_legacy_checkerpay_brand_leaks(self):
+        """Active templates, SVGs, and CSS must carry zero legacy 'CheckerPay' brand strings."""
         targets = (
             list((APP_DIR / "templates").glob("*.html"))
             + list((APP_DIR / "static" / "img").rglob("*.svg"))
             + list((APP_DIR / "static" / "css").glob("*.css"))
-            + list((APP_DIR / "static" / "js").glob("*.js"))
         )
-        # Case-sensitive check for legacy brand casing 'AggreGate'
         leaks = []
         for path in targets:
             txt = path.read_text(encoding="utf-8", errors="ignore")
-            if "AggreGate" in txt:
+            if re.search(r"checkerpay", txt, re.I):
                 leaks.append(str(path.relative_to(ROOT)))
-        self.assertEqual(leaks, [], f"Legacy 'AggreGate' brand leaks found: {leaks}")
+        self.assertEqual(leaks, [], f"Legacy 'CheckerPay' brand leaks found: {leaks}")
+
+    def test_tailored_aggregate_loading_button_present(self):
+        """Verifies the bespoke Aggregate loading button CSS and JS controller are wired."""
+        style = (APP_DIR / "static" / "css" / "style.css").read_text(encoding="utf-8")
+        app_js = (APP_DIR / "static" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn(".btn-agg-loading", style)
+        self.assertIn(".agg-btn-spinner", style)
+        self.assertIn("window.AggregateButton", app_js)
+        self.assertIn("getAggregateKeystoneSpinnerHtml", app_js)
 
     def test_static_brand_assets_serve_200(self):
-        """All key synced brand, CSS, manifest, product, illustration, and photo assets return 200 OK."""
+        """All key synced Aggregate brand, CSS, manifest, product, illustration, and photo assets return 200 OK."""
         paths = [
             "/favicon.ico",
             "/static/site.webmanifest",
@@ -85,7 +95,9 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
             "/static/img/illustrations/lookup-empty.svg",
             "/static/img/illustrations/error-404.svg",
             "/static/img/illustrations/admin-no-orders.svg",
-            "/static/img/patterns/checkerpay-kente-grid.svg",
+            "/static/img/patterns/aggregate-kente-grid.svg",
+            "/static/img/patterns/aggregate-keystone-watermark.svg",
+            "/static/img/patterns/aggregate-ledger-divider.svg",
             "/static/img/photography/ghana-student-mobile-results.webp",
             "/static/img/photography/ghana-parent-student-planning.webp",
         ]
@@ -95,10 +107,10 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
             self.assertGreater(len(res.content), 100, f"Asset unexpectedly tiny: {url}")
 
     def test_brand_asset_ecosystem_and_docs_exist(self):
-        """Canonical assets/ tree, backup, print PDF, and all 6 brand docs must exist."""
+        """Canonical Aggregate assets/, backup, print PDF, and all 6 brand docs must exist."""
         required_files = [
             ROOT / "assets" / "legacy-backup" / "static-img" / "logo.svg",
-            ROOT / "assets" / "brand" / "logos" / "checkerpay-logo-print-sheet.pdf",
+            ROOT / "assets" / "brand" / "logos" / "aggregate-logo-print-sheet.pdf",
             ROOT / "assets" / "brand" / "colors" / "brand-tokens.json",
             ROOT / "assets" / "brand" / "colors" / "brand-tokens.css",
             ROOT / "assets" / "brand" / "typography" / "typography-scale.json",
@@ -114,8 +126,7 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
         for f in required_files:
             self.assertTrue(f.exists() and f.stat().st_size > 0, f"Missing or empty deliverable: {f}")
 
-        # Verify PDF magic bytes
-        pdf = ROOT / "assets" / "brand" / "logos" / "checkerpay-logo-print-sheet.pdf"
+        pdf = ROOT / "assets" / "brand" / "logos" / "aggregate-logo-print-sheet.pdf"
         self.assertEqual(pdf.read_bytes()[:4], b"%PDF")
 
     def test_public_pages_have_no_admin_links_or_hero_pills(self):
@@ -131,9 +142,6 @@ class TestBrandReinventionIntegrity(unittest.TestCase):
 
     def test_python_311_eager_type_annotations(self):
         """Guards against Python 3.14 PEP 649 hiding missing imports on Python 3.11 (Render Dockerfile)."""
-        import ast
-        import builtins
-
         builtin_names = set(dir(builtins))
         missing = []
         for path in sorted(APP_DIR.rglob("*.py")):

@@ -1,23 +1,24 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
   "brand": {
-    "name": "CheckerPay Ghana",
-    "version": "2026.20",
-    "direction": "The Verified Seal & Academic Ledger"
+    "name": "Aggregate Ghana",
+    "shortName": "Aggregate",
+    "version": "2026.21",
+    "direction": "The Converging Six & The Keystone Arch"
   },
   "color": {
     "brand": {
-      "primary": { "value": "#0F766E", "rgb": "15, 118, 110", "description": "Savannah Emerald — Primary CTAs, brand mark, active states (5.43:1 on white)" },
+      "primary": { "value": "#0F766E", "rgb": "15, 118, 110", "description": "Savannah Emerald — Left ascending pillar, primary CTAs, active states (5.43:1 on white)" },
       "primaryHover": { "value": "#115E59", "rgb": "17, 94, 89", "description": "Deep Forest Emerald — Hover and pressed primary surfaces (7.45:1 on white)" },
-      "primaryDeep": { "value": "#0B4F4A", "rgb": "11, 79, 74", "description": "Heritage Deep Teal — Card gradients, print headers, dark anchors (9.35:1 on white)" },
+      "primaryDeep": { "value": "#0B4F4A", "rgb": "11, 79, 74", "description": "Heritage Deep Teal — Emblem gradient, email headers, dark anchors (9.35:1 on white)" },
       "primaryBright": { "value": "#10B981", "rgb": "16, 185, 129", "description": "Mint Signal — Status dots, dark-bg highlights only" },
       "primaryBrightTextDark": { "value": "#34D399", "rgb": "52, 211, 153", "description": "Emerald Highlight on dark obsidian surfaces" },
       "primaryTint": { "value": "#ECFDF5", "rgb": "236, 253, 245", "description": "Emerald Wash — Soft badges, credential boxes, subtle accents" },
       "primaryBorder": { "value": "#A7F3D0", "rgb": "167, 243, 208", "description": "Emerald Hairline — Tint borders" },
-      "obsidian": { "value": "#0A0F1D", "rgb": "10, 15, 29", "description": "Deep Obsidian — Primary ink and dark brand anchor (18.9:1 on white)" },
+      "obsidian": { "value": "#0A0F1D", "rgb": "10, 15, 29", "description": "Deep Obsidian — Right portal pillar, primary ink, admin anchor (18.9:1 on white)" },
       "navy": { "value": "#0F172A", "rgb": "15, 23, 42", "description": "Operational Navy — Admin command bar and dark cards" },
-      "gold": { "value": "#D97706", "rgb": "217, 119, 6", "description": "Sovereign Gold — Corner notch, CSSPS accent, borders, icons" },
-      "goldBright": { "value": "#F59E0B", "rgb": "245, 158, 11", "description": "Sovereign Gold Pip — Seal chamfer notch & dark-bg accents" },
+      "gold": { "value": "#D97706", "rgb": "217, 119, 6", "description": "Sovereign Gold — Rising Keystone check-bar, CSSPS accents, borders" },
+      "goldBright": { "value": "#F59E0B", "rgb": "245, 158, 11", "description": "Sovereign Gold Keystone — Bright accent on dark/emerald surfaces" },
       "goldText": { "value": "#92400E", "rgb": "146, 64, 14", "description": "Accessible Amber Ink — Gold text on white/cream (6.9:1+)" },
       "goldTint": { "value": "#FFFBEB", "rgb": "255, 251, 235", "description": "Warm Cream Wash — Warning & CSSPS highlight surfaces" },
       "goldBorder": { "value": "#FDE68A", "rgb": "253, 230, 138", "description": "Warm Gold Hairline" }
@@ -40,25 +41,5 @@
       "error": { "text": "#B91C1C", "bg": "#FEF2F2", "border": "#FECACA" },
       "info": { "text": "#0369A1", "bg": "#F0F9FF", "border": "#BAE6FD" }
     }
-  },
-  "spacing": {
-    "1": "4px",
-    "2": "8px",
-    "3": "12px",
-    "4": "16px",
-    "5": "20px",
-    "6": "24px",
-    "8": "32px",
-    "10": "40px",
-    "12": "48px",
-    "16": "64px"
-  },
-  "radius": {
-    "xs": "6px",
-    "sm": "8px",
-    "md": "12px",
-    "lg": "16px",
-    "xl": "20px",
-    "pill": "9999px"
   }
 }

@@ -558,8 +558,7 @@ async function manualCheckPaymentStatus() {
   if (!currentOrder || !currentOrder.order_reference) return;
   const btn = document.getElementById("btn_check_payment_status");
   if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `${getSmartLoaderHtml("sm", "#FFFFFF", "#10B981")}<span>Checking Confirmation...</span>`;
+    window.AggregateButton.start(btn, "Checking Confirmation...");
   }
   updatePaymentStatusUI(
     "verifying",
@@ -618,8 +617,7 @@ async function manualCheckPaymentStatus() {
       "Awaiting phone approval..."
     );
     if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span id="btn_check_text">I Have Approved — Check Confirmation &rarr;</span>`;
+      window.AggregateButton.reset(btn, `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span id="btn_check_text">I Have Approved — Check Confirmation &rarr;</span>`);
     }
   } catch (err) {
     updatePaymentStatusUI(
@@ -629,8 +627,7 @@ async function manualCheckPaymentStatus() {
       "Retrying automatically..."
     );
     if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span id="btn_check_text">I Have Approved — Check Confirmation &rarr;</span>`;
+      window.AggregateButton.reset(btn, `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span id="btn_check_text">I Have Approved — Check Confirmation &rarr;</span>`);
     }
   }
 }
@@ -657,8 +654,7 @@ async function executeCancelPayment() {
   hideCancelConfirm();
   const btn = document.getElementById("btn_cancel_order");
   if (btn && currentOrder && currentOrder.order_reference) {
-    btn.disabled = true;
-    btn.innerHTML = `<span>Releasing Card Reservation...</span>`;
+    window.AggregateButton.start(btn, "Releasing Card...");
   }
 
   stopPaymentPolling();
@@ -907,7 +903,7 @@ function renderTelcoUssdGuide(networkName) {
         <li>Enter your secret 4-digit <strong>MoMo PIN</strong> to authorize the debit.</li>
         <li><strong>Missed the prompt?</strong> Dial <span class="telco-dial-code">*170#</span> on your phone.</li>
         <li>Choose Option <strong>6 (My Wallet)</strong> &rarr; Option <strong>3 (My Approvals)</strong>.</li>
-        <li>Enter your MoMo PIN and select the pending CheckerPay order to complete.</li>
+        <li>Enter your MoMo PIN and select the pending Aggregate order to complete.</li>
       </ol>
     `;
   } else if (net.includes("TELECEL") || net.includes("VODAFONE")) {
@@ -949,6 +945,75 @@ function renderTelcoUssdGuide(networkName) {
   container.innerHTML = html;
 }
 
+// Aggregate Keystone Tailored Loading Button Icon (20x20 inline SVG)
+function getAggregateKeystoneSpinnerHtml(goldColor = "#FBBF24") {
+  return `
+    <svg class="agg-btn-spinner" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path class="agg-sp-left" d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#FFFFFF"/>
+      <path class="agg-sp-right" d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="rgba(255,255,255,0.82)"/>
+      <path class="agg-sp-gold" d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="${goldColor}"/>
+    </svg>
+  `;
+}
+
+// Reusable Aggregate Loading Button Controller (Zero Layout Shift + ARIA Busy)
+window.AggregateButton = {
+  start(btn, loadingText = "Working...") {
+    if (!btn) return;
+    if (!btn.dataset.aggOrigHtml) {
+      btn.dataset.aggOrigHtml = btn.innerHTML;
+    }
+    const w = btn.getBoundingClientRect().width;
+    if (w > 0) btn.style.minWidth = `${Math.ceil(w)}px`;
+    btn.disabled = true;
+    btn.setAttribute("data-agg-loading", "true");
+    btn.setAttribute("aria-busy", "true");
+    btn.classList.remove("btn-agg-success");
+    btn.classList.add("btn-agg-loading");
+    btn.innerHTML = `<span class="agg-btn-inner">${getAggregateKeystoneSpinnerHtml()}<span>${loadingText}</span></span>`;
+  },
+  succeed(btn, successText = "Verified") {
+    if (!btn) return;
+    btn.classList.remove("btn-agg-loading");
+    btn.removeAttribute("data-agg-loading");
+    btn.removeAttribute("aria-busy");
+    btn.classList.add("btn-agg-success");
+    btn.innerHTML = `<span class="agg-btn-inner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${successText}</span></span>`;
+  },
+  reset(btn, fallbackHtml = null) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.classList.remove("btn-agg-loading", "btn-agg-success");
+    btn.removeAttribute("data-agg-loading");
+    btn.removeAttribute("aria-busy");
+    btn.style.minWidth = "";
+    if (fallbackHtml !== null) {
+      btn.innerHTML = fallbackHtml;
+    } else if (btn.dataset.aggOrigHtml) {
+      btn.innerHTML = btn.dataset.aggOrigHtml;
+    }
+    delete btn.dataset.aggOrigHtml;
+  }
+};
+
+// Progressive enhancement: auto-apply tailored Aggregate loader on /lookup & /admin/login forms
+document.addEventListener("DOMContentLoaded", () => {
+  const lookupForm = document.querySelector("form.lookup-form");
+  if (lookupForm) {
+    lookupForm.addEventListener("submit", () => {
+      const btn = lookupForm.querySelector(".lookup-submit-btn");
+      if (btn) window.AggregateButton.start(btn, "Searching Records...");
+    });
+  }
+  const adminLoginForm = document.getElementById("admin_login_form");
+  if (adminLoginForm) {
+    adminLoginForm.addEventListener("submit", () => {
+      const btn = document.getElementById("btn_login");
+      if (btn) window.AggregateButton.start(btn, "Signing In...");
+    });
+  }
+});
+
 function getSmartLoaderHtml(size = "sm", archColor = "#FFFFFF", checkColor = "#F59E0B") {
   const sizeClass = size === "lg" ? "loader-lg" : (size === "md" ? "loader-md" : "loader-sm");
   return `
@@ -956,10 +1021,13 @@ function getSmartLoaderHtml(size = "sm", archColor = "#FFFFFF", checkColor = "#F
       <svg class="loader-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <circle class="loader-track" cx="50" cy="50" r="45" stroke="rgba(255, 255, 255, 0.22)" stroke-width="4.5"/>
         <circle class="loader-orbital-arc" cx="50" cy="50" r="45" stroke="${archColor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="72 212"/>
-        <g transform="translate(21, 21) scale(0.58)">
-          <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0B4F4A"/>
-          <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="${checkColor}"/>
-          <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <g transform="translate(22, 22) scale(0.56)">
+          <rect width="100" height="100" rx="22" fill="#0B4F4A"/>
+          <g transform="translate(13, 13) scale(0.74)">
+            <path d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#FFFFFF"/>
+            <path d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="rgba(255,255,255,0.82)"/>
+            <path d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="${checkColor}"/>
+          </g>
         </g>
       </svg>
     </span>
@@ -983,8 +1051,7 @@ async function submitOrder() {
   }
 
   const btn = document.getElementById("btn_submit_order");
-  btn.innerHTML = `${getSmartLoaderHtml("sm", "#FFFFFF", "#F59E0B")}<span>Reserving Voucher...</span>`;
-  btn.disabled = true;
+  window.AggregateButton.start(btn, "Reserving Voucher...");
   window.SystemLoader.start();
 
   try {
@@ -1006,14 +1073,14 @@ async function submitOrder() {
     const data = await res.json();
     if (!res.ok || !data.success) {
       showCheckoutError(data.message || "Failed to reserve voucher. It may be temporarily out of stock.");
-      btn.innerHTML = "Pay with Mobile Money &rarr;";
-      btn.disabled = false;
+      window.AggregateButton.reset(btn, "Pay with Mobile Money &rarr;");
       window.SystemLoader.done();
       return;
     }
 
     currentOrder = data.order;
     currentOrderToken = data.order_access_token || "";
+    window.AggregateButton.reset(btn, "Pay with Mobile Money &rarr;");
     if (data.requires_otp || (data.charge_substatus === "send_otp")) {
       showOtpPrompt(data);
     } else {
@@ -1022,8 +1089,7 @@ async function submitOrder() {
     window.SystemLoader.done();
   } catch (err) {
     showCheckoutError("Network error: Please check your internet connection and try again.");
-    btn.innerHTML = "Pay with Mobile Money &rarr;";
-    btn.disabled = false;
+    window.AggregateButton.reset(btn, "Pay with Mobile Money &rarr;");
     window.SystemLoader.done();
   }
 }
@@ -1120,8 +1186,7 @@ async function submitOtpCode() {
 
   if (errEl) errEl.style.display = "none";
   if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `${getSmartLoaderHtml("sm", "#FFFFFF", "#10B981")}<span>Verifying Code...</span>`;
+    window.AggregateButton.start(btn, "Verifying Code...");
   }
 
   try {
@@ -1140,8 +1205,7 @@ async function submitOtpCode() {
         errEl.style.display = "block";
       }
       if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = "Confirm Code & Send Payment Prompt &rarr;";
+        window.AggregateButton.reset(btn, "Confirm Code & Send Payment Prompt &rarr;");
       }
       return;
     }
@@ -1164,8 +1228,7 @@ async function submitOtpCode() {
       errEl.style.display = "block";
     }
     if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = "Confirm Code & Send Payment Prompt &rarr;";
+      window.AggregateButton.reset(btn, "Confirm Code & Send Payment Prompt &rarr;");
     }
   }
 }
@@ -1355,8 +1418,7 @@ async function verifyPaystackPayment(orderRef) {
   stopPaymentPolling();
   const btn = document.getElementById("btn_paystack_pay");
   if (btn) {
-    btn.innerHTML = `${getSmartLoaderHtml("sm", "#FFFFFF", "#F59E0B")}<span>Confirming Payment...</span>`;
-    btn.disabled = true;
+    window.AggregateButton.start(btn, "Confirming Payment...");
   }
 
   // Show immediate voucher shimmer skeleton while verifying with server

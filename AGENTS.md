@@ -1,4 +1,4 @@
-# UniversalChecker / CheckerPay — Agent Operating Rules
+# Aggregate Ghana — Agent Operating Rules
 
 ## What this project is
 Two distinct products sharing one backend — treat them as having different

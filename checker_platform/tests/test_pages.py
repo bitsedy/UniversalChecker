@@ -1,5 +1,5 @@
 """
-Integration and statutory compliance tests for CheckerPay Ghana customer service
+Integration and statutory compliance tests for Aggregate Ghana customer service
 and legal pages (/about, /faq, /feedback, /terms, /privacy, /delivery-returns).
 """
 
@@ -40,7 +40,7 @@ class TestCustomerPagesAndFeedback(unittest.TestCase):
         response = self.client.get("/faq")
         self.assertEqual(response.status_code, 200)
         self.assertIn("Frequently Asked Questions", response.text)
-        self.assertIn("Are CheckerPay vouchers authentic and accepted on official portals?", response.text)
+        self.assertIn("Are Aggregate vouchers authentic and accepted on official portals?", response.text)
         self.assertIn("Which payment methods are supported?", response.text)
         self.assertIn("Placement &amp; Pathway Advisor", response.text)
         self.assertIn("Rate Your Experience &amp; Share Feedback", response.text)
@@ -250,7 +250,7 @@ class TestCustomerPagesAndFeedback(unittest.TestCase):
         self.assertEqual(res.status_code, 404)
         self.assertEqual(res.text.count('name="robots"'), 1)
         self.assertIn("noindex, follow", res.text)
-        self.assertIn("<title>404 Page Not Found | CheckerPay Ghana</title>", res.text)
+        self.assertIn("<title>404 Page Not Found | Aggregate Ghana</title>", res.text)
 
     def test_faq_renders_dynamic_catalog_prices(self):
         update_setting("price_BECE", "19.50")

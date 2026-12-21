@@ -119,7 +119,7 @@ class DispatchManager:
             f"Order: {order_ref}\n"
             f"{cards_text}\n"
             f"Check at: {portal['portal_url']}\n"
-            f"Keep PIN private. CheckerPay Ghana."
+            f"Keep PIN private. Aggregate Ghana."
         )
 
     @staticmethod
@@ -131,14 +131,14 @@ class DispatchManager:
             "TIER_HERO": "Master Placement Dossier"
         }
         tier_label = tier_names.get(tier, "Placement Dossier")
-        base_url = _get_app_setting("app_base_url", os.environ.get("APP_BASE_URL", "https://checkerpay.gh")).rstrip("/")
+        base_url = _get_app_setting("app_base_url", os.environ.get("APP_BASE_URL", "https://aggregate.com.gh")).rstrip("/")
         return (
             f"ADVISORY UNLOCKED ({tier_label})\n"
             f"Order Ref: {order_ref}\n"
             f"Unlock Code: {order_ref}\n"
             f"Access your complete placement analysis report at:\n"
             f"{base_url}/advisor\n"
-            f"Keep code safe. CheckerPay Ghana."
+            f"Keep code safe. Aggregate Ghana."
         )
 
     @staticmethod

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Official Portal Guides &amp; Card Rules | CheckerPay Ghana{% endblock %}
+{% block title %}Official Portal Guides &amp; Card Rules | Aggregate Ghana{% endblock %}
 {% block meta_description %}Step-by-step instructions to check results on ghana.waecdirect.org and cssps.gov.gh, including the WAEC 3-check limit, 12-digit CSSPS index rule, and CTVET notice.{% endblock %}
 
 {% block extra_head %}
@@ -16,13 +16,13 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}"
+          "item": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "Official Portal Guides & Anti-Burn Rules",
-          "item": "{{ (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' }}/guides"
+          "item": "{{ (request.base_url | string).rstrip('/') if request is defined else 'https://aggregate.com.gh' }}/guides"
         }
       ]
     },
@@ -116,7 +116,7 @@
           "@type": "HowToStep",
           "position": 3,
           "name": "Enter CSSPS Voucher PIN and Serial",
-          "text": "Input the 12-digit PIN and Serial Number from your CheckerPay CSSPS voucher."
+          "text": "Input the 12-digit PIN and Serial Number from your Aggregate CSSPS voucher."
         },
         {
           "@type": "HowToStep",
@@ -252,7 +252,7 @@
 
     <!-- Visual 10 vs 12 Digit Index Format Diagram -->
     <div class="guide-diagram-wrap">
-      <img src="/static/img/illustrations/official-portals-guide.svg?v=2026.20" alt="Comparison diagram showing 10-digit WAEC index format versus 12-digit CSSPS index format with exam year" width="680" height="184" loading="lazy" decoding="async">
+      <img src="/static/img/illustrations/official-portals-guide.svg?v=2026.21" alt="Comparison diagram showing 10-digit WAEC index format versus 12-digit CSSPS index format with exam year" width="680" height="184" loading="lazy" decoding="async">
     </div>
 
     <!-- GEO Passage Box 3: 10 vs 12 Digit Rule -->
@@ -298,7 +298,7 @@
         Enter your <strong>12-digit Index Number</strong> by appending the 2-digit completion year (e.g. <span class="code-pill-spec">001010101026</span>).
       </li>
       <li>
-        Enter the <strong>Voucher PIN</strong> and <strong>Serial Number</strong> obtained from CheckerPay.
+        Enter the <strong>Voucher PIN</strong> and <strong>Serial Number</strong> obtained from Aggregate.
       </li>
       <li>
         Click <strong>Submit</strong> to retrieve and print your official placement form.

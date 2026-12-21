@@ -1,5 +1,5 @@
 """
-CheckerPay Ghana - 007 Security Hardening & Audit Verification Suite
+Aggregate Ghana - 007 Security Hardening & Audit Verification Suite
 Validates:
 1. Bank-grade security headers (CSP Level 3 with iframe allowlist, COOP, HSTS, frame isolation).
 2. Cloaked server fingerprints (no 'server' or 'x-powered-by').

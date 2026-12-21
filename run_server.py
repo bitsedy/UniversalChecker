@@ -1,5 +1,5 @@
 """
-CheckerPay Ghana - Development & Production Server Launcher
+Aggregate Ghana - Development & Production Server Launcher
 Usage:
     python run_server.py
 """
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     display_host = "127.0.0.1" if host in ("0.0.0.0", "::") else host
 
     print("=" * 60)
-    print("[GH] CheckerPay Ghana - Result Checker Reseller Platform")
+    print("[GH] Aggregate Ghana - Result Checker Reseller Platform")
     print("=" * 60)
     print(f"Server Interface:  http://{host}:{port} (Listening on all interfaces)")
     print(f"Storefront:        http://{display_host}:{port} (or http://localhost:{port})")

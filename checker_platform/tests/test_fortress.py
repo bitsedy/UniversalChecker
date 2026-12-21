@@ -1,5 +1,5 @@
 """
-Enterprise Fortress Test Suite - CheckerPay Ghana
+Enterprise Fortress Test Suite - Aggregate Ghana
 Validates:
 1. SSRF Firewall & Educational Domain Allowlist
 2. Ephemeral Memory Vault (Act 843 zero-persistence shredding)

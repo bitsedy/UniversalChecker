@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>{% block title %}CheckerPay Ghana | Buy WAEC WASSCE, BECE &amp; CSSPS Result Checkers{% endblock %}</title>
-  {% set _base_origin = (request.base_url | string).rstrip('/') if request is defined else 'https://checkerpay.com.gh' %}
+  <title>{% block title %}Aggregate Ghana | Buy WAEC WASSCE, BECE &amp; CSSPS Result Checkers{% endblock %}</title>
+  {% set _base_origin = (request.base_url | string).rstrip('/') if request is defined else 'https://aggregate.com.gh' %}
   {% set _clean_path = request.url.path if (request is defined and request.url is defined) else '/' %}
   
   <!-- Brand Icons, Web App Manifest & Browser Tab Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v=2026.20">
-  <link rel="icon" type="image/png" sizes="192x192" href="/static/img/favicon-square.png?v=2026.20">
-  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico?v=2026.20">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png?v=2026.20">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v=2026.21">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/img/favicon-square.png?v=2026.21">
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico?v=2026.21">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png?v=2026.21">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#0F766E">
 
@@ -20,7 +20,7 @@
   <meta name="description" content="{% block meta_description %}Buy authentic WAEC WASSCE, BECE, and CSSPS result checker cards online in Ghana. Instant PIN delivery on screen and by SMS via MTN MoMo, Telecel Cash, AT Money, and Visa.{% endblock %}">
   <meta name="keywords" content="buy WAEC result checker Ghana, WASSCE result checker online, BECE result checker 2026, CSSPS placement card MTN MoMo, Telecel Cash result checker, AT Money voucher, WAEC direct scratch card Ghana, check WASSCE results on phone, CSSPS school placement portal">
   <meta name="robots" content="{% block meta_robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
-  <meta name="author" content="CheckerPay Ghana">
+  <meta name="author" content="Aggregate Ghana">
   
   <!-- Geographic Meta Tags for Ghanaian Local Relevance -->
   <meta name="geo.region" content="GH">
@@ -29,7 +29,7 @@
   <meta name="ICBM" content="5.6037, -0.1870">
 
   <!-- OpenGraph Metadata -->
-  <meta property="og:site_name" content="CheckerPay Ghana">
+  <meta property="og:site_name" content="Aggregate Ghana">
   <meta property="og:locale" content="en_GH">
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ self.meta_description() }}{% endblock %}">
@@ -58,11 +58,11 @@
     "@graph": [
       {
         "@type": "EducationalOrganization",
-        "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#organization",
-        "name": "CheckerPay Ghana",
+        "@id": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}#organization",
+        "name": "Aggregate Ghana",
         "alternateName": ["UniversalChecker Ghana"],
-        "url": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}",
-        "logo": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}static/img/logo-symbol.svg",
+        "url": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}",
+        "logo": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}static/img/logo-symbol.svg",
         "description": "Official Ghanaian result checker and eVoucher distribution platform for WAEC WASSCE, BECE, and CSSPS with zero-persistence student pathway evaluation.",
         "areaServed": {
           "@type": "Country",
@@ -78,15 +78,15 @@
       },
       {
         "@type": "WebSite",
-        "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#website",
-        "url": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}",
-        "name": "CheckerPay Ghana",
+        "@id": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}#website",
+        "url": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}",
+        "name": "Aggregate Ghana",
         "publisher": {
-          "@id": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}#organization"
+          "@id": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}#organization"
         },
         "potentialAction": {
           "@type": "SearchAction",
-          "target": "{{ request.base_url if request is defined else 'https://checkerpay.com.gh/' }}lookup?q={search_term_string}",
+          "target": "{{ request.base_url if request is defined else 'https://aggregate.com.gh/' }}lookup?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
       }
@@ -98,8 +98,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="/static/css/tokens.css?v=2026.20">
-  <link rel="stylesheet" href="/static/css/style.css?v=2026.20">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=2026.21">
+  <link rel="stylesheet" href="/static/css/style.css?v=2026.21">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -110,8 +110,8 @@
   <header class="app-header">
     <nav class="navbar" aria-label="Primary Platform Navigation">
       <div class="navbar-top-row">
-        <a href="/" class="brand-link" title="CheckerPay Ghana Home" style="text-decoration: none; display: flex; align-items: center;">
-          <img src="/static/img/logo-full-light.svg?v=2026.20" alt="CheckerPay Ghana" width="176" height="37" decoding="async" style="height: 36px; width: auto; display: block;">
+        <a href="/" class="brand-link" title="Aggregate Ghana Home" style="text-decoration: none; display: flex; align-items: center;">
+          <img src="/static/img/logo-full-light.svg?v=2026.21" alt="Aggregate Ghana" width="176" height="37" decoding="async" style="height: 36px; width: auto; display: block;">
         </a>
 
         <!-- Mobile Quick-Action: Direct Return & Retrieve Voucher Button -->
@@ -162,8 +162,8 @@
   <footer class="site-footer">
     <div class="container site-footer-inner">
       <div class="footer-brand-block">
-        <a href="/" class="brand-link" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" title="CheckerPay Ghana Home">
-          <img src="/static/img/logo-secondary.svg?v=2026.20" alt="CheckerPay Ghana" width="154" height="36" loading="lazy" decoding="async" style="height: 34px; width: auto; display: block;">
+        <a href="/" class="brand-link" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px;" title="Aggregate Ghana Home">
+          <img src="/static/img/logo-secondary.svg?v=2026.21" alt="Aggregate Ghana" width="154" height="36" loading="lazy" decoding="async" style="height: 34px; width: auto; display: block;">
         </a>
         <p class="footer-brand-note">Genuine WAEC &amp; CSSPS result checkers. Instant on-screen and SMS delivery.</p>
       </div>
@@ -187,7 +187,7 @@
       </div>
     </div>
     <div class="container footer-bottom-bar">
-      <span>&copy; 2026 CheckerPay Ghana. All rights reserved.</span>
+      <span>&copy; 2026 Aggregate Ghana. All rights reserved.</span>
       <span>Protected under Ghana Data Protection Act, 2012 (Act 843)</span>
     </div>
   </footer>
@@ -206,7 +206,7 @@
     <span id="scroll_percent_text" class="scroll-percent-badge">0%</span>
   </button>
 
-  <script src="/static/js/app.js?v=2026.20" defer></script>
+  <script src="/static/js/app.js?v=2026.21" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

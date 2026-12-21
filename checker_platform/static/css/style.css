@@ -1,8 +1,8 @@
 /* ==========================================================================
-   CheckerPay Ghana — The Verified Seal & Academic Ledger Design System
-   Version: 2026.20 (Extends canonical tokens in tokens.css)
+   Aggregate Ghana — The Converging Six & Keystone Arch Design System
+   Version: 2026.21 (Extends canonical tokens in tokens.css)
    Tokens: Stark White Canvas, Cool Slate Surfaces, Savannah Emerald,
-           Deep Obsidian Ink, Sovereign Gold Accent & JetBrains Mono
+           Deep Obsidian Ink, Sovereign Gold Keystone & JetBrains Mono
    ========================================================================== */
 
 :root {
@@ -3529,17 +3529,17 @@ footer {
 }
 
 /* ==========================================================================
-   CheckerPay Ghana v2026.20 Brand System Components
+   Aggregate Ghana v2026.21 Brand System Components
    ========================================================================== */
 .hero-brand-shell {
   position: relative;
-  border-radius: var(--cp-radius-xl, 20px);
+  border-radius: var(--agg-radius-xl, 20px);
   padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
   margin: 1rem 0 2.5rem;
   background-color: #FFFFFF;
-  background-image: url("/static/img/patterns/checkerpay-kente-grid.svg");
+  background-image: url("/static/img/patterns/aggregate-kente-grid.svg");
   background-size: 80px 80px;
-  border: 1px solid var(--cp-border-subtle, #E2E8F0);
+  border: 1px solid var(--agg-border-subtle, #E2E8F0);
   text-align: center;
   overflow: hidden;
 }
@@ -3815,6 +3815,160 @@ footer {
   .btn-secondary:active {
     transition: none !important;
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Aggregate Tailored Loading Button System (emil-design-eng calibrated)
+   GPU-only transforms/opacity, zero layout shift, tactile press, Keystone SVG
+   ========================================================================== */
+.btn-agg-loading,
+[data-agg-loading="true"] {
+  position: relative !important;
+  overflow: hidden !important;
+  cursor: progress !important;
+  pointer-events: none;
+  background: #0B4F4A !important;
+  color: #FFFFFF !important;
+  border-color: #0B4F4A !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+              background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn-agg-loading::after,
+[data-agg-loading="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(251, 191, 36, 0.14) 44%,
+    rgba(255, 255, 255, 0.18) 52%,
+    transparent 76%
+  );
+  transform: translateX(-110%);
+  animation: aggBtnSheen 1.25s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  pointer-events: none;
+}
+
+.agg-btn-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.2;
+  animation: aggBtnReveal 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.agg-btn-spinner {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.agg-btn-spinner .agg-sp-left {
+  transform-origin: 50% 60%;
+  animation: aggPillarPulse 900ms cubic-bezier(0.77, 0, 0.175, 1) infinite;
+}
+
+.agg-btn-spinner .agg-sp-right {
+  transform-origin: 65% 60%;
+  animation: aggPillarPulse 900ms cubic-bezier(0.77, 0, 0.175, 1) 140ms infinite;
+}
+
+.agg-btn-spinner .agg-sp-gold {
+  transform-origin: 55% 58%;
+  animation: aggKeystoneRise 900ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.btn-agg-success {
+  background: #047857 !important;
+  border-color: #047857 !important;
+  color: #FFFFFF !important;
+  transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.btn-agg-success::after {
+  display: none !important;
+}
+
+/* Tactile button scale-on-press & hover gating (prevents mobile sticky hover) */
+.btn-buy,
+.btn-secondary,
+.btn-safety-guide,
+.lookup-submit-btn {
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+              background-color 160ms ease,
+              border-color 160ms ease,
+              box-shadow 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-buy:hover:not(:disabled):not([data-agg-loading="true"]) {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes aggBtnSheen {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(110%); }
+}
+
+@keyframes aggBtnReveal {
+  from {
+    opacity: 0.4;
+    filter: blur(1.5px);
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes aggPillarPulse {
+  0%, 100% { opacity: 0.52; }
+  45% { opacity: 1; }
+}
+
+@keyframes aggKeystoneRise {
+  0% {
+    opacity: 0.65;
+    transform: translateY(1.8px) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1.2px) scale(1.03);
+  }
+  100% {
+    opacity: 0.65;
+    transform: translateY(1.8px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-agg-loading::after,
+  [data-agg-loading="true"]::after,
+  .agg-btn-inner,
+  .agg-btn-spinner .agg-sp-left,
+  .agg-btn-spinner .agg-sp-right,
+  .agg-btn-spinner .agg-sp-gold {
+    animation: none !important;
+  }
+  .agg-btn-spinner .agg-sp-gold {
+    opacity: 1;
+  }
+  .btn-agg-loading::after,
+  [data-agg-loading="true"]::after {
+    display: none;
   }
 }
 

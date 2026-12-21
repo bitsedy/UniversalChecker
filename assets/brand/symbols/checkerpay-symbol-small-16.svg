@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="CheckerPay Icon">
-  <title>CheckerPay Seal Small-Size Optimized (16px–32px)</title>
-  <path d="M6,1.5 H21 L30.5,11 V26 A4.5,4.5 0 0 1 26,30.5 H6 A4.5,4.5 0 0 1 1.5,26 V6 A4.5,4.5 0 0 1 6,1.5 Z" fill="#0F766E"/>
-  <path d="M24,1.5 H27.5 A3,3 0 0 1 30.5,4.5 V8 Z" fill="#F59E0B"/>
-  <path d="M18.8,10.5 A7,7 0 1 0 10.2,21.2 L14.7,24 L25,13.7" stroke="#FFFFFF" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-</svg>

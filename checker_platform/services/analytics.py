@@ -1,5 +1,5 @@
 """
-CheckerPay Ghana - Operational Analytics & Telemetry Engine
+Aggregate Ghana - Operational Analytics & Telemetry Engine
 Aggregates financial velocity, inventory health, educational advisory patterns,
 scraper fleet health, and cryptographic security ledger metrics.
 Strictly zero PII (no customer phone numbers or student identities exposed).

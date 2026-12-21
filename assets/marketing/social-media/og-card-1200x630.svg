@@ -1,59 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
-  <title>CheckerPay Ghana OpenGraph Social Share Card</title>
+  <title>Aggregate Ghana OpenGraph Social Share Card</title>
   <defs>
-    <linearGradient id="ogBgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
       <stop offset="100%" stop-color="#F8FAFC"/>
     </linearGradient>
-    <linearGradient id="ogSealGrad" x1="6" y1="6" x2="94" y2="94" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F766E"/>
-      <stop offset="100%" stop-color="#0B4F4A"/>
-    </linearGradient>
-    <linearGradient id="ogCardDarkGrad" x1="0" y1="0" x2="380" y2="230" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ogCardDark" x1="0" y1="0" x2="360" y2="220" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0B4F4A"/>
       <stop offset="100%" stop-color="#0F766E"/>
     </linearGradient>
-    <pattern id="ogKentePattern" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M0 16 H64 M0 32 H64 M0 48 H64 M16 0 V64 M32 0 V64 M48 0 V64" stroke="#0F766E" stroke-opacity="0.06" stroke-width="1"/>
-      <rect x="0" y="0" width="16" height="16" fill="#0F766E" fill-opacity="0.025"/>
-      <rect x="32" y="32" width="16" height="16" fill="#0F766E" fill-opacity="0.025"/>
+    <pattern id="ogAggGrid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M0 32 H64 M32 0 V64" stroke="#0F766E" stroke-opacity="0.065" stroke-width="1"/>
+      <path d="M12 6 L18 18 H6 Z" stroke="#0F766E" stroke-opacity="0.08" stroke-width="1" fill="none"/>
       <rect x="48" y="0" width="16" height="16" fill="#D97706" fill-opacity="0.03"/>
     </pattern>
   </defs>
-
-  <rect width="1200" height="630" fill="url(#ogBgGrad)"/>
-  <rect x="740" y="0" width="460" height="630" fill="url(#ogKentePattern)"/>
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+  <rect x="740" y="0" width="460" height="630" fill="url(#ogAggGrid)"/>
   <rect x="0" y="0" width="16" height="630" fill="#0F766E"/>
   <rect x="0" y="0" width="16" height="104" fill="#F59E0B"/>
   <line x1="740" y1="0" x2="740" y2="630" stroke="#E2E8F0" stroke-width="1.5"/>
 
-  <g transform="translate(76, 74) scale(0.68)">
-    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="url(#ogSealGrad)"/>
-    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#F59E0B"/>
-    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g transform="translate(76, 70) scale(0.72)">
+    <path d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#0F766E"/>
+    <path d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z" fill="#0A0F1D"/>
+    <path d="M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="#0A0F1D"/>
+    <path d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="#F59E0B"/>
   </g>
-  <text x="162" y="114" font-family="'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="38" letter-spacing="-0.035em">
-    <tspan fill="#0A0F1D">Checker</tspan><tspan fill="#0F766E">Pay</tspan>
-  </text>
-  <text x="164" y="138" font-family="'Inter', -apple-system, sans-serif" font-weight="700" font-size="13" letter-spacing="0.22em" fill="#475569">GHANA</text>
+  <text x="162" y="114" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="40" letter-spacing="-0.038em" fill="#0A0F1D">Aggregate</text>
+  <text x="164" y="139" font-family="'Inter', -apple-system, sans-serif" font-weight="700" font-size="13" letter-spacing="0.24em" fill="#0F766E">GHANA</text>
 
-  <text x="76" y="252" font-family="'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="52" letter-spacing="-0.035em" fill="#0A0F1D">Instant WAEC &amp; CSSPS</text>
-  <text x="76" y="316" font-family="'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="52" letter-spacing="-0.035em" fill="#0F766E">Result Checker Cards</text>
+  <text x="76" y="254" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="52" letter-spacing="-0.035em" fill="#0A0F1D">Instant WAEC &amp; CSSPS</text>
+  <text x="76" y="318" font-family="'Inter', -apple-system, sans-serif" font-weight="800" font-size="52" letter-spacing="-0.035em" fill="#0F766E">Result Checker Cards</text>
 
-  <text x="76" y="378" font-family="'Inter', -apple-system, sans-serif" font-weight="500" font-size="22" fill="#334155">Delivered on your screen and by SMS in seconds.</text>
-  <text x="76" y="412" font-family="'Inter', -apple-system, sans-serif" font-weight="400" font-size="20" fill="#475569">Pay safely with MTN MoMo, Telecel Cash, AT Money, or Visa.</text>
+  <text x="76" y="380" font-family="'Inter', -apple-system, sans-serif" font-weight="500" font-size="22" fill="#334155">Every result and next step, brought together cleanly.</text>
+  <text x="76" y="414" font-family="'Inter', -apple-system, sans-serif" font-weight="400" font-size="20" fill="#475569">Pay via MTN MoMo, Telecel Cash, AT Money, or Visa.</text>
 
-  <rect x="76" y="474" width="168" height="52" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
-  <text x="160" y="506" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#0B4F4A">WAEC WASSCE</text>
+  <rect x="76" y="476" width="168" height="52" rx="10" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="160" y="508" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#0B4F4A">WAEC WASSCE</text>
+  <rect x="260" y="476" width="146" height="52" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="333" y="508" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#0A0F1D">WAEC BECE</text>
+  <rect x="422" y="476" width="176" height="52" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="510" y="508" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#92400E">CSSPS Placement</text>
 
-  <rect x="260" y="474" width="146" height="52" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="333" y="506" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#0A0F1D">WAEC BECE</text>
-
-  <rect x="422" y="474" width="176" height="52" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-  <text x="510" y="506" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="16" fill="#92400E">CSSPS Placement</text>
-
-  <text x="76" y="576" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="17" fill="#475569">checkerpay.com.gh</text>
-  <text x="292" y="576" font-family="'Inter', sans-serif" font-weight="600" font-size="16" fill="#64748B">&#8226; Act 843 Privacy Protected</text>
+  <text x="76" y="576" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="17" fill="#475569">aggregate.com.gh</text>
+  <text x="276" y="576" font-family="'Inter', sans-serif" font-weight="600" font-size="16" fill="#64748B">&#8226; Act 843 Privacy Protected</text>
 
   <g transform="translate(808, 128) rotate(5)">
     <rect width="318" height="190" rx="18" fill="#0A0F1D"/>
@@ -63,14 +54,14 @@
     <rect x="28" y="122" width="212" height="36" rx="8" fill="#1E293B"/>
     <text x="44" y="145" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="15" letter-spacing="0.08em" fill="#34D399">101010101026</text>
   </g>
-
   <g transform="translate(788, 250) rotate(-3)">
-    <rect width="344" height="214" rx="20" fill="url(#ogCardDarkGrad)"/>
+    <rect width="344" height="214" rx="20" fill="url(#ogCardDark)"/>
     <path d="M294 0 H324 A20,20 0 0 1 344,20 V50 Z" fill="#F59E0B"/>
-    <g transform="translate(26, 26) scale(0.38)">
-      <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#FFFFFF" fill-opacity="0.18"/>
-      <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#FCD34D"/>
-      <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g transform="translate(26, 24) scale(0.38)">
+    <path d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#FFFFFF"/>
+    <path d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z" fill="rgba(255,255,255,0.8)"/>
+    <path d="M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="rgba(255,255,255,0.8)"/>
+    <path d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="#FCD34D"/>
     </g>
     <text x="74" y="45" font-family="'Inter', sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">WASSCE eVoucher</text>
     <text x="74" y="64" font-family="'Inter', sans-serif" font-weight="500" font-size="12" fill="#CCFBF1">Verified &#8226; Instant SMS Backup</text>

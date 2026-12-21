@@ -1,6 +1,6 @@
 {
-  "name": "CheckerPay Ghana",
-  "short_name": "CheckerPay",
+  "name": "Aggregate Ghana",
+  "short_name": "Aggregate",
   "description": "Buy genuine WAEC WASSCE, BECE, and CSSPS result checker cards online in Ghana with instant screen and SMS delivery.",
   "start_url": "/",
   "display": "standalone",

@@ -445,8 +445,12 @@ async function submitBeceAnalysis(tierOverride = null, unlockCodeOverride = null
     return;
   }
   const btn = document.getElementById("btn_analyze_bece");
-  btn.innerText = "Analyzing...";
-  btn.disabled = true;
+  if (window.AggregateButton) {
+    window.AggregateButton.start(btn, "Analyzing...");
+  } else {
+    btn.innerText = "Analyzing...";
+    btn.disabled = true;
+  }
 
   const cores = {};
   for (let i = 0; i < BECE_CORE_NAMES.length; i++) {
@@ -495,8 +499,12 @@ async function submitBeceAnalysis(tierOverride = null, unlockCodeOverride = null
     if (resSkel) resSkel.style.display = "none";
     showAdvisorBanner("Network error: " + err.message, "error");
   } finally {
-    btn.innerText = "Get Honest Advice →";
-    btn.disabled = false;
+    if (window.AggregateButton) {
+      window.AggregateButton.reset(btn, "Get Honest Advice →");
+    } else {
+      btn.innerText = "Get Honest Advice →";
+      btn.disabled = false;
+    }
     if (window.SystemLoader) window.SystemLoader.done();
   }
 }
@@ -510,8 +518,12 @@ async function submitWassceAnalysis(tierOverride = null, unlockCodeOverride = nu
     return;
   }
   const btn = document.getElementById("btn_analyze_wassce");
-  btn.innerText = "Analyzing...";
-  btn.disabled = true;
+  if (window.AggregateButton) {
+    window.AggregateButton.start(btn, "Analyzing...");
+  } else {
+    btn.innerText = "Analyzing...";
+    btn.disabled = true;
+  }
 
   const cores = {
     "English Language": document.getElementById("w_core_eng").value,
@@ -564,8 +576,12 @@ async function submitWassceAnalysis(tierOverride = null, unlockCodeOverride = nu
     if (resSkel) resSkel.style.display = "none";
     showAdvisorBanner("Network error: " + err.message, "error");
   } finally {
-    btn.innerText = "Get Honest Advice →";
-    btn.disabled = false;
+    if (window.AggregateButton) {
+      window.AggregateButton.reset(btn, "Get Honest Advice →");
+    } else {
+      btn.innerText = "Get Honest Advice →";
+      btn.disabled = false;
+    }
     if (window.SystemLoader) window.SystemLoader.done();
   }
 }

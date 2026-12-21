@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}CheckerPay Ghana | Buy WAEC WASSCE, BECE &amp; CSSPS Result Checkers{% endblock %}
+{% block title %}Aggregate Ghana | Buy WAEC WASSCE, BECE &amp; CSSPS Result Checkers{% endblock %}
 {% block meta_description %}Buy genuine WAEC WASSCE, WAEC BECE, and CSSPS school placement checker cards in seconds. Pay with MTN MoMo, Telecel Cash, AT Money, or Visa for instant PIN and SMS delivery.{% endblock %}
 
 {% block extra_head %}
@@ -30,7 +30,7 @@
           "availability": "{% if prod.available_stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
           "seller": {
             "@type": "Organization",
-            "name": "CheckerPay Ghana"
+            "name": "Aggregate Ghana"
           }
         }
       }
@@ -119,7 +119,7 @@
       {% for cat_key, cat in products.items() %}
       <div class="product-card" data-category="{{ cat_key }}">
         <img
-          src="/static/img/products/card-{{ cat_key|lower }}.svg?v=2026.20"
+          src="/static/img/products/card-{{ cat_key|lower }}.svg?v=2026.21"
           alt="{{ cat.name }} card preview"
           class="product-card-visual"
           width="360"
@@ -196,7 +196,7 @@
       <div class="how-step-card">
         <div class="how-step-top">
           <div class="how-step-num">01</div>
-          <img src="/static/img/illustrations/step-pick-exam.svg?v=2026.20" alt="Pick your exam card" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+          <img src="/static/img/illustrations/step-pick-exam.svg?v=2026.21" alt="Pick your exam card" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
         </div>
         <div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pick Your Exam</h3>
@@ -207,7 +207,7 @@
       <div class="how-step-card">
         <div class="how-step-top">
           <div class="how-step-num">02</div>
-          <img src="/static/img/illustrations/step-momo-pay.svg?v=2026.20" alt="Pay with Mobile Money" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+          <img src="/static/img/illustrations/step-momo-pay.svg?v=2026.21" alt="Pay with Mobile Money" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
         </div>
         <div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pay with Mobile Money</h3>
@@ -218,7 +218,7 @@
       <div class="how-step-card">
         <div class="how-step-top">
           <div class="how-step-num">03</div>
-          <img src="/static/img/illustrations/step-instant-pin.svg?v=2026.20" alt="Get your PIN right away" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
+          <img src="/static/img/illustrations/step-instant-pin.svg?v=2026.21" alt="Get your PIN right away" class="how-step-illu" width="120" height="88" loading="lazy" decoding="async">
         </div>
         <div>
           <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Get Your PIN Right Away</h3>
@@ -499,7 +499,7 @@
 
     <!-- STEP 3: VOUCHER REVEALED -->
     <div id="checkout_step_success" style="display: none;">
-      <img src="/static/img/voucher-slip-header.svg?v=2026.20" alt="CheckerPay Ghana Official Receipt" class="print-slip-brand-header" width="600" height="68">
+      <img src="/static/img/voucher-slip-header.svg?v=2026.21" alt="Aggregate Ghana Official Receipt" class="print-slip-brand-header" width="600" height="68">
       <div style="text-align: center; margin-bottom: 1.25rem;">
         <div style="color: var(--ghana-green); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem auto;">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>

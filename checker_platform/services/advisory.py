@@ -716,7 +716,7 @@ def evaluate_bece_results(
     ])
 
     whatsapp_text = (
-        "*CHECKERPAY GHANA | CSSPS PLACEMENT DOSSIER*\n"
+        "*AGGREGATE GHANA | CSSPS PLACEMENT DOSSIER*\n"
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
         f"*ADVISOR'S FINAL VERDICT:*\n"
         f"*{final_verdict['headline']}*\n"
@@ -1498,7 +1498,7 @@ def format_wassce_whatsapp_dossier(analysis: Dict[str, Any]) -> str:
     """Formats an executive WhatsApp share text for parents, mentors, and candidates."""
     verdict = analysis.get("final_verdict", {})
     lines = [
-        "*CHECKERPAY GHANA | ADMISSIONS & PLACEMENT DOSSIER*",
+        "*AGGREGATE GHANA | ADMISSIONS & PLACEMENT DOSSIER*",
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ]
     if verdict:
@@ -1560,7 +1560,7 @@ def format_wassce_whatsapp_dossier(analysis: Dict[str, Any]) -> str:
         "*VERIFIED INTEGRITY ATTENUATION:*",
         f"Proof Hash: `{analysis.get('compliance_attestation_hash', '')[:16]}...`",
         "Grounded in official GTEC/WAEC benchmarks under Ghana Act 843.",
-        "Check live admissions: https://checkerpay.com.gh/advisor"
+        "Check live admissions: https://aggregate.com.gh/advisor"
     ])
     return "\n".join(lines)
 

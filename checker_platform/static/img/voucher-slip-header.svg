@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 68" width="600" height="68" fill="none">
-  <title>CheckerPay Official Printable Voucher Slip Header</title>
+  <title>Aggregate Ghana Official Printable Voucher Slip Header</title>
   <rect width="600" height="68" fill="#FFFFFF"/>
   <line x1="0" y1="66" x2="600" y2="66" stroke="#0A0F1D" stroke-width="2"/>
   <g transform="translate(0, 12) scale(0.44)">
-    <path d="M22,6 H66 L94,34 V78 A16,16 0 0 1 78,94 H22 A16,16 0 0 1 6,78 V22 A16,16 0 0 1 22,6 Z" fill="#0A0F1D"/>
-    <path d="M74,6 H84 A10,10 0 0 1 94,16 V26 Z" fill="#0A0F1D"/>
-    <path d="M58.5,33.5 A21,21 0 1 0 32.5,65.5 L45.5,73.5 L76.5,42.5" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M12,89 L44.2,13.5 C45.8,9.8 51.2,9.8 52.8,13.5 L60.2,30.8 L48.8,42.2 L48.2,40.4 L30.8,89 Z" fill="#0A0F1D"/>
+    <path d="M56.2,36.2 L62.8,29.6 L67.8,41.4 L59.6,49.6 Z" fill="#0A0F1D"/>
+    <path d="M67.2,63.2 L74.6,55.8 L88.2,89 L69.8,89 Z" fill="#0A0F1D"/>
+    <path d="M36.5,61.5 C34.5,59.5 34.5,56.3 36.5,54.3 C38.5,52.3 41.7,52.3 43.7,54.3 L51.4,62 L78.8,31.6 C80.7,29.5 83.9,29.3 86,31.2 C88.1,33.1 88.3,36.3 86.4,38.4 L55.4,72.8 C53.4,75 49.9,75.1 47.8,73 Z" fill="#0A0F1D"/>
   </g>
-  <text x="54" y="39" font-family="'Inter', sans-serif" font-weight="800" font-size="22" letter-spacing="-0.03em" fill="#0A0F1D">CheckerPay Ghana</text>
-  <text x="54" y="54" font-family="'Inter', sans-serif" font-weight="600" font-size="10.5" letter-spacing="0.06em" fill="#475569">OFFICIAL DIGITAL RESULT CHECKER RECEIPT</text>
-  <text x="600" y="39" text-anchor="end" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11" fill="#0A0F1D">checkerpay.com.gh</text>
+  <text x="52" y="38" font-family="'Inter', sans-serif" font-weight="800" font-size="22" letter-spacing="-0.03em" fill="#0A0F1D">Aggregate Ghana</text>
+  <text x="52" y="54" font-family="'Inter', sans-serif" font-weight="600" font-size="10.5" letter-spacing="0.06em" fill="#475569">OFFICIAL DIGITAL RESULT CHECKER RECEIPT</text>
+  <text x="600" y="38" text-anchor="end" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11" fill="#0A0F1D">aggregate.com.gh</text>
   <text x="600" y="54" text-anchor="end" font-family="'Inter', sans-serif" font-weight="500" font-size="10" fill="#475569">Keep PIN Private</text>
 </svg>

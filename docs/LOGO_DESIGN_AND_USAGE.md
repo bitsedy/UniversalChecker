@@ -1,59 +1,37 @@
-# Logo Design and Usage — CheckerPay Ghana
+# Logo Design and Usage — Aggregate Ghana
 
-*Version 2026.20 | Master Vector Specification: The CheckerPay Seal*
+*Version 2026.21 | Master Vector Mark: The Aggregate Keystone*
 
 ---
 
-## 1. Logo Concept Evaluation
+## 1. Concept & Calculated Construction (`100 × 100` Grid)
 
-| Approach | Design Rationale | Advantages | Weaknesses | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Wordmark Only** | Pure typographic `"CheckerPay"` | Simple, clean | Weak standalone favicon / app icon / social avatar | Rejected |
-| **2. Legacy AggreGate `"A"` + Star** | Recycled geometric `A` with checkmark & sparkle | Existing file | Belongs to old name `"AggreGate"`; sparkle loses clarity below `24px`; visual confusion | Retired (backed up) |
-| **3. The CheckerPay Seal (Notched Voucher + C-Check)** | Custom notched voucher-card silhouette with 45° top-right chamfer, Sovereign Gold corner pip, and continuous `C`-to-checkmark monogram stroke | Meaningful metaphor (credential + verification + payment), crisp at `16px` and `512px`, unmistakable even in 1-color knockout | Needs strict clearspace around the chamfered gold notch | **SELECTED** |
-
-## 2. Symbol Anatomy (`100 × 100` Master Grid)
-
-- **Notched Credential Tile**: Rounded square (`rx=16`) with a deliberate **45° top-right diagonal chamfer** (`M22,6 H66 L94,34 V78...`). Represents a physical WAEC/CSSPS scratch card transformed into a verified digital voucher.
-- **Sovereign Gold Corner Pip**: Separated by a crisp negative-space channel (`M74,6 H84 A10,10 0 0 1 94,16 V26 Z`). Nod to Ghana's heritage and confirmed settlement; ensures the silhouette remains distinct even in monochrome knockout.
-- **Integrated `C`-Checkmark Ribbon**: Continuous geometric arc (`C` for *CheckerPay / Credential*) sweeping directly into a verified checkmark whose upward stroke runs **parallel (45°) to the chamfered voucher notch** (`stroke-width="11"` on master; `"4.1"` on `32×32` small-size favicon).
-- **Wordmark**: `Inter` ExtraBold (`800`), `-0.038em` tracking. **`Checker`** in `#0A0F1D` (light) / `#FFFFFF` (dark); **`Pay`** in `#0F766E` (light) / `#34D399` (dark).
-
-## 3. Complete Logo Asset Matrix
-
-All editable vector masters live in `assets/brand/logos/` and `assets/brand/symbols/`:
-
-| Variant | Vector Source (SVG) | Raster Exports | Use Case |
+| Geometric Element | Role & Meaning | Color (Light) | Color (Dark) |
 | :--- | :--- | :--- | :--- |
-| **Primary Horizontal (Light)** | `assets/brand/logos/checkerpay-logo-primary.svg` | `.png` (`496×104`), `.webp` | Navbar, light docs, storefront |
-| **Secondary Formal (`GHANA`)** | `assets/brand/logos/checkerpay-logo-secondary.svg` | `.png` (`512×120`), `.webp` | Footer, legal/official headers, press |
-| **Horizontal (Dark)** | `assets/brand/logos/checkerpay-logo-dark.svg` | `.png` (`496×104`), `.webp` | Dark banners, Obsidian surfaces |
-| **Stacked (Light)** | `assets/brand/logos/checkerpay-logo-stacked.svg` | `.png` (`440×264`) | Square placements, social avatars, print covers |
-| **Stacked (Dark)** | `assets/brand/logos/checkerpay-logo-stacked-dark.svg` | — | Dark square cards, splash screens |
-| **Compact Horizontal** | `assets/brand/logos/checkerpay-logo-compact.svg` | `.png` (`368×72`) | Narrow mobile bars, tight toolbars |
-| **Monochrome Black (Knockout)** | `assets/brand/logos/checkerpay-logo-mono-black.svg` | `.png` (`496×104`) | Thermal/laser print slips, faxes, stamps |
-| **Monochrome White (Knockout)** | `assets/brand/logos/checkerpay-logo-mono-white.svg` | `.png` (`496×104`) | Any dark photo or solid emerald surface |
-| **Standalone Seal (Color)** | `assets/brand/symbols/checkerpay-symbol-color.svg` | `256×256 .png` | Admin login emblem, app badges |
-| **Standalone Seal (Dark)** | `assets/brand/symbols/checkerpay-symbol-dark.svg` | `256×256 .png` | Dark UI badges |
-| **Standalone Seal (Mono Black/White)** | `assets/brand/symbols/checkerpay-symbol-mono-{black,white}.svg` | `256×256 .png` | True `<mask>` knockout stamps |
-| **Small-Size Optimized Seal** | `assets/brand/symbols/checkerpay-symbol-small-16.svg` | `32×32 .png`, `favicon.ico` | Browser tabs (`16px–32px`) |
-| **Favicon & App Icons** | `assets/brand/favicon/favicon.svg` | `favicon.ico` (16/32/48), `apple-touch-icon.png` (`180×180`), `192×192`, `512×512` | Browsers, iOS/Android home screens |
-| **Print Specimen PDF** | `assets/brand/logos/checkerpay-logo-print-sheet.pdf` | Vector A4 Landscape PDF | Commercial printers & vendors |
+| **Left Ascending Pillar** | Climbs from `(12, 89)` to faceted apex `(50, 10)` — student's academic climb | Savannah Emerald (`#0B4F4A` → `#0F766E`) | `#0F766E` → `#34D399` |
+| **Right Portal Pillar** | Two aligned lower/upper facets split by an intentional diagonal channel — official gateway | Deep Obsidian (`#0A0F1D`) | `#F8FAFC` |
+| **Rising Keystone Check-Bar** | Locks both pillars together into an `A` while breaking upward-right as a verified checkmark — Aggregate score `06` & confirmed voucher | Sovereign Gold (`#D97706` → `#F59E0B`) | `#F59E0B` → `#FCD34D` |
 
-## 4. Clearspace (Exclusion Zone) & Minimum Sizes
+- **Why It's Memorable (Not Generic)**: Unlike rounded-square checkmarks or boxed initials, the open Aggregate Keystone has an unmistakable faceted silhouette in full color, monochrome black, monochrome white, and `16×16` favicon scale.
+- **Wordmark**: Unified **`Aggregate`** (`Inter` ExtraBold `800`, `-0.038em` tracking, `#0A0F1D` light / `#FFFFFF` dark). Secondary formal lockup adds hairline + tracked `GHANA` (`10.5px`, `0.22em`, `#0F766E` / `#34D399`).
 
-- **Clearspace**: Define unit `X` as the height of the capital `C` inside the CheckerPay Seal (approx. `0.4×` total mark height). Maintain a minimum free margin of **`1X`** on all four sides around every horizontal, stacked, or standalone logo.
-- **Minimum Sizes**:
-  - Primary horizontal logo: **`120px` wide** (digital) / **`30mm` wide** (print).
-  - Compact horizontal logo: **`96px` wide** (digital).
-  - Standalone Seal (standard): **`28px × 28px`**.
-  - Small-size optimized Seal (`checkerpay-symbol-small-16.svg`): **`16px × 16px`**.
+## 2. Asset Matrix
 
-## 5. Incorrect Usage (Strictly Prohibited)
+| Variant | Vector Master (`assets/`) | Raster Exports | Primary Use |
+| :--- | :--- | :--- | :--- |
+| **Primary Horizontal (Light)** | `brand/logos/aggregate-logo-primary.svg` | `.png` (`472×104`), `.webp` | Navbar, storefront, light docs |
+| **Secondary Formal (`GHANA`)** | `brand/logos/aggregate-logo-secondary.svg` | `.png` (`496×120`), `.webp` | Footer, legal/official headers |
+| **Horizontal (Dark)** | `brand/logos/aggregate-logo-dark.svg` | `.png` (`472×104`), `.webp` | Dark banners & Obsidian bars |
+| **Stacked (Light / Dark)** | `brand/logos/aggregate-logo-stacked{,-dark}.svg` | `.png` (`440×272`) | Square covers, social avatars |
+| **Compact Horizontal** | `brand/logos/aggregate-logo-compact.svg` | `.png` (`352×72`) | Narrow mobile toolbars |
+| **Monochrome Black / White** | `brand/logos/aggregate-logo-mono-{black,white}.svg` | `.png` (`472×104`) | Thermal receipts, stamps, 1-color print |
+| **Open Keystone Symbol** | `brand/symbols/aggregate-symbol-color.svg` | `256×256 .png` | Watermarks, editorial stamps |
+| **Emblem Badge** | `brand/symbols/aggregate-symbol-badge.svg` | `256×256 .png` | Admin login, app icon (`192`/`512`) |
+| **Favicon (`16px–32px`)** | `brand/favicon/favicon.svg` | `favicon.ico` (16/32/48), `32×32`, `apple-touch-icon.png` (`180×180`) | Browser tabs, iOS/Android home screen |
+| **Print Specimen PDF** | `brand/logos/aggregate-logo-print-sheet.pdf` | A4 Landscape Vector PDF | Commercial printers & vendors |
 
-- **Do NOT** stretch, squash, or rotate the Seal or wordmark.
-- **Do NOT** recolor the Sovereign Gold notch to red, purple, or neon green.
-- **Do NOT** add drop shadows, outer glows, bevels, or 3D embossing to the Seal.
-- **Do NOT** place the full-color light-background logo on dark or busy photographic backgrounds — use `checkerpay-logo-dark.svg` or `checkerpay-logo-mono-white.svg`.
-- **Do NOT** re-introduce the retired legacy **AggreGate** `"A"` emblem anywhere in the application.
-- **Do NOT** wrap the logo inside extra rectangular boxes or pill badges.
+## 3. Clearspace, Minimum Sizes & Misuse
+
+- **Clearspace**: Maintain at least **`1X`** clear margin on all sides (where `X` = width of the Left Ascending Pillar base, ~`18%` of mark width).
+- **Minimum Sizes**: Primary horizontal `120px` wide (digital) / `30mm` (print); Compact `96px`; Open mark `24px`; Small favicon badge `16px`.
+- **Prohibited**: Never distort/rotate, never recolor the Sovereign Gold keystone to purple/neon, never add drop shadows or outer glows, never enclose the horizontal lockup in extra pill boxes, and never revert to the retired `CheckerPay` seal.

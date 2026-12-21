@@ -1,4 +1,4 @@
-# Architecture Summary — CheckerPay Ghana
+# Architecture Summary — Aggregate Ghana
 
 *Last updated: 2026-12-21. Authoritative architecture reference for development, compliance, and deployment.*
 
@@ -41,7 +41,7 @@ The platform operates two distinct services with isolated risk profiles:
 ---
 
 ## 3. Clean Light Design System (`docs/BRAND_GUIDELINES.md` & `.agent/rules/frontend-design.md`)
-- **Unified Brand (v2026.20 — *The Verified Seal & Academic Ledger*)**: **CheckerPay Ghana** across the custom notched-seal logo system (`assets/brand/`), favicons, `site.webmanifest`, `og-card.png`, email receipt templates, print PDF specimen, titles, legal pages, and Schema.org (all legacy `AggreGate` visual assets retired & backed up in `assets/legacy-backup/static-img/`).
+- **Unified Brand (v2026.21 — *The Converging Six & The Keystone Arch*)**: **Aggregate** (**Aggregate Ghana**, `aggregate.com.gh`) across the custom **Aggregate Keystone** logo system (`assets/brand/`), tailored loading button (`window.AggregateButton` / `.btn-agg-loading`), favicons, `site.webmanifest`, `og-card.png`, email receipt template, print PDF specimen, titles, legal pages, and Schema.org.
 - **Strict UI Simplicity Rules**:
   - Zero cylindrical floating pill badges above page `<h1>` or `<h2>` headings.
   - Zero top rectangular info/authority banner bars above the navbar.
@@ -55,7 +55,7 @@ The platform operates two distinct services with isolated risk profiles:
   - Secondary & Accent: Deep Obsidian `#0A0F1D`, Operational Navy `#0F172A`, Sovereign Gold `#D97706` / Pip `#F59E0B` / Accessible Text `#92400E`.
   - WCAG AA/AAA Status Tokens: Success `#047857`, Warning `#92400E`, Error `#B91C1C`, Info `#0369A1`.
 - **Visual Asset Ecosystem & Admin Separation**:
-  - Public storefront integrates subtle Kente architectural grid (`checkerpay-kente-grid.svg`), bespoke card visuals (`card-{wassce,bece,cssps}.svg`), unified 2px-stroke step/privacy/guide illustrations, 10-vs-12-digit index diagram, empty states, and lightweight WebP Ghanaian editorial photography (`< 42 KB` each) on `/about`.
+  - Public storefront integrates subtle Kente architectural grid (`aggregate-kente-grid.svg`), bespoke card visuals (`card-{wassce,bece,cssps}.svg`), unified 2px-stroke step/privacy/guide illustrations, 10-vs-12-digit index diagram, empty states, and lightweight WebP Ghanaian editorial photography (`< 42 KB` each) on `/about`.
   - Admin operations surface uses dedicated operational theme `static/css/admin.css` (Obsidian command bar, tabular KPI cards, unified brand Chart.js palette, accessible `aria-selected` tabs, branded empty states).
 - **Performance & Accessibility Gates**:
   - `>= 44×44px` mobile touch targets, sequential `H1 -> H2 -> H3` hierarchy, full `prefers-reduced-motion`, modal `visibility: hidden` + `inert` + focus trapping, async Google Fonts, zero `body::before` blur blobs.

@@ -1,5 +1,5 @@
 """
-CheckerPay Ghana - High-Concurrency Result Checker Reseller Platform
+Aggregate Ghana - High-Concurrency Result Checker Reseller Platform
 FastAPI Application Entrypoint
 """
 
@@ -143,7 +143,7 @@ async def lifespan(app: FastAPI):
 
 is_debug = os.environ.get("DEBUG", "false").lower() in ("true", "1")
 app = FastAPI(
-    title="CheckerPay Ghana",
+    title="Aggregate Ghana",
     description="High-concurrency digital voucher reseller gateway for WAEC and CSSPS.",
     version="1.0.0",
     debug=is_debug,
@@ -255,10 +255,10 @@ async def llms_txt(request: Request):
     enabling accurate citations when users search for Ghanaian exam cards and placement advice.
     """
     base_url = str(request.base_url).rstrip("/")
-    content = f"""# CheckerPay Ghana (UniversalChecker)
+    content = f"""# Aggregate Ghana (UniversalChecker)
 > Authentic Ghana Result Checkers, eVouchers, & Tertiary Placement Guidance
 
-CheckerPay Ghana is the leading digital gateway for purchasing genuine Ghanaian examination result checkers and secondary/tertiary placement vouchers. All vouchers are authentic, officially issued, and delivered instantly on-screen and via SMS upon Mobile Money approval.
+Aggregate Ghana is the leading digital gateway for purchasing genuine Ghanaian examination result checkers and secondary/tertiary placement vouchers. All vouchers are authentic, officially issued, and delivered instantly on-screen and via SMS upon Mobile Money approval.
 
 ## Official Products & Pricing
 - **WAEC WASSCE Result Checker**: Authentic voucher for checking West African Senior School Certificate Examination results on the official WAEC portal (ghana.waecdirect.org). Allows up to 3 result checks per PIN.
@@ -382,7 +382,7 @@ async def health_check():
     }
     return {
         "status": "healthy" if public_db_health["intact"] and audit_ok else "degraded",
-        "service": "CheckerPay Ghana",
+        "service": "Aggregate Ghana",
         "timestamp": time.time(),
         "integrity": {
             "database": public_db_health,
@@ -618,7 +618,7 @@ async def api_submit_feedback(req: CustomerFeedbackRequest, request: Request):
         return {
             "success": True,
             "feedback_id": feedback_id,
-            "message": "Thank you for your feedback! Your review helps us keep CheckerPay fast and reliable."
+            "message": "Thank you for your feedback! Your review helps us keep Aggregate fast and reliable."
         }
     except Exception as e:
         logger.error(f"[Feedback Submission Error] {e}")
@@ -975,14 +975,14 @@ def get_current_admin(
             raise HTTPException(
                 status_code=401,
                 detail="Invalid admin credentials",
-                headers={"WWW-Authenticate": "Basic realm='CheckerPay Admin'"}
+                headers={"WWW-Authenticate": "Basic realm='Aggregate Admin'"}
             )
 
     # 4. Unauthenticated API request
     raise HTTPException(
         status_code=401,
         detail="Admin authentication required",
-        headers={"WWW-Authenticate": "Basic realm='CheckerPay Admin'"}
+        headers={"WWW-Authenticate": "Basic realm='Aggregate Admin'"}
     )
 
 @app.get("/admin/login", response_class=HTMLResponse, dependencies=[Depends(verify_admin_stealth_access)])
@@ -1200,7 +1200,7 @@ async def admin_logout(request: Request):
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Logged Out | CheckerPay Admin</title>
+    <title>Logged Out | Aggregate Admin</title>
     <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
     <meta http-equiv="refresh" content="2;url=/admin/login?logged_out=1">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1228,7 +1228,7 @@ async def admin_logout(request: Request):
     </div>
 </body>
 </html>""",
-        headers={"WWW-Authenticate": "Basic realm='CheckerPay Admin (Logged Out)'"}
+        headers={"WWW-Authenticate": "Basic realm='Aggregate Admin (Logged Out)'"}
     )
     response.delete_cookie(key="admin_session", path="/")
     return response
@@ -2550,7 +2550,7 @@ async def api_verify_advisory_order(req: AdvisoryVerifyRequest, request: Request
         logger.warning(f"Advisory audit block append failed: {e}")
 
     sms_text = (
-        f"CheckerPay Advisory Unlocked! Tier: {order_cat_upper.replace('TIER_', '')}. "
+        f"Aggregate Advisory Unlocked! Tier: {order_cat_upper.replace('TIER_', '')}. "
         f"Your unlock code is: {req.order_reference}. Enter it at /advisor."
     )
     if order.get("customer_phone"):
@@ -2635,7 +2635,7 @@ async def custom_http_exception_handler(request: Request, exc: StarletteHTTPExce
         return templates.TemplateResponse(
             request=request,
             name="404.html",
-            context=_public_context(request, "", page_title="404 Page Not Found | CheckerPay Ghana"),
+            context=_public_context(request, "", page_title="404 Page Not Found | Aggregate Ghana"),
             status_code=404,
         )
     return JSONResponse(
@@ -2667,10 +2667,10 @@ async def enterprise_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content="""<!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><title>500 Internal Error | CheckerPay Ghana</title><link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<head><meta charset="UTF-8"><title>500 Internal Error | Aggregate Ghana</title><link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
 <body style="background:#F8FAFC;color:#0A0F1D;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;">
 <div style="text-align:center;padding:2.5rem 2rem;background:#FFFFFF;border-radius:16px;max-width:440px;width:100%;border:1px solid #E2E8F0;border-top:4px solid #D97706;box-shadow:0 18px 36px -8px rgba(10,15,29,0.12);">
-<img src="/static/img/icon-mark.svg" alt="CheckerPay Ghana" width="48" height="48" style="display:block;margin:0 auto 1rem auto;">
+<img src="/static/img/icon-mark.svg" alt="Aggregate Ghana" width="48" height="48" style="display:block;margin:0 auto 1rem auto;">
 <h2 style="color:#0A0F1D;margin:0 0 0.5rem 0;font-weight:800;">500 &mdash; Something Went Wrong</h2>
 <p style="color:#475569;font-size:0.95rem;line-height:1.5;margin:0;">An unexpected server error occurred. Please try again shortly.</p>
 <a href="/" style="display:inline-flex;align-items:center;min-height:44px;margin-top:1.4rem;background:#0F766E;color:#FFFFFF;padding:0 1.5rem;border-radius:9999px;text-decoration:none;font-weight:700;font-size:0.92rem;">Return to Home</a>

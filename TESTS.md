@@ -1,4 +1,4 @@
-# 🧪 Mandatory Dual-Tier Testing Protocol: UniversalChecker / CheckerPay
+# 🧪 Mandatory Dual-Tier Testing Protocol: Aggregate Ghana
 
 > **MANDATORY POLICY FOR ALL AGENTS & ENGINEERS**  
 > Every feature, bug fix, or UI change MUST undergo both testing tiers before being accepted or deployed. Never describe a task as "done" without executing and reporting both tiers.

@@ -1,95 +1,155 @@
 /* ==========================================================================
-   CheckerPay Ghana — Canonical Brand Design Tokens (v2026.20)
-   Direction: The Verified Seal & Academic Ledger
+   Aggregate Ghana — Canonical Brand Design Tokens (v2026.21)
+   Concept: The Converging Six & The Keystone Arch
    Source of truth: assets/brand/colors/brand-tokens.css
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* --- Brand Primary (Savannah Emerald) --- */
-  --cp-emerald: #0F766E;
-  --cp-emerald-hover: #115E59;
-  --cp-emerald-deep: #0B4F4A;
-  --cp-emerald-bright: #10B981;
-  --cp-emerald-on-dark: #34D399;
-  --cp-emerald-tint: #ECFDF5;
-  --cp-emerald-border: #A7F3D0;
+  /* --- Canonical Aggregate Tokens (--agg-*) --- */
+  --agg-emerald: #0F766E;
+  --agg-emerald-hover: #115E59;
+  --agg-emerald-deep: #0B4F4A;
+  --agg-emerald-bright: #10B981;
+  --agg-emerald-on-dark: #34D399;
+  --agg-emerald-tint: #ECFDF5;
+  --agg-emerald-border: #A7F3D0;
 
-  /* --- Brand Secondary & Accent (Obsidian & Sovereign Gold) --- */
-  --cp-obsidian: #0A0F1D;
-  --cp-navy: #0F172A;
-  --cp-slate-dark: #1E293B;
-  --cp-gold: #D97706;
-  --cp-gold-bright: #F59E0B;
-  --cp-gold-text: #92400E;
-  --cp-gold-tint: #FFFBEB;
-  --cp-gold-border: #FDE68A;
+  --agg-obsidian: #0A0F1D;
+  --agg-navy: #0F172A;
+  --agg-slate-dark: #1E293B;
+  --agg-gold: #D97706;
+  --agg-gold-bright: #F59E0B;
+  --agg-gold-text: #92400E;
+  --agg-gold-tint: #FFFBEB;
+  --agg-gold-border: #FDE68A;
 
-  /* --- Neutrals & Surfaces --- */
-  --cp-canvas: #FFFFFF;
-  --cp-surface-subtle: #F8FAFC;
-  --cp-surface-muted: #F1F5F9;
-  --cp-border-subtle: #E2E8F0;
-  --cp-border-hover: #CBD5E1;
-  --cp-border-strong: #94A3B8;
+  --agg-canvas: #FFFFFF;
+  --agg-surface-subtle: #F8FAFC;
+  --agg-surface-muted: #F1F5F9;
+  --agg-border-subtle: #E2E8F0;
+  --agg-border-hover: #CBD5E1;
+  --agg-border-strong: #94A3B8;
 
-  /* --- Typography Ink (WCAG AA/AAA Verified) --- */
-  --cp-ink-primary: #0A0F1D;
-  --cp-ink-secondary: #334155;
-  --cp-ink-muted: #475569;
-  --cp-ink-dim: #64748B;
-  --cp-ink-inverse: #FFFFFF;
+  --agg-ink-primary: #0A0F1D;
+  --agg-ink-secondary: #334155;
+  --agg-ink-muted: #475569;
+  --agg-ink-dim: #64748B;
+  --agg-ink-inverse: #FFFFFF;
 
-  /* --- Semantic Status Tokens --- */
-  --cp-success-text: #047857;
-  --cp-success-bg: #ECFDF5;
-  --cp-success-border: #A7F3D0;
-  --cp-warning-text: #92400E;
-  --cp-warning-bg: #FFFBEB;
-  --cp-warning-border: #FDE68A;
-  --cp-error-text: #B91C1C;
-  --cp-error-bg: #FEF2F2;
-  --cp-error-border: #FECACA;
-  --cp-info-text: #0369A1;
-  --cp-info-bg: #F0F9FF;
-  --cp-info-border: #BAE6FD;
+  --agg-success-text: #047857;
+  --agg-success-bg: #ECFDF5;
+  --agg-success-border: #A7F3D0;
+  --agg-warning-text: #92400E;
+  --agg-warning-bg: #FFFBEB;
+  --agg-warning-border: #FDE68A;
+  --agg-error-text: #B91C1C;
+  --agg-error-bg: #FEF2F2;
+  --agg-error-border: #FECACA;
+  --agg-info-text: #0369A1;
+  --agg-info-bg: #F0F9FF;
+  --agg-info-border: #BAE6FD;
 
-  /* --- Typography Families (Strictly 2) --- */
-  --cp-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --cp-font-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', 'Courier New', monospace;
+  --agg-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --agg-font-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', 'Courier New', monospace;
 
-  /* --- Spatial Scale (4px / 8pt Grid) --- */
-  --cp-space-1: 4px;
-  --cp-space-2: 8px;
-  --cp-space-3: 12px;
-  --cp-space-4: 16px;
-  --cp-space-5: 20px;
-  --cp-space-6: 24px;
-  --cp-space-8: 32px;
-  --cp-space-10: 40px;
-  --cp-space-12: 48px;
-  --cp-space-16: 64px;
+  --agg-space-1: 4px;
+  --agg-space-2: 8px;
+  --agg-space-3: 12px;
+  --agg-space-4: 16px;
+  --agg-space-5: 20px;
+  --agg-space-6: 24px;
+  --agg-space-8: 32px;
+  --agg-space-10: 40px;
+  --agg-space-12: 48px;
+  --agg-space-16: 64px;
 
-  /* --- Geometry & Nested Radius System --- */
-  --cp-radius-xs: 6px;
-  --cp-radius-sm: 8px;
-  --cp-radius-md: 12px;
-  --cp-radius-lg: 16px;
-  --cp-radius-xl: 20px;
-  --cp-radius-pill: 9999px;
+  --agg-radius-xs: 6px;
+  --agg-radius-sm: 8px;
+  --agg-radius-md: 12px;
+  --agg-radius-lg: 16px;
+  --agg-radius-xl: 20px;
+  --agg-radius-pill: 9999px;
 
-  /* --- Elevation Shadows --- */
-  --cp-shadow-xs: 0 1px 2px rgba(10, 15, 29, 0.04);
-  --cp-shadow-sm: 0 1px 3px rgba(10, 15, 29, 0.06), 0 1px 2px rgba(10, 15, 29, 0.04);
-  --cp-shadow-md: 0 8px 20px -4px rgba(10, 15, 29, 0.08), 0 2px 6px -2px rgba(10, 15, 29, 0.04);
-  --cp-shadow-lg: 0 18px 36px -8px rgba(10, 15, 29, 0.12), 0 4px 10px -2px rgba(10, 15, 29, 0.05);
-  --cp-shadow-brand: 0 10px 24px -6px rgba(15, 118, 110, 0.28);
+  --agg-shadow-xs: 0 1px 2px rgba(10, 15, 29, 0.04);
+  --agg-shadow-sm: 0 1px 3px rgba(10, 15, 29, 0.06), 0 1px 2px rgba(10, 15, 29, 0.04);
+  --agg-shadow-md: 0 8px 20px -4px rgba(10, 15, 29, 0.08), 0 2px 6px -2px rgba(10, 15, 29, 0.04);
+  --agg-shadow-lg: 0 18px 36px -8px rgba(10, 15, 29, 0.12), 0 4px 10px -2px rgba(10, 15, 29, 0.05);
+  --agg-shadow-brand: 0 10px 24px -6px rgba(15, 118, 110, 0.28);
 
-  /* --- Motion Physics (Punchy ease-out, zero sluggish ease-in) --- */
-  --cp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --cp-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-  --cp-dur-fast: 140ms;
-  --cp-dur-normal: 200ms;
-  --cp-dur-slow: 300ms;
+  --agg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --agg-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --agg-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --agg-dur-fast: 140ms;
+  --agg-dur-normal: 200ms;
+  --agg-dur-slow: 300ms;
+
+  /* --- Backward-compatible aliases (--cp-*) --- */
+  --cp-emerald: var(--agg-emerald);
+  --cp-emerald-hover: var(--agg-emerald-hover);
+  --cp-emerald-deep: var(--agg-emerald-deep);
+  --cp-emerald-bright: var(--agg-emerald-bright);
+  --cp-emerald-on-dark: var(--agg-emerald-on-dark);
+  --cp-emerald-tint: var(--agg-emerald-tint);
+  --cp-emerald-border: var(--agg-emerald-border);
+  --cp-obsidian: var(--agg-obsidian);
+  --cp-navy: var(--agg-navy);
+  --cp-slate-dark: var(--agg-slate-dark);
+  --cp-gold: var(--agg-gold);
+  --cp-gold-bright: var(--agg-gold-bright);
+  --cp-gold-text: var(--agg-gold-text);
+  --cp-gold-tint: var(--agg-gold-tint);
+  --cp-gold-border: var(--agg-gold-border);
+  --cp-canvas: var(--agg-canvas);
+  --cp-surface-subtle: var(--agg-surface-subtle);
+  --cp-surface-muted: var(--agg-surface-muted);
+  --cp-border-subtle: var(--agg-border-subtle);
+  --cp-border-hover: var(--agg-border-hover);
+  --cp-border-strong: var(--agg-border-strong);
+  --cp-ink-primary: var(--agg-ink-primary);
+  --cp-ink-secondary: var(--agg-ink-secondary);
+  --cp-ink-muted: var(--agg-ink-muted);
+  --cp-ink-dim: var(--agg-ink-dim);
+  --cp-ink-inverse: var(--agg-ink-inverse);
+  --cp-success-text: var(--agg-success-text);
+  --cp-success-bg: var(--agg-success-bg);
+  --cp-success-border: var(--agg-success-border);
+  --cp-warning-text: var(--agg-warning-text);
+  --cp-warning-bg: var(--agg-warning-bg);
+  --cp-warning-border: var(--agg-warning-border);
+  --cp-error-text: var(--agg-error-text);
+  --cp-error-bg: var(--agg-error-bg);
+  --cp-error-border: var(--agg-error-border);
+  --cp-info-text: var(--agg-info-text);
+  --cp-info-bg: var(--agg-info-bg);
+  --cp-info-border: var(--agg-info-border);
+  --cp-font-sans: var(--agg-font-sans);
+  --cp-font-mono: var(--agg-font-mono);
+  --cp-space-1: var(--agg-space-1);
+  --cp-space-2: var(--agg-space-2);
+  --cp-space-3: var(--agg-space-3);
+  --cp-space-4: var(--agg-space-4);
+  --cp-space-5: var(--agg-space-5);
+  --cp-space-6: var(--agg-space-6);
+  --cp-space-8: var(--agg-space-8);
+  --cp-space-10: var(--agg-space-10);
+  --cp-space-12: var(--agg-space-12);
+  --cp-space-16: var(--agg-space-16);
+  --cp-radius-xs: var(--agg-radius-xs);
+  --cp-radius-sm: var(--agg-radius-sm);
+  --cp-radius-md: var(--agg-radius-md);
+  --cp-radius-lg: var(--agg-radius-lg);
+  --cp-radius-xl: var(--agg-radius-xl);
+  --cp-radius-pill: var(--agg-radius-pill);
+  --cp-shadow-xs: var(--agg-shadow-xs);
+  --cp-shadow-sm: var(--agg-shadow-sm);
+  --cp-shadow-md: var(--agg-shadow-md);
+  --cp-shadow-lg: var(--agg-shadow-lg);
+  --cp-shadow-brand: var(--agg-shadow-brand);
+  --cp-ease-out: var(--agg-ease-out);
+  --cp-ease-spring: var(--agg-ease-spring);
+  --cp-dur-fast: var(--agg-dur-fast);
+  --cp-dur-normal: var(--agg-dur-normal);
+  --cp-dur-slow: var(--agg-dur-slow);
 }

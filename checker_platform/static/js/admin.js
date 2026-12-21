@@ -1,4 +1,4 @@
-// CheckerPay Ghana — Admin Operations & Telemetry JS (Extracted from admin.html)
+// Aggregate Ghana — Admin Operations & Telemetry JS (Extracted from admin.html)
 let adminRefreshPaused = false;
 let adminRefreshTimer = null;
 
@@ -50,7 +50,7 @@ function renderRecentTransactions(orders) {
   if (!tbody) return;
   const list = Array.isArray(orders) ? orders : [];
   if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="admin-empty-state"><img src="/static/img/illustrations/admin-no-orders.svg?v=2026.20" alt="" width="96" height="67"><div>No orders recorded yet.</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="admin-empty-state"><img src="/static/img/illustrations/admin-no-orders.svg?v=2026.21" alt="" width="96" height="67"><div>No orders recorded yet.</div></td></tr>';
     return;
   }
   tbody.innerHTML = list.slice(0, 10).map(o => {
@@ -161,7 +161,7 @@ function initAllCharts(data) {
   Chart.defaults.borderColor = "rgba(0, 0, 0, 0.06)";
   Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
 
-  // 1. Revenue & Order Velocity Timeline (CheckerPay Palette)
+  // 1. Revenue & Order Velocity Timeline (Aggregate Palette)
   const ctxTimeline = document.getElementById("chart_revenue_timeline")?.getContext("2d");
   if (ctxTimeline) {
     const revGradient = ctxTimeline.createLinearGradient(0, 0, 0, 260);
