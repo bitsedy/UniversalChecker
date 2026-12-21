@@ -397,73 +397,122 @@ async def health_check():
 # FRONTEND TEMPLATE ROUTES
 # ============================================================================
 
+def _public_context(request: Request, active_page: str = "", **extra: Any) -> Dict[str, Any]:
+    """Shared template context for all public pages (dynamic support contacts)."""
+    raw_wa = get_setting("support_whatsapp", "+233509512942")
+    clean_wa = re.sub(r"\D", "", raw_wa) or "233509512942"
+    support_phone = get_setting("support_phone", "+233 50 951 2942")
+    ctx: Dict[str, Any] = {
+        "active_page": active_page,
+        "support_whatsapp": clean_wa,
+        "support_phone": support_phone,
+    }
+    ctx.update(extra)
+    return ctx
+
+
+def _mask_order_reference(order_ref: str) -> str:
+    """Masks the identifying suffix/middle of an order reference on phone lookups."""
+    ref = str(order_ref or "").strip()
+    if len(ref) <= 8:
+        return "••••" + ref[-4:] if len(ref) > 4 else "••••"
+    prefix = ref.split("-", 1)[0] if "-" in ref else ref[:3]
+    return f"{prefix}-••••-{ref[-4:]}"
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """Storefront homepage with live stock and product options."""
     products = get_product_catalog()
-    raw_wa = get_setting("support_whatsapp", "+233509512942")
-    clean_wa = re.sub(r"\D", "", raw_wa) or "233509512942"
-    support_phone = get_setting("support_phone", "+233 24 000 0000")
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={
-            "active_page": "home",
-            "products": products,
-            "support_whatsapp": clean_wa,
-            "support_phone": support_phone
-        }
+        context=_public_context(request, "home", products=products),
     )
 
 @app.get("/lookup", response_class=HTMLResponse)
-async def lookup_page(request: Request, q: Optional[str] = None):
+async def lookup_page(request: Request, q: Optional[str] = None, ref: Optional[str] = None):
     """Self-service voucher recovery page with anti-scraping credential masking and rate limiting."""
+    raw_input = (q if (q is not None and q.strip()) else ref) or ""
+    raw_q = raw_input.strip()
     client_ip = AdminSecurityManager.get_client_ip(request)
-    if not is_test_environment() and q and q.strip():
+    if not is_test_environment() and raw_q:
         allowed, retry_after = ClientRateLimiter.check_rate_limit(f"lookup:{client_ip}", max_requests=25, window_seconds=60)
         if not allowed:
             return templates.TemplateResponse(
                 request=request,
                 name="lookup.html",
-                context={
-                    "active_page": "lookup",
-                    "query": q,
-                    "orders": [],
-                    "is_phone_query": False,
-                    "rate_limit_error": f"Too many search requests. Please wait {retry_after} seconds before searching again."
-                },
-                status_code=429
+                context=_public_context(
+                    request,
+                    "lookup",
+                    query=raw_q,
+                    orders=[],
+                    is_phone_query=False,
+                    rate_limit_error=f"Too many search requests. Please wait {retry_after} seconds before searching again.",
+                ),
+                status_code=429,
             )
 
     orders = []
     is_phone_query = False
-    if q and q.strip():
-        raw_q = q.strip()
+    if raw_q:
         orders = lookup_orders_by_customer(raw_q)
-        # If user searched by phone rather than explicit order reference, mask the PINs
-        is_order_ref = raw_q.upper().startswith("ORD-") or any(raw_q.upper() == o.get("order_reference", "").upper() for o in orders)
+        # If user searched by phone rather than explicit order reference, mask BOTH PINs and order_reference
+        # to block 2-click IDOR PIN retrieval via exposed ORD-... references.
+        is_order_ref = (
+            raw_q.upper().startswith("ORD-")
+            or raw_q.upper().startswith("ADV-")
+            or any(raw_q.upper() == o.get("order_reference", "").upper() for o in orders)
+        )
         if not is_order_ref:
             is_phone_query = True
+            masked_orders = []
             for ord_item in orders:
-                for v in ord_item.get("vouchers", []):
-                    raw_pin = str(v.get("pin", ""))
+                copy_ord = dict(ord_item)
+                copy_ord["is_advisory"] = (
+                    str(copy_ord.get("category", "")).upper().startswith("TIER_")
+                    or str(copy_ord.get("order_reference", "")).upper().startswith("ADV-")
+                )
+                copy_ord["order_reference"] = _mask_order_reference(copy_ord.get("order_reference", ""))
+                masked_vouchers = []
+                for v in copy_ord.get("vouchers", []):
+                    vc = dict(v)
+                    raw_pin = str(vc.get("pin", ""))
                     if raw_pin:
-                        v["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
-                        v["is_masked"] = True
+                        vc["pin"] = "••••••••" + (raw_pin[-4:] if len(raw_pin) > 4 else "")
+                        vc["is_masked"] = True
+                    masked_vouchers.append(vc)
+                copy_ord["vouchers"] = masked_vouchers
+                masked_orders.append(copy_ord)
+            orders = masked_orders
+        else:
+            for ord_item in orders:
+                ord_item["is_advisory"] = (
+                    str(ord_item.get("category", "")).upper().startswith("TIER_")
+                    or str(ord_item.get("order_reference", "")).upper().startswith("ADV-")
+                )
 
     return templates.TemplateResponse(
         request=request,
         name="lookup.html",
-        context={"active_page": "lookup", "query": q, "orders": orders, "is_phone_query": is_phone_query}
+        context=_public_context(
+            request,
+            "lookup",
+            query=raw_q or None,
+            orders=orders,
+            is_phone_query=is_phone_query,
+        ),
     )
 
 @app.get("/guides", response_class=HTMLResponse)
 async def guides_page(request: Request):
     """Anti-voucher burn instructions and official portal rules."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="guides.html",
-        context={"active_page": "guides"}
+        context=_public_context(request, "guides", prices=prices),
     )
 
 @app.get("/about", response_class=HTMLResponse)
@@ -472,25 +521,29 @@ async def about_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="about.html",
-        context={"active_page": "about"}
+        context=_public_context(request, "about"),
     )
 
 @app.get("/faq", response_class=HTMLResponse)
 async def faq_page(request: Request):
     """Frequently Asked Questions and customer feedback portal."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="faq.html",
-        context={"active_page": "faq", "scroll_to_feedback": False}
+        context=_public_context(request, "faq", scroll_to_feedback=False, prices=prices),
     )
 
 @app.get("/feedback", response_class=HTMLResponse)
 async def feedback_page(request: Request):
     """Direct route to customer feedback section within FAQ portal."""
+    catalog = get_product_catalog()
+    prices = {k: f"{v['price']:.2f}" for k, v in catalog.items()}
     return templates.TemplateResponse(
         request=request,
         name="faq.html",
-        context={"active_page": "faq", "scroll_to_feedback": True}
+        context=_public_context(request, "faq", scroll_to_feedback=True, prices=prices),
     )
 
 @app.get("/terms", response_class=HTMLResponse)
@@ -499,7 +552,7 @@ async def terms_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="terms.html",
-        context={"active_page": "terms"}
+        context=_public_context(request, "terms"),
     )
 
 @app.get("/privacy", response_class=HTMLResponse)
@@ -508,7 +561,7 @@ async def privacy_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="privacy.html",
-        context={"active_page": "privacy"}
+        context=_public_context(request, "privacy"),
     )
 
 @app.get("/delivery-returns", response_class=HTMLResponse)
@@ -517,7 +570,7 @@ async def delivery_returns_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="delivery_returns.html",
-        context={"active_page": "delivery_returns"}
+        context=_public_context(request, "delivery_returns"),
     )
 
 class CustomerFeedbackRequest(BaseModel):
@@ -2493,12 +2546,7 @@ async def custom_http_exception_handler(request: Request, exc: StarletteHTTPExce
         return templates.TemplateResponse(
             request=request,
             name="404.html",
-            context={
-                "page_title": "404 Page Not Found | CheckerPay Ghana",
-                "active_page": "",
-                "support_phone": get_setting("support_phone", "0509512942"),
-                "support_whatsapp": get_setting("support_whatsapp", "233509512942"),
-            },
+            context=_public_context(request, "", page_title="404 Page Not Found | CheckerPay Ghana"),
             status_code=404,
         )
     return JSONResponse(

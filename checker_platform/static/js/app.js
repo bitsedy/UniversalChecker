@@ -68,22 +68,75 @@ function setupSystemNavigationLoader() {
   window.SystemLoader.done();
 }
 
+let _lastModalTrigger = null;
+let _checkoutIdemKey = "";
+
+function _generateIdempotencyKey() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  setupSystemNavigationLoader();
   setupTelcoAutoDetect();
   setupQuantityListeners();
   setupModalAccessibility();
-  // initLiveSocialProof(); // Halted during testing stage to preserve authenticity
   initScrollEngine();
   setupVoucherCopyDelegation();
+  setupBuyButtonDelegation();
 });
+
+function setupBuyButtonDelegation() {
+  document.addEventListener("click", (e) => {
+    const buyBtn = e.target.closest("button[data-buy-category]");
+    if (buyBtn) {
+      _lastModalTrigger = buyBtn;
+      openBuyModal(
+        buyBtn.dataset.buyCategory,
+        buyBtn.dataset.buyName,
+        buyBtn.dataset.buyPrice,
+        parseInt(buyBtn.dataset.buyStock || "0", 10)
+      );
+      return;
+    }
+    const copyBtn = e.target.closest("button[data-copy-value]");
+    if (copyBtn && !copyBtn.closest("#vouchers_container")) {
+      copyText(copyBtn.dataset.copyValue, copyBtn);
+    }
+  });
+}
+
+function _trapModalFocus(modalEl, e) {
+  if (e.key !== "Tab") return;
+  const focusables = Array.from(
+    modalEl.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter((el) => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
 
 // Accessible Modal Keyboard & Backdrop Handlers
 function setupModalAccessibility() {
   document.addEventListener("keydown", (e) => {
+    const checkoutModal = document.getElementById("checkout_modal");
+    const isCheckoutOpen = checkoutModal && checkoutModal.classList.contains("active");
+
+    if (e.key === "Tab" && isCheckoutOpen) {
+      _trapModalFocus(checkoutModal, e);
+      return;
+    }
+
     if (e.key === "Escape") {
-      const checkoutModal = document.getElementById("checkout_modal");
-      if (checkoutModal && checkoutModal.classList.contains("active")) {
+      if (isCheckoutOpen) {
         closeModal();
       }
       const dossierModal = document.getElementById("dossier_modal");
@@ -199,6 +252,7 @@ function setupTelcoAutoDetect() {
 
   phoneInput.addEventListener("input", (e) => {
     clearCheckoutErrors();
+    _checkoutIdemKey = "";
     let val = e.target.value.replace(/\D/g, "");
     if (val.startsWith("233")) {
       val = "0" + val.substring(3);
@@ -261,7 +315,7 @@ function updateModalPrice() {
   const total = (qty * unitPrice).toFixed(2);
   const totalDisplay = document.getElementById("modal_total_price");
   if (totalDisplay) {
-    totalDisplay.innerText = `GHS ${total}`;
+    totalDisplay.innerText = `GH₵ ${total}`;
   }
 }
 
@@ -334,15 +388,32 @@ function openBuyModal(category, name, price, stock) {
     return;
   }
 
+  clearCheckoutErrors();
+  hideCancelConfirm();
+  _checkoutIdemKey = _generateIdempotencyKey();
+
   document.getElementById("modal_category").value = category;
   document.getElementById("modal_product_title").innerText = name;
   
   const unitElem = document.getElementById("modal_unit_price");
   unitElem.dataset.price = price;
-  unitElem.innerText = `GHS ${parseFloat(price).toFixed(2)}`;
+  unitElem.innerText = `GH₵ ${parseFloat(price).toFixed(2)}`;
 
-  document.getElementById("order_quantity").value = "1";
+  const qtySelect = document.getElementById("order_quantity");
+  if (qtySelect) {
+    Array.from(qtySelect.options).forEach((opt) => {
+      const val = parseInt(opt.value, 10);
+      opt.disabled = val > stock;
+    });
+    qtySelect.value = "1";
+  }
   updateModalPrice();
+
+  const submitBtn = document.getElementById("btn_submit_order");
+  if (submitBtn) {
+    submitBtn.innerHTML = "Pay with Mobile Money &rarr;";
+    submitBtn.disabled = false;
+  }
 
   // Reset steps
   document.getElementById("checkout_step_details").style.display = "block";
@@ -351,7 +422,19 @@ function openBuyModal(category, name, price, stock) {
   document.getElementById("checkout_step_payment").style.display = "none";
   document.getElementById("checkout_step_success").style.display = "none";
 
-  document.getElementById("checkout_modal").classList.add("active");
+  const activeView = document.getElementById("redirect_active_view");
+  const doneView = document.getElementById("redirect_done_view");
+  if (activeView) activeView.style.display = "";
+  if (doneView) doneView.style.display = "none";
+
+  const modal = document.getElementById("checkout_modal");
+  modal.removeAttribute("inert");
+  modal.setAttribute("aria-hidden", "false");
+  modal.classList.add("active");
+  setTimeout(() => {
+    const phoneInput = document.getElementById("customer_phone");
+    if (phoneInput) phoneInput.focus();
+  }, 60);
 }
 
 let redirectTimer = null;
@@ -552,17 +635,28 @@ async function manualCheckPaymentStatus() {
   }
 }
 
-async function confirmCancelPayment() {
+function hideCancelConfirm() {
+  const box = document.getElementById("inline_cancel_confirm");
+  if (box) box.style.display = "none";
+}
+
+function confirmCancelPayment() {
   if (!currentOrder || !currentOrder.order_reference) {
-    cancelPaymentStep();
+    executeCancelPayment();
     return;
   }
+  const box = document.getElementById("inline_cancel_confirm");
+  if (box) {
+    box.style.display = "block";
+    const yesBtn = document.getElementById("btn_confirm_cancel_yes");
+    if (yesBtn) yesBtn.focus();
+  }
+}
 
-  const ok = confirm("Are you sure you want to cancel this payment? Your held result checker card will be released back to stock.");
-  if (!ok) return;
-
+async function executeCancelPayment() {
+  hideCancelConfirm();
   const btn = document.getElementById("btn_cancel_order");
-  if (btn) {
+  if (btn && currentOrder && currentOrder.order_reference) {
     btn.disabled = true;
     btn.innerHTML = `<span>Releasing Card Reservation...</span>`;
   }
@@ -573,28 +667,33 @@ async function confirmCancelPayment() {
     momoCountdownInterval = null;
   }
 
-  try {
-    const cancelHeaders = { "Content-Type": "application/json" };
-    if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
-    const res = await fetch("/api/orders/cancel", {
-      method: "POST",
-      headers: cancelHeaders,
-      body: JSON.stringify({
-        order_reference: currentOrder.order_reference,
-        order_access_token: currentOrderToken || null
-      })
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      showCheckoutError(data.message || "Failed to cancel order.");
+  if (currentOrder && currentOrder.order_reference) {
+    try {
+      const cancelHeaders = { "Content-Type": "application/json" };
+      if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
+      const res = await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: cancelHeaders,
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference,
+          order_access_token: currentOrderToken || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showCheckoutError(data.message || "Failed to cancel order.");
+      } else {
+        window.showAppNotice("Payment cancelled and held card released.", "info");
+      }
+    } catch (err) {
+      window.showAppNotice("Could not reach server to release card immediately. It will auto-release shortly.", "info");
     }
-  } catch (err) {
-    console.error("Cancel order error:", err);
   }
 
   // Return to details step
   currentOrder = null;
   currentOrderToken = "";
+  _checkoutIdemKey = _generateIdempotencyKey();
   document.getElementById("checkout_step_payment").style.display = "none";
   document.getElementById("checkout_step_details").style.display = "block";
 
@@ -603,9 +702,13 @@ async function confirmCancelPayment() {
     submitBtn.innerHTML = "Pay with Mobile Money &rarr;";
     submitBtn.disabled = false;
   }
+  const checkBtn = document.getElementById("btn_check_payment_status");
+  if (checkBtn) checkBtn.disabled = false;
+  const cardBtn = document.getElementById("btn_open_card_checkout");
+  if (cardBtn) cardBtn.disabled = false;
   if (btn) {
     btn.disabled = false;
-    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><span>Cancel Payment &amp; Release Card</span>`;
+    btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><span>Cancel Payment &amp; Release Card</span>`;
   }
 }
 
@@ -703,14 +806,15 @@ function closeModal() {
   const isPaymentActive = paymentStep && paymentStep.style.display !== "none";
 
   if (isPaymentActive && currentOrder) {
-    const wantCancel = confirm("You have an active card reservation. Would you like to cancel it to release the voucher?");
-    if (wantCancel) {
-      confirmCancelPayment();
-      document.getElementById("checkout_modal").classList.remove("active");
-      return;
-    }
+    // Show inline confirmation instead of blocking window.confirm or stranding timers
+    confirmCancelPayment();
+    return;
   }
 
+  if (otpResendInterval) {
+    clearInterval(otpResendInterval);
+    otpResendInterval = null;
+  }
   if (redirectTimer) {
     clearInterval(redirectTimer);
     redirectTimer = null;
@@ -720,7 +824,13 @@ function closeModal() {
     momoCountdownInterval = null;
   }
   stopPaymentPolling();
-  document.getElementById("checkout_modal").classList.remove("active");
+  const modal = document.getElementById("checkout_modal");
+  modal.classList.remove("active");
+  modal.setAttribute("aria-hidden", "true");
+  modal.setAttribute("inert", "");
+  if (_lastModalTrigger && typeof _lastModalTrigger.focus === "function") {
+    _lastModalTrigger.focus();
+  }
 }
 
 function cancelPaymentStep() {
@@ -751,16 +861,23 @@ function startMomoHoldCountdown(durationSeconds = 600) {
     if (remaining <= 0) {
       clearInterval(momoCountdownInterval);
       momoCountdownInterval = null;
+      stopPaymentPolling();
       if (timerElem) {
         timerElem.textContent = "00:00 (Expired)";
-        timerElem.style.color = "var(--ghana-red)";
+        timerElem.style.color = "var(--accent-crimson)";
       }
-      const beaconText = document.getElementById("momo_beacon_text");
-      if (beaconText) {
-        beaconText.textContent = "Reservation window expired. Please go back to re-reserve.";
-      }
-      const payBtn = document.getElementById("btn_paystack_pay");
-      if (payBtn) payBtn.disabled = true;
+      updatePaymentStatusUI(
+        "failed",
+        "Reservation Window Expired",
+        "Your 10-minute hold ended. Cancel to return to checkout and pick your card again.",
+        "Hold expired."
+      );
+      const checkBtn = document.getElementById("btn_check_payment_status");
+      if (checkBtn) checkBtn.disabled = true;
+      const cardBtn = document.getElementById("btn_open_card_checkout");
+      if (cardBtn) cardBtn.disabled = true;
+      const simBtn = document.getElementById("btn_approve_payment");
+      if (simBtn) simBtn.style.display = "none";
     } else {
       updateDisplay();
     }
@@ -874,9 +991,12 @@ async function submitOrder() {
   window.SystemLoader.start();
 
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (!_checkoutIdemKey) _checkoutIdemKey = _generateIdempotencyKey();
+    headers["Idempotency-Key"] = _checkoutIdemKey;
     const res = await fetch("/api/orders/create", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         category,
         quantity,
@@ -1079,10 +1199,27 @@ async function resendOtpCode() {
   }
 }
 
-function cancelOtpStep() {
+async function cancelOtpStep() {
   if (otpResendInterval) {
     clearInterval(otpResendInterval);
     otpResendInterval = null;
+  }
+  if (currentOrder && currentOrder.order_reference) {
+    try {
+      const cancelHeaders = { "Content-Type": "application/json" };
+      if (currentOrderToken) cancelHeaders["X-Order-Token"] = currentOrderToken;
+      await fetch("/api/orders/cancel", {
+        method: "POST",
+        headers: cancelHeaders,
+        body: JSON.stringify({
+          order_reference: currentOrder.order_reference,
+          order_access_token: currentOrderToken || null
+        })
+      });
+    } catch (_) {}
+    currentOrder = null;
+    currentOrderToken = "";
+    _checkoutIdemKey = _generateIdempotencyKey();
   }
   const otpStep = document.getElementById("checkout_step_otp");
   if (otpStep) otpStep.style.display = "none";
@@ -1112,8 +1249,16 @@ function showPaymentPrompt(data) {
   const amountGhs = promptInfo.amount_ghs || data.order.total_amount;
 
   document.getElementById("momo_display_phone").innerText = phoneFormatted;
-  document.getElementById("momo_display_amount").innerText = `GHS ${parseFloat(amountGhs).toFixed(2)}`;
+  document.getElementById("momo_display_amount").innerText = `GH₵ ${parseFloat(amountGhs).toFixed(2)}`;
   document.getElementById("momo_display_order_ref").innerText = data.order.order_reference;
+
+  // Show sandbox simulation button ONLY in non-live mode (never in production)
+  const simBtn = document.getElementById("btn_approve_payment");
+  if (simBtn) {
+    simBtn.style.display = data.is_live === false ? "inline-flex" : "none";
+    simBtn.disabled = false;
+    simBtn.innerText = "Demo Mode: Simulate MoMo Approval";
+  }
 
   const initialDesc = (data.is_live && data.charge_status)
     ? `A payment prompt was sent to your phone (${phoneFormatted}). Enter your MoMo PIN to complete.`
@@ -1450,6 +1595,14 @@ function startAutoRedirect(seconds) {
   redirectSeconds = seconds || 6;
   isRedirectPaused = false;
 
+  // Restore countdown UI cleanly without destroying child DOM nodes
+  const activeView = document.getElementById("redirect_active_view");
+  const doneView = document.getElementById("redirect_done_view");
+  if (activeView) activeView.style.display = "";
+  if (doneView) doneView.style.display = "none";
+  const box = document.getElementById("redirect_countdown_box");
+  if (box) box.style.display = "block";
+
   const countdownNum = document.getElementById("redirect_countdown_num");
   const progressBar = document.getElementById("redirect_progress_bar");
   const pauseBtn = document.getElementById("btn_cancel_redirect");
@@ -1458,7 +1611,7 @@ function startAutoRedirect(seconds) {
   if (progressBar) {
     progressBar.style.transition = "width 1s linear";
     progressBar.style.width = "100%";
-    progressBar.style.background = "linear-gradient(90deg, var(--ghana-gold), var(--ghana-green))";
+    progressBar.style.background = "linear-gradient(90deg, var(--brand-emerald), var(--brand-emerald-light))";
   }
   if (pauseBtn) {
     pauseBtn.innerText = "Pause Redirect";
@@ -1483,31 +1636,25 @@ function startAutoRedirect(seconds) {
       if (countdownNum) countdownNum.innerText = "0";
       if (progressBar) {
         progressBar.style.width = "100%";
-        progressBar.style.background = "var(--ghana-green)";
+        progressBar.style.background = "var(--brand-emerald)";
       }
 
-      const box = document.getElementById("redirect_countdown_box");
-      if (box) {
-        box.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <span style="color: var(--ghana-green); font-weight: 800;">✓ Redirecting to ${activePortalName}...</span>
-              <div style="font-size: 0.775rem; color: var(--text-muted); margin-top: 2px;">
-                If the portal did not open automatically, <a href="${activePortalUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--ghana-gold); text-decoration: underline; font-weight: 700;">click here to open directly ↗</a>
-              </div>
-            </div>
-            <a href="${activePortalUrl}" target="_blank" rel="noopener noreferrer" class="btn-go-now" style="font-size: 0.85rem; padding: 6px 14px;">
-              Open Portal ↗
-            </a>
-          </div>
-        `;
+      if (activeView) activeView.style.display = "none";
+      if (doneView) {
+        doneView.style.display = "flex";
+        const pn = document.getElementById("redirect_done_portal_name");
+        const dl = document.getElementById("redirect_done_link");
+        const db = document.getElementById("redirect_done_btn");
+        if (pn) pn.textContent = activePortalName;
+        if (dl) dl.href = activePortalUrl;
+        if (db) db.href = activePortalUrl;
       }
 
-      // Automatically launch the official portal in a new tab
+      // Automatically launch the official portal in a new tab safely
       try {
-        window.open(activePortalUrl, "_blank");
+        window.open(activePortalUrl, "_blank", "noopener,noreferrer");
       } catch (e) {
-        console.warn("Popup blocked or not allowed, fallback link ready in UI.", e);
+        // Fallback link already visible in UI
       }
     }
   }, 1000);
@@ -1530,21 +1677,25 @@ function toggleAutoRedirect() {
   }
 }
 
-// Copy to Clipboard Utility
+// Copy to Clipboard Utility (zero window.prompt fallback; preserves hover CSS)
 function copyText(text, btnElement) {
-  navigator.clipboard.writeText(text).then(() => {
-    const originalText = btnElement.innerText;
-    btnElement.innerText = "✓ Copied!";
-    btnElement.style.background = "var(--ghana-green)";
-    btnElement.style.color = "#fff";
-    setTimeout(() => {
-      btnElement.innerText = originalText;
-      btnElement.style.background = "rgba(245, 158, 11, 0.15)";
-      btnElement.style.color = "var(--ghana-gold)";
-    }, 2000);
-  }).catch(err => {
-    prompt("Copy voucher credential:", text);
-  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      const originalText = btnElement.innerText;
+      btnElement.innerText = "✓ Copied!";
+      btnElement.style.background = "var(--brand-emerald)";
+      btnElement.style.color = "#fff";
+      setTimeout(() => {
+        btnElement.innerText = originalText;
+        btnElement.style.background = "";
+        btnElement.style.color = "";
+      }, 2000);
+    }).catch(() => {
+      window.showAppNotice("Could not copy automatically. Please select and copy the code manually.", "info");
+    });
+  } else {
+    window.showAppNotice("Copy manually: " + text, "info");
+  }
 }
 
 // Live Social Proof Notification Engine (Zero PII - Verified Events)
@@ -1687,8 +1838,14 @@ function initScrollEngine() {
  */
 function filterCheckerCards(category, btn) {
   const buttons = document.querySelectorAll(".quick-filter-bar .filter-pill");
-  buttons.forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
+  buttons.forEach(b => {
+    b.classList.remove("active");
+    b.setAttribute("aria-pressed", "false");
+  });
+  if (btn) {
+    btn.classList.add("active");
+    btn.setAttribute("aria-pressed", "true");
+  }
 
   const cards = document.querySelectorAll(".products-grid .product-card");
   cards.forEach(card => {

@@ -34,7 +34,7 @@
       "estimatedCost": {
         "@type": "MonetaryAmount",
         "currency": "GHS",
-        "value": "18.00"
+        "value": "{{ prices.BECE if prices is defined and prices.BECE else '18.00' }}"
       },
       "tool": [
         {
@@ -87,7 +87,7 @@
       "estimatedCost": {
         "@type": "MonetaryAmount",
         "currency": "GHS",
-        "value": "12.00"
+        "value": "{{ prices.CSSPS if prices is defined and prices.CSSPS else '15.00' }}"
       },
       "tool": [
         {
@@ -152,7 +152,7 @@
     </a>
     <a href="#anti-burn-rules" class="guide-nav-pill">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-      Anti-Burn Protocol
+      How to Save Your Checks
     </a>
     <a href="#cssps-placement-guide" class="guide-nav-pill">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"></path></svg>
@@ -183,7 +183,7 @@
     </div>
 
     <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
-      The official WAEC Ghana Direct website authenticates both school and private candidate results for BECE and WASSCE.
+      Use <a href="https://ghana.waecdirect.org" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); font-weight: 700;">ghana.waecdirect.org</a> for WASSCE results and <a href="https://eresults.waecgh.org" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); font-weight: 700;">eresults.waecgh.org</a> for BECE results. Both official WAEC Ghana portals accept school and private candidate cards.
     </p>
 
     <!-- GEO Passage Box 1: 3-Check Rule -->
@@ -320,6 +320,16 @@
       </p>
     </div>
   </article>
+
+  <!-- Helpful Next Steps -->
+  <section style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; box-shadow: var(--shadow-sm);">
+    <h2 style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.45rem;">Ready to Check Your Results?</h2>
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 auto 1.25rem auto; max-width: 520px;">Buy an official WAEC or CSSPS card for instant delivery, or check your school placement chances privately.</p>
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+      <a href="/#select-checker" class="btn-buy" style="width: auto; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: var(--radius-pill);">Buy Result Checker &rarr;</a>
+      <a href="/advisor" class="btn-secondary" style="padding: 0.75rem 1.4rem;">Try Placement Advisor</a>
+    </div>
+  </section>
 
 </div>
 {% endblock %}

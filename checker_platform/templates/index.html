@@ -30,7 +30,7 @@
           "availability": "{% if prod.available_stock > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
           "seller": {
             "@type": "Organization",
-            "name": "AggreGate Ghana"
+            "name": "CheckerPay Ghana"
           }
         }
       }
@@ -63,7 +63,7 @@
           <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
           <path d="M6 12v5c3 3 9 3 12 0v-5"/>
         </svg>
-        <span>Get Your Free Placement</span>
+        <span>Try Placement Advisor</span>
         <span class="btn-arrow">&rarr;</span>
       </a>
     </div>
@@ -72,16 +72,16 @@
     <div class="telco-banner" role="region" aria-label="Supported Payment Methods" style="margin-top: 0; justify-content: center;">
       <span class="telco-label">Supported Payments:</span>
       <div class="telco-item" title="MTN Mobile Money (*170#)">
-        <img src="/static/img/payment_logos/mtn.png" alt="MTN MoMo" class="telco-logo-img" width="60" height="26" loading="eager">
+        <img src="/static/img/payment_logos/mtn.png" alt="MTN MoMo" class="telco-logo-img" width="60" height="30" loading="eager">
       </div>
       <div class="telco-item" title="Telecel Cash (*110#)">
-        <img src="/static/img/payment_logos/telecel.png" alt="Telecel Cash" class="telco-logo-img" width="60" height="26" loading="eager">
+        <img src="/static/img/payment_logos/telecel.png" alt="Telecel Cash" class="telco-logo-img" width="60" height="25" loading="eager">
       </div>
       <div class="telco-item" title="AirtelTigo AT Money (*110#)">
-        <img src="/static/img/payment_logos/airteltigo.png" alt="AirtelTigo AT Money" class="telco-logo-img" width="60" height="26" loading="eager">
+        <img src="/static/img/payment_logos/airteltigo.png" alt="AirtelTigo AT Money" class="telco-logo-img" width="60" height="17" loading="eager">
       </div>
       <div class="telco-item" title="Visa / Debit Cards">
-        <img src="/static/img/payment_logos/visa.png" alt="Visa" class="telco-logo-img" width="60" height="26" loading="eager">
+        <img src="/static/img/payment_logos/visa.png" alt="Visa" class="telco-logo-img" width="60" height="21" loading="eager">
       </div>
     </div>
   </section>
@@ -98,18 +98,18 @@
         </p>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div class="quick-filter-bar" role="tablist" aria-label="Exam Categories">
-        <button type="button" class="filter-pill active" onclick="filterCheckerCards('ALL', this)" role="tab" aria-selected="true">
+      <!-- Category Filter Controls -->
+      <div class="quick-filter-bar" role="group" aria-label="Filter Exam Categories">
+        <button type="button" class="filter-pill active" onclick="filterCheckerCards('ALL', this)" aria-pressed="true">
           All Cards
         </button>
-        <button type="button" class="filter-pill" onclick="filterCheckerCards('WASSCE', this)" role="tab" aria-selected="false">
+        <button type="button" class="filter-pill" onclick="filterCheckerCards('WASSCE', this)" aria-pressed="false">
           WASSCE
         </button>
-        <button type="button" class="filter-pill" onclick="filterCheckerCards('BECE', this)" role="tab" aria-selected="false">
+        <button type="button" class="filter-pill" onclick="filterCheckerCards('BECE', this)" aria-pressed="false">
           BECE
         </button>
-        <button type="button" class="filter-pill" onclick="filterCheckerCards('CSSPS', this)" role="tab" aria-selected="false">
+        <button type="button" class="filter-pill" onclick="filterCheckerCards('CSSPS', this)" aria-pressed="false">
           CSSPS
         </button>
       </div>
@@ -154,8 +154,8 @@
         </div>
 
         {% if cat.available_stock > 0 %}
-        <button class="btn-buy" onclick="openBuyModal('{{ cat_key }}', '{{ cat.name }}', '{{ cat.price }}', {{ cat.available_stock }})">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <button type="button" class="btn-buy" data-buy-category="{{ cat_key }}" data-buy-name="{{ cat.name }}" data-buy-price="{{ cat.price }}" data-buy-stock="{{ cat.available_stock }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <circle cx="9" cy="21" r="1"></circle>
             <circle cx="20" cy="21" r="1"></circle>
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -163,7 +163,7 @@
           Buy Now
         </button>
         {% else %}
-        <button class="btn-buy" style="background: var(--text-dim); cursor: not-allowed; box-shadow: none; opacity: 0.75;" disabled title="Currently out of stock">
+        <button type="button" class="btn-buy" style="background: var(--text-dim); cursor: not-allowed; box-shadow: none; opacity: 0.75;" disabled title="Currently out of stock">
           Out of Stock
         </button>
         {% endif %}
@@ -172,43 +172,34 @@
     </div>
   </section>
 
-  <!-- 3. Social Proof / Gallery Section -->
-  <section class="social-proof-section" style="margin-bottom: 4rem;">
+  <!-- 3. How It Works (Honest Product Process) -->
+  <section class="how-it-works-section" style="margin-bottom: 4rem;">
     <div style="text-align: center; margin-bottom: 2rem;">
       <h2 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem; letter-spacing: -0.02em;">
-        Trusted by Ghanaian Students
+        How It Works in 3 Easy Steps
       </h2>
       <p style="color: var(--text-muted); font-size: 0.92rem; max-width: 580px; margin: 0 auto; line-height: 1.5;">
-        Real feedback from students and parents who received their cards instantly.
+        No queues, no scratch-card damage, and every card is locked uniquely for you.
       </p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem;">
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Instant Delivery</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">Received my WASSCE PIN on screen in two seconds. Worked perfectly.</p>
-        </div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim); margin-top: 1rem;">Akua M. &bull; Kumasi</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.25rem;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">01</div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pick Your Exam</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Choose WASSCE, BECE, or CSSPS Placement and pick how many cards you need.</p>
       </div>
 
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Safe MoMo Payment</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">Paid with MTN MoMo and my CSSPS placement checked right away.</p>
-        </div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim); margin-top: 1rem;">Kwame A. &bull; Accra</div>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">02</div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Pay with Mobile Money</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">Approve the prompt on MTN MoMo, Telecel Cash, or AT Money, or pay by Visa card.</p>
       </div>
 
-      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-          <div style="color: #b45309; margin-bottom: 0.5rem; font-size: 0.85rem;" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Saved My Time</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">No more queues at internet cafes. Very fast and easy service.</p>
-        </div>
-        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim); margin-top: 1rem;">Daniel O. &bull; Takoradi</div>
+      <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow-sm);">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--brand-emerald-tint); color: var(--brand-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">03</div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Get Your PIN Right Away</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; margin: 0;">See your Serial and PIN immediately on screen, receive an SMS backup, and jump to the official portal.</p>
       </div>
     </div>
   </section>
@@ -231,10 +222,10 @@
 <!-- ========================================================================= -->
 <!-- CHECKOUT & VOUCHER REVEAL MODAL -->
 <!-- ========================================================================= -->
-<div id="checkout_modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal_product_title">
+<div id="checkout_modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal_product_title" inert>
   <div class="modal-card">
     <div class="modal-drag-handle" aria-hidden="true"></div>
-    <button class="modal-close" onclick="closeModal()" aria-label="Close Checkout">&times;</button>
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close Checkout">&times;</button>
 
     <!-- STEP 1: DETAILS FORM -->
     <div id="checkout_step_details">
@@ -293,8 +284,8 @@
         </span>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">Mobile Money Network</label>
+      <fieldset class="form-group" style="border: none; padding: 0; margin: 0 0 1.25rem 0;">
+        <legend class="form-label">Mobile Money Network</legend>
         <div class="telco-radios">
           <label class="telco-radio-card" title="MTN Mobile Money">
             <input type="radio" name="payment_network" id="radio_mtn" value="MOMO_MTN" checked>
@@ -317,7 +308,7 @@
             </div>
           </label>
         </div>
-      </div>
+      </fieldset>
 
       <div class="form-group">
         <label class="form-label" for="customer_email">Email Address (Optional, for an extra receipt)</label>
@@ -326,22 +317,22 @@
 
       <div style="background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
         <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">
-          <span>Price per card:</span>
-          <span id="modal_unit_price" data-price="22.00">GHS 22.00</span>
+          <span>Price per Card:</span>
+          <span id="modal_unit_price" data-price="22.00" style="font-family: var(--font-mono); font-variant-numeric: tabular-nums;">GH₵ 22.00</span>
         </div>
         <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 1.1rem; color: var(--text-main);">
           <span>Total to Pay:</span>
-          <span id="modal_total_price" style="color: var(--ghana-gold);">GHS 22.00</span>
+          <span id="modal_total_price" style="color: var(--brand-emerald); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">GH₵ 22.00</span>
         </div>
       </div>
 
       <!-- Inline Checkout Error Banner (Replaces Intrusive Alert Popups) -->
       <div id="checkout_error_banner" class="checkout-error-banner" style="display: none;" role="alert">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         <span id="checkout_error_text"></span>
       </div>
 
-      <button id="btn_submit_order" class="btn-buy" onclick="submitOrder()">
+      <button type="button" id="btn_submit_order" class="btn-buy" onclick="submitOrder()">
         Pay with Mobile Money &rarr;
       </button>
     </div>
@@ -374,8 +365,8 @@
         <div id="otp_error_msg" style="display: none; color: #dc2626; font-size: 0.85rem; margin-top: 8px; font-weight: 600;"></div>
       </div>
 
-      <button id="btn_verify_otp" class="btn-buy" onclick="submitOtpCode()" style="margin-top: 0.75rem;">
-        Confirm Code & Send Payment Prompt &rarr;
+      <button type="button" id="btn_verify_otp" class="btn-buy" onclick="submitOtpCode()" style="margin-top: 0.75rem;">
+        Confirm Code &amp; Send Payment Prompt &rarr;
       </button>
 
       <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; font-size: 0.85rem;">
@@ -437,7 +428,7 @@
         <div style="margin: 0.75rem 0 1rem 0; padding: 0.85rem; background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); text-align: left;">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
             <span style="font-size: 0.8rem; color: var(--text-dim);">Total Amount:</span>
-            <span id="momo_display_amount" style="font-size: 1.35rem; font-weight: 900; color: var(--ghana-gold);">GHS 22.00</span>
+            <span id="momo_display_amount" style="font-size: 1.35rem; font-weight: 800; color: var(--brand-emerald); font-family: var(--font-mono); font-variant-numeric: tabular-nums;">GH₵ 22.00</span>
           </div>
           <div style="font-size: 0.75rem; color: var(--text-dim); display: flex; justify-content: space-between;">
             <span>Reference:</span>
@@ -451,15 +442,30 @@
         </div>
       </div>
 
+      <!-- INLINE CANCEL CONFIRMATION (Zero window.confirm) -->
+      <div id="inline_cancel_confirm" style="display: none; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 0.85rem; text-align: left;" role="alertdialog" aria-label="Confirm Payment Cancellation">
+        <div style="font-size: 0.86rem; font-weight: 700; color: #991b1b; margin-bottom: 0.65rem;">
+          Cancel this payment and release your held card back to stock?
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" id="btn_confirm_cancel_yes" onclick="executeCancelPayment()" style="background: #b91c1c; color: #fff; border: none; border-radius: var(--radius-sm); padding: 0.55rem 1rem; font-size: 0.82rem; font-weight: 700; cursor: pointer; min-height: 44px;">Yes, Cancel &amp; Release</button>
+          <button type="button" onclick="hideCancelConfirm()" style="background: #fff; color: #334155; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 0.55rem 1rem; font-size: 0.82rem; font-weight: 700; cursor: pointer; min-height: 44px;">Keep Waiting</button>
+        </div>
+      </div>
+
       <!-- ACTIONS: INSTANT CONFIRMATION CHECK + CANCEL -->
       <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-        <button id="btn_check_payment_status" class="btn-buy" style="font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="manualCheckPaymentStatus()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <button type="button" id="btn_check_payment_status" class="btn-buy" style="font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="manualCheckPaymentStatus()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
           <span id="btn_check_text">I Have Approved — Check Confirmation &rarr;</span>
         </button>
 
+        <button type="button" id="btn_approve_payment" class="btn-secondary" style="display: none; width: 100%; justify-content: center; border-color: #bbf7d0; background: #f0fdf4; color: #14532d; font-weight: 700;" onclick="approveSimulatedPayment()">
+          Demo Mode: Simulate MoMo Approval
+        </button>
+
         <button id="btn_cancel_order" type="button" class="btn-cancel-payment" onclick="confirmCancelPayment()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
           <span>Cancel Payment &amp; Release Card</span>
         </button>
 
@@ -483,28 +489,41 @@
         </p>
       </div>
 
-      <!-- AUTO-REDIRECT COUNTDOWN BOX -->
+      <!-- AUTO-REDIRECT COUNTDOWN BOX (Non-destructive state toggle for repeat purchases) -->
       <div id="redirect_countdown_box" class="redirect-countdown-box">
-        <div class="redirect-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="pulse-dot" style="background-color: var(--ghana-gold);"></span>
-            <span style="font-weight: 700; color: var(--text-main); font-size: 0.875rem;">
-              Taking you to <span id="redirect_portal_name" style="color: var(--ghana-gold);">Official Portal</span> in <strong id="redirect_countdown_num" style="font-size: 1.15rem; color: var(--ghana-gold);">6</strong>s
-            </span>
+        <div id="redirect_active_view">
+          <div class="redirect-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="pulse-dot" style="background-color: var(--brand-emerald);"></span>
+              <span style="font-weight: 700; color: var(--text-main); font-size: 0.875rem;">
+                Taking you to <span id="redirect_portal_name" style="color: var(--brand-emerald);">Official Portal</span> in <strong id="redirect_countdown_num" style="font-size: 1.15rem; color: var(--brand-emerald);">6</strong>s
+              </span>
+            </div>
+            <button type="button" id="btn_cancel_redirect" class="btn-cancel-redirect" onclick="toggleAutoRedirect()">
+              Stop Countdown
+            </button>
           </div>
-          <button id="btn_cancel_redirect" class="btn-cancel-redirect" onclick="toggleAutoRedirect()">
-            Stop Countdown
-          </button>
-        </div>
 
-        <div class="redirect-progress-track">
-          <div id="redirect_progress_bar" class="redirect-progress-fill" style="width: 100%;"></div>
-        </div>
+          <div class="redirect-progress-track">
+            <div id="redirect_progress_bar" class="redirect-progress-fill" style="width: 100%;"></div>
+          </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.775rem;">
-          <span style="color: var(--text-dim);">Portal: <a id="redirect_direct_link" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--ghana-gold); text-decoration: underline; font-weight: 600;"></a></span>
-          <a id="btn_go_now" href="#" target="_blank" rel="noopener noreferrer" class="btn-go-now">
-            Go Now ↗
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 0.775rem;">
+            <span style="color: var(--text-dim);">Portal: <a id="redirect_direct_link" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); text-decoration: underline; font-weight: 600;"></a></span>
+            <a id="btn_go_now" href="#" target="_blank" rel="noopener noreferrer" class="btn-go-now">
+              Go Now ↗
+            </a>
+          </div>
+        </div>
+        <div id="redirect_done_view" style="display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <span style="color: var(--brand-emerald); font-weight: 800;">Redirecting to <span id="redirect_done_portal_name">Official Portal</span>...</span>
+            <div style="font-size: 0.775rem; color: var(--text-muted); margin-top: 2px;">
+              If the portal did not open automatically, <a id="redirect_done_link" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--brand-emerald); text-decoration: underline; font-weight: 700;">click here to open directly ↗</a>
+            </div>
+          </div>
+          <a id="redirect_done_btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-go-now" style="font-size: 0.85rem; padding: 6px 14px;">
+            Open Portal ↗
           </a>
         </div>
       </div>
@@ -521,13 +540,13 @@
         <a id="btn_launch_portal" href="#" target="_blank" rel="noopener noreferrer" class="btn-portal-launch">
           Go to Official Website Now &rarr;
         </a>
-        <button class="btn-print" onclick="window.print()">
+        <button type="button" class="btn-print" onclick="window.print()">
           Save or Print Card Slip
         </button>
       </div>
 
       <div style="margin-top: 1rem; text-align: center;">
-        <a id="btn_share_whatsapp" href="#" target="_blank" style="font-size: 0.85rem; color: var(--ghana-green); text-decoration: none; font-weight: 600;">
+        <a id="btn_share_whatsapp" href="#" target="_blank" rel="noopener noreferrer" style="font-size: 0.85rem; color: var(--brand-emerald); text-decoration: none; font-weight: 600;">
           Send Card to WhatsApp &rarr;
         </a>
       </div>
